@@ -968,7 +968,8 @@ function vDash(){const p=P(),t=p.tasks,dn=doneCount(p),N=STEPS.length,pct=Math.r
  const appts=rs.filter(r=>r.kind==='appt'&&r.days>=0).slice(0,5),fol=rs.filter(r=>r.kind==='follow'||r.overdue),imp=rs.filter(r=>(r.kind==='task'||r.kind==='custom')&&!r.overdue).slice(0,5);
  const failed=STEPS.filter(s=>stepStatus(s.k,t[s.k])==='fail').length;
  const L=t.inspection.records[t.inspection.records.length-1];
- const first=String(p.ownerName||'').trim().split(/\s+/)[0];
+ // greet the person signed in (a partner shares the home but has their own name); otherwise the home's owner
+ const first=String((OFFLINE&&ME&&acc(ME)?acc(ME).name:'')||p.ownerName||'').trim().split(/\s+/)[0];
  const tl=[
   ['ID engaged',t.engage.date,t.engage.done?'ok':p.designerId?'warn':''],
   ['HDB handover (HOTO)',t.hoto.date,t.hoto.done?'ok':''],
@@ -1160,7 +1161,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.9.2 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.9.3 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>

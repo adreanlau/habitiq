@@ -37,4 +37,4 @@ Sample data uses made-up names and numbers.
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 2.9.2 · built from `HABITIQ.html` with `build-site.py`.
+Version 2.9.3 · built from `HABITIQ.html` with `build-site.py`.
