@@ -1160,7 +1160,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.9.1 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.9.2 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1185,13 +1185,13 @@ function vOnboard(){return`${obSync()}<div class="welcome">
    <circle cx="244" cy="98" r="18" fill="none" stroke="#2a2a2e" stroke-width="6"/><circle cx="244" cy="98" r="18" fill="none" stroke="#d9b36c" stroke-width="6" stroke-dasharray="113" stroke-dashoffset="40" transform="rotate(-90 244 98)"/>
    <rect x="216" y="128" width="9" height="9" rx="2" fill="#5fd09c"/><rect x="230" y="130" width="42" height="5" rx="2.5" fill="#3a3a3f"/><rect x="216" y="146" width="9" height="9" rx="2" fill="#ef86ab"/><rect x="230" y="148" width="34" height="5" rx="2.5" fill="#3a3a3f"/></svg>
   <ul><li>${STEPS.length}-step renovation checklist with reminders</li><li>ID and contractor directories with tap-to-call</li><li>Encrypted Wi-Fi details, photos and backups</li></ul></section>
- <form class="card" id="obForm" novalidate><h2>Create your home project</h2>${projectFields({})}${idPickerBlock(ui.obDesigner,'designerId')}<button class="btn mt" style="width:100%">Create my home</button><button type="button" class="btn ghost mt" style="width:100%" data-act="demo">Try with sample data</button><p class="hint" style="text-align:center;margin:10px 0 0">Sample data is made up. Delete it any time in Home Settings.</p>${OFFLINE&&ME?`<p class="hint ob-acct">Signed in as <b>${esc(acc(ME).name)}</b> (@${esc(acc(ME).username)})${inReqs().length&&!partnerOf(ME)?` · <button type="button" class="linkbtn" data-act="acctMenu">Link request</button>`:''} · <button type="button" class="linkbtn" data-act="signOut">Sign out</button></p>`:''}</form></div>`}
+ <form class="card" id="obForm" novalidate><h2>Create your home project</h2>${projectFields({})}${idPickerBlock(ui.obDesigner,'designerId')}<button class="btn mt" style="width:100%">Create my home</button><button type="button" class="btn ghost mt" style="width:100%" data-act="demo">Try with sample data</button><p class="hint" style="text-align:center;margin:10px 0 0">Sample data is made up. Delete it any time in Home Settings.</p>${OFFLINE&&ME?`<p class="hint ob-acct">Signed in as <b>${esc(acc(ME).name)}</b> (@${esc(acc(ME).username)})${inReqs().length&&!partnerOf(ME)?` · <button type="button" class="linkbtn" data-act="acctMenu">Partner invite</button>`:''} · <button type="button" class="linkbtn" data-act="signOut">Sign out</button></p>`:''}</form></div>`}
 
 /* ---------- render ---------- */
 function renderNav(){const r=route();$('#tabs').innerHTML=NAV.map(([k,full,short,icon])=>`<a href="#${k}" class="${r===k||(r==='compare'&&k==='ids')||(r==='photos'&&k==='home-settings')?'on':''}" ${r===k?'aria-current="page"':''}>${icon}<span class="short">${short}</span><span class="full">${full}</span></a>`).join('');
  const hs=$('#homesel');if(S.projects.length>1){hs.hidden=false;hs.innerHTML=S.projects.map(p=>`<option value="${p.id}" ${p.id===S.activeId?'selected':''}>${esc(p.address||'Home')}</option>`).join('')}else hs.hidden=true}
 function render(){const v=$('#view');renderNav();
- {const ac=$('#acct');if(ac){ac.hidden=!(OFFLINE&&ME);if(ME)ac.textContent=acc(ME).name[0];const n=ME&&!partnerOf(ME)?inReqs().length:0;ac.classList.toggle('has-req',n>0);ac.setAttribute('aria-label',n?`Account, ${n} link request${n>1?'s':''}`:'Account')}}
+ {const ac=$('#acct');if(ac){ac.hidden=!(OFFLINE&&ME);if(ME)ac.textContent=acc(ME).name[0];const n=ME&&!partnerOf(ME)?inReqs().length:0;ac.classList.toggle('has-req',n>0);ac.setAttribute('aria-label',n?`Account, ${n} partner invite${n>1?'s':''}`:'Account')}}
  {const bell=$('.topr a[href="#reminders"]');if(bell)bell.hidden=OFFLINE&&!ME}
  if(OFFLINE&&ME&&ui.acctLoading&&!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=`<div class="acct-load" role="status"><span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span><b>Loading your homes…</b><small>Getting the latest from your account</small></div>`;updateBadge();return}
  if(OFFLINE&&!ME){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=ui.auth==='signup'?vSignup():vLogin();updateBadge();return}
@@ -1263,7 +1263,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='signupForm')retur
 document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();const form=e.target;if(form.dataset.busy)return;const f=Object.fromEntries(new FormData(form));
  const email=String(f.u||'').trim().toLowerCase(),pw=String(f.pw||'');
  if(!email||!pw){toast('Enter your email and password');return}
- if(!email.includes('@')){toast('Sign in with your email address. Your username is for linking');return}
+ if(!email.includes('@')){toast('Sign in with your email address. Your username is for inviting a partner');return}
  busy(form,true);
  try{const j=await sbAuth('token?grant_type=password',{email,password:pw});startSession(j)}
  catch(err){toast(err.code==='invalid_credentials'||(err.status===400&&!err.code)?'Wrong email or password':err.code==='email_not_confirmed'?'Please open the confirmation link we emailed you first':msgOf(err));
@@ -1357,15 +1357,15 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'demo':seedDemo();break;
  case'eraseAll':{if(cloud)return;const pt=ME&&partnerOf(ME);if(!await confirmDlg(`Erase every home, ID, contractor, reminder, budget item, photo and receipt ${ME?'in this account':'saved on this device'}?${pt?` This also erases them for ${acc(pt).name}, because you share them.`:''} This cannot be undone.`,'Erase everything'))return;const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId));S=blank();vkey=null;if(ME)save();else if(KEY)LS.del(KEY);location.hash='dashboard';render();toast(ME?'Everything in this account was erased':'Everything on this device was erased');break}
  case'signOut':await signOut();break;
- case'acctMenu':{if(!(OFFLINE&&ME))return;const a=acc(ME),pt=partnerOf(ME);sheet2('Account',`<div class="idrow" style="padding:0 0 16px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>@${esc(a.username)}${pt?` · linked with ${esc(acc(pt).name)}`:''}</small></div></div>
+ case'acctMenu':{if(!(OFFLINE&&ME))return;const a=acc(ME),pt=partnerOf(ME);sheet2('Account',`<div class="idrow" style="padding:0 0 16px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>@${esc(a.username)}${pt?` · sharing with ${esc(acc(pt).name)}`:''}</small></div></div>
   ${pt?'':reqBlock()}<div class="row">${P()?`<button type="button" class="btn ghost" data-act="acctSettings">${ic.gear} Account settings</button>`:''}<button type="button" class="btn ghost" data-act="sbSyncNow">${ic.sync} Sync now</button><button type="button" class="btn" data-act="signOut">Sign out</button></div>`);break}
  case'acctSettings':close2();location.hash='home-settings';break;
  case'editProfile':editProfile(a.dataset.p==='1');break;
  case'sbSyncNow':{close2();const t0=Date.now();await sbRun(true);render();toast(sbLast>=t0?'Synced':"Couldn't sync right now. Your changes are kept on this device");break}
  case'oldImport':oldImport(a.dataset.k);break;
  case'reqAccept':close2();acceptReq(a.dataset.u);break;
- case'reqDecline':{const u=a.dataset.u;close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${u}&to_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>!(r.from===u&&r.to===ME));render();toast(`Declined ${acc(u)?acc(u).name+"'s":'the'} request`);sbRun(true);break}
- case'reqCancel':{close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>r.from!==ME);render();toast('Request cancelled');sbRun(true);break}
+ case'reqDecline':{const u=a.dataset.u;close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${u}&to_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>!(r.from===u&&r.to===ME));render();toast(`Declined ${acc(u)?acc(u).name+"'s":'the'} invite`);sbRun(true);break}
+ case'reqCancel':{close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>r.from!==ME);render();toast('Invite cancelled');sbRun(true);break}
  case'authMode':ui.auth=a.dataset.m==='signup'?'signup':'';render();{const i=$('#view input');if(i&&matchMedia('(min-width:700px)').matches)i.focus()}break;
  case'delAcct':{const me=acc(ME),pt=partnerOf(ME);
   if(!await confirmDlg(`Delete your account${me.username?` "@${me.username}"`:''} and everything in it?${pt?` ${acc(pt).name} keeps your shared homes.`:''} This cannot be undone.`,'Delete account'))return;
@@ -1373,7 +1373,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
   if(!pt){/* photos belong to homes; a partner still has shared homes, so only delete them when unshared */const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId))}
   if(saveT){clearTimeout(saveT);saveT=null}LS.del(KEY);LS.del('habitiq.sbsync:'+ME);LS.del('habitiq.link:'+ME);sbEnd('Your account was deleted');break}
  case'linkAcc':linkDlg();break;
- case'unlink':{const pt=partnerOf(ME);if(!pt)return;if(!await confirmDlg(`Stop sharing with ${acc(pt).name}? You each keep a copy of the homes as they are now, and changes will no longer be shared.`,'Unlink',false))return;unlink();break}
+ case'unlink':{const pt=partnerOf(ME);if(!pt)return;if(!await confirmDlg(`Stop sharing with ${acc(pt).name}? You each keep a copy of the homes as they are now, and changes will no longer be shared.`,'Stop sharing',false))return;unlink();break}
  case'copyBackup':copy(await backupText(),'Backup copied');break;
  case'restore':$('#restoreIn').click();break;
  case'report':doReport();break;
@@ -1621,7 +1621,7 @@ function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Sign 
  <div class="lg-alt"><span>New to HABITIQ?</span><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="signup">Create an account</button></div>
  <p class="hint lg-note">Sign in on any phone or computer to see the same homes.</p></div>${lgCopy()}</div>`}
 function vSignup(){return`<div class="login"><div class="lg-card">${lgHead('Create account')}<p class="hint" style="margin:0 0 18px">Set up your HABITIQ account. Your homes are saved to it, so you can use any device.</p>
- <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('email','Email address','',{type:'email',ph:'you@example.com',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}<p class="hint un-prev">Your username will be <b id="unPrev">@${esc(nameSlug('')+'-'+(ui.tag||(ui.tag=newTag())))}</b>. Others use it to link with you, and you can change it later.</p>
+ <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('email','Email address','',{type:'email',ph:'you@example.com',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}<p class="hint un-prev">Your username will be <b id="unPrev">@${esc(nameSlug('')+'-'+(ui.tag||(ui.tag=newTag())))}</b>. Your partner can use it to invite you to share a home. You can change it later.</p>
  ${mf('pw','Password','',{type:'password',ph:'At least 6 characters',attrs:'autocomplete="new-password"'})}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password"'})}
  ${lgGo('Create account')}</form>
  <div class="lg-alt"><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="login">I already have an account</button></div>
@@ -1632,8 +1632,8 @@ function vAccount(){const a=acc(ME),pt=partnerOf(ME),t=lastSync();return`<sectio
  <p class="hint" style="margin-top:0">Your homes, checklist, budget and reminders are saved to your account${t?` (last synced ${t})`:''}, so you see the same on every device you sign in on. Photos and receipts stay on the device where you added them.</p>
  <div class="row" style="margin:0 0 14px"><button class="btn ghost sm" data-act="editProfile">${ic.edit} Edit name, username or email</button><button class="btn ghost sm" data-act="sbSyncNow">${ic.sync} Sync now</button></div>
  ${oldBlock()}
- ${pt?`<div class="okbox">${ic.check} Linked with ${esc(acc(pt).name)}</div><p class="hint">You both see and update the same homes, IDs, budget and reminders, on any device.</p><button class="btn ghost sm" data-act="unlink">Unlink</button>`
- :`${reqBlock()}${outReq()?'':`<p class="hint">Link with another account to share your homes and update them together. They'll need to accept.</p><button class="btn sm" data-act="linkAcc">${ic.plus} Link with another account</button>`}`}
+ ${pt?`<h3 class="sec-l" style="margin:4px 0 8px">Share with your partner</h3><div class="okbox">${ic.check} Sharing your homes with ${esc(acc(pt).name)}</div><p class="hint">You both see and update the same homes, checklist, IDs, budget and reminders, each on your own phone.</p><button class="btn ghost sm" data-act="unlink">Stop sharing</button>`
+ :`<h3 class="sec-l" style="margin:4px 0 8px">Share with your partner</h3>${reqBlock()}${outReq()?'':`<p class="hint">Invite your partner or a family member to share your home. You'll both see and update the same homes, checklist, budget and reminders, each on your own phone.</p><button class="btn sm" data-act="linkAcc">${ic.plus} Invite your partner</button>`}`}
  <div class="row mt"><button class="btn danger sm" data-act="delAcct">${ic.trash} Delete my account</button></div></section>`}
 function loadStore(){S=blank();try{const raw=KEY&&LS.get(KEY);if(raw)S=normalise(JSON.parse(raw))}catch(e){}}
 function flush(){if(saveT){clearTimeout(saveT);saveT=null;persist()}}
@@ -1663,20 +1663,20 @@ function oldImport(k){const o=oldStores(true).find(x=>x.k===k);if(!o)return;flus
  toast(`${o.n?`Brought over ${homesN(o.n)}`:'Brought over your saved IDs and contacts'}. They're now saved to your account${lost?". Some saved Wi-Fi passwords couldn't move (different vault PIN)":''}`)}
 
 function reqBlock(){const inc=inReqs(),out=outReq();
- return`${inc.map(r=>`<div class="req"><span class="av">${esc(acc(r.from).name[0])}</span><div class="who"><b>${esc(acc(r.from).name)} (@${esc(acc(r.from).username)}) wants to share homes with you</b><small>Accept to combine your homes and update them together.</small></div><div class="row"><button type="button" class="btn sm" data-act="reqAccept" data-u="${esc(r.from)}">Accept</button><button type="button" class="btn ghost sm" data-act="reqDecline" data-u="${esc(r.from)}">Decline</button></div></div>`).join('')}${out?`<div class="req"><span class="av">${esc(acc(out.to).name[0])}</span><div class="who"><b>Waiting for @${esc(acc(out.to).username)} to accept</b><small>They'll see your request the next time they open HABITIQ.</small></div><div class="row"><button type="button" class="btn ghost sm" data-act="reqCancel">Cancel request</button></div></div>`:''}`}
-function linkDlg(){if(outReq()){toast('You already have a request waiting');return}
- modal('Link with another account',`<p class="hint">Enter the other person's username or email. They'll get a request and must accept it from their own account before anything is shared.</p>
- ${mf('who','Their username or email','',{ph:'e.g. john or john@example.com',attrs:'autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"'})}`,
- {label:'Send request',submit:async f=>{const q=String(f.who||'').trim().toLowerCase().replace(/^@/,'');
-  if(!q){toast('Enter their username or email');return false}
-  if(q===acc(ME).username||q===String(acc(ME).email).toLowerCase()){toast("That's your own account");return false}
+ return`${inc.map(r=>`<div class="req"><span class="av">${esc(acc(r.from).name[0])}</span><div class="who"><b>${esc(acc(r.from).name)} (@${esc(acc(r.from).username)}) invited you to share their home</b><small>Accept to share your homes and update them together, each on your own phone.</small></div><div class="row"><button type="button" class="btn sm" data-act="reqAccept" data-u="${esc(r.from)}">Accept</button><button type="button" class="btn ghost sm" data-act="reqDecline" data-u="${esc(r.from)}">Decline</button></div></div>`).join('')}${out?`<div class="req"><span class="av">${esc(acc(out.to).name[0])}</span><div class="who"><b>Invite sent to ${esc(acc(out.to).name)} (@${esc(acc(out.to).username)})</b><small>Waiting for them to accept. They'll see it the next time they open HABITIQ.</small></div><div class="row"><button type="button" class="btn ghost sm" data-act="reqCancel">Cancel invite</button></div></div>`:''}`}
+function linkDlg(){if(outReq()){toast('You already have an invite waiting');return}
+ modal('Invite your partner',`<p class="hint" style="margin-top:0">Share your home with your partner or a family member. They need their own HABITIQ account. Once they accept, you'll both see and update the same homes, checklist, budget and reminders.</p>
+ ${mf('who',"Your partner's username or email",'',{ph:'e.g. john or john@example.com',attrs:'autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"'})}`,
+ {label:'Send invite',submit:async f=>{const q=String(f.who||'').trim().toLowerCase().replace(/^@/,'');
+  if(!q){toast("Enter your partner's username or email");return false}
+  if(q===acc(ME).username||q===String(acc(ME).email).toLowerCase()){toast("That's you. Enter your partner's username or email");return false}
   let t;try{t=(await rpc('find_user',{q}))[0]}catch(e){toast(msgOf(e));return false}
-  if(!t){toast('No account with that username or email');return false}
-  if(inReqs().some(r=>r.from===t.id)){toast(`@${t.username} already asked to link with you. Accept their request instead`);return false}
-  try{await sbReq('POST','link_requests',{from_user:ME,to_user:t.id},'return=minimal')}catch(e){toast(e.status===409?'You already have a request waiting':msgOf(e));return false}
+  if(!t){toast('No HABITIQ account with that username or email. Ask your partner to create one first');return false}
+  if(inReqs().some(r=>r.from===t.id)){toast(`@${t.username} already invited you. Accept their invite instead`);return false}
+  try{await sbReq('POST','link_requests',{from_user:ME,to_user:t.id},'return=minimal')}catch(e){toast(e.status===409?'You already have an invite waiting':msgOf(e));return false}
   PEOPLE[t.id]={u:t.id,username:t.username,name:t.name};jset('habitiq.people',PEOPLE);
   LINK.reqs=[...(LINK.reqs||[]).filter(r=>r.from!==ME),{id:'',from:ME,to:t.id,at:Date.now()}];render();sbRun(true);
-  toast(`Request sent to @${t.username}. They need to accept it from their account`)}})}
+  toast(`Invite sent to ${t.name||'@'+t.username}. Once they accept, you'll share your homes`)}})}
 function editProfile(){const a=acc(ME);
  modal('Edit profile',`${mf('name','Your name',a.name,{attrs:'autocomplete="name"'})}${mf('username','Username',a.username,{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('email','Email address',a.email,{type:'email',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}
  <p class="hint">Changing your username or email doesn't affect your homes, your link or any requests. You sign in with your email.</p>`,
@@ -1691,21 +1691,21 @@ function editProfile(){const a=acc(ME);
    catch(e){render();toast(e.code==='email_exists'||/already/i.test(e.message)?'That email is already used by another account':msgOf(e));return false}}
   render();toast('Profile updated')}})}
 async function acceptReq(from){const r=inReqs().find(x=>x.from===from);if(!r)return;
- if(partnerOf(ME)){toast("You're already linked. Unlink first");return}
+ if(partnerOf(ME)){toast("You're already sharing with someone. Stop sharing first");return}
  flush();setSync('saving');
  const ok=await sbSerial(async()=>{let old;
-  try{old=await rpc('accept_link',{req:r.id})}catch(e){toast(e.status===400&&e.message?e.message:msgOf(e));return false}
+  try{old=await rpc('accept_link',{req:r.id})}catch(e){toast(e.status===400&&e.message?(/already linked with/i.test(e.message)?"They're already sharing with someone else":/already linked/i.test(e.message)?"You're already sharing with someone. Stop sharing first":/no longer available/i.test(e.message)?'That invite is no longer available':e.message):msgOf(e));return false}
   // now in their space: combine their homes with ours there
   spSet({space:null,seen:null,dirty:false});await sbMeta(true);const st=spGet();
   const cur=(await sbReq('GET',`spaces?select=data,version&id=eq.${st.space}`))[0];if(!cur)return false;
   let{m,lost}=mergeStates(cur.data,S);if(old&&Object.keys(old).length)m=mergeStates(m,old).m;
   S=m;S.updatedAt=Date.now();LS.set(KEY,JSON.stringify(S));vkey=null;spSet({seen:cur.version,dirty:true});sbEdits++;
   await sbStep(false);render();
-  toast(`Linked with ${acc(from).name}. You now share the same homes${lost?`. Your saved Wi-Fi passwords couldn't be moved (different vault PIN)`:''}`);return true});
+  toast(`You're now sharing homes with ${acc(from).name}${lost?`. Your saved Wi-Fi passwords couldn't be moved (different vault PIN)`:''}`);return true});
  if(!ok){await sbRun(true);render()}}
 async function unlink(){const u=partnerOf(ME);if(!u)return;const name=acc(u).name;flush();
  const ok=await sbSerial(async()=>{await sbStep(false);await rpc('unlink_space');spSet({space:null,seen:null,dirty:false});await sbStep(true);return true});
- render();toast(ok?`Unlinked. You and ${name} each keep a copy`:'Could not unlink right now. Please try again')}
+ render();toast(ok?`Stopped sharing. You and ${name} each keep a copy`:"Couldn't stop sharing right now. Please try again")}
 
 /* ---------- online sync (Supabase) ---------- */
 // Data lives in a "space" row; linked accounts share one. Each save carries the version it was based on, so two devices
@@ -1747,7 +1747,7 @@ async function sbMeta(quiet){const me=ME;
  for(const p of pr)PEOPLE[p.id]={...(PEOPLE[p.id]||{}),u:p.id,username:p.username,name:p.name};jset('habitiq.people',PEOPLE);
  LINK={space,partner,reqs:reqsL};jset('habitiq.link:'+ME,LINK);
  const st=spGet();if(st.space!==space)spSet({space,seen:null,dirty:st.space?false:!!st.dirty});
- if(!quiet&&had&&was!==partner)toast(partner?`You're now linked with ${acc(partner).name}`:'Your link was removed. You have your own copy of the homes');
+ if(!quiet&&had&&was!==partner)toast(partner?`You're now sharing homes with ${acc(partner).name}`:'Sharing stopped. You have your own copy of the homes');
  return before!==JSON.stringify([LINK,ids.map(i=>PEOPLE[i])])}
 const pushTo=(space,ver)=>sbReq('PATCH',`spaces?id=eq.${space}&version=eq.${ver}&select=version`,{data:S},'return=representation');
 async function sbStep(full){if(!ME||!SESS)return;const me=ME,g0=editGen;let changed=false,st=spGet();
@@ -1781,7 +1781,7 @@ async function signOut(){flush();clearTimeout(sbT);if(spGet().dirty)await Promis
 function startSession(j,msg){sbSave(j);ME=SESS.id;LINK=jget('habitiq.link:'+ME,{});KEY='habitiq.v1:sb:'+ME;ui.acctLoading=!LS.get(KEY);if(ui.acctLoading)spSet({seen:null,dirty:false});loadStore();vkey=null;ui.auth='';ui.tag='';
  location.hash='dashboard';lastRoute='dashboard';render();if(msg)toast(msg);
  sbRun(true).then(()=>{ui.acctLoading=false;if(!SESS||SESS.id!==j.user.id)return;render();if(!msg)toast(`Welcome back, ${acc(ME).name}`);
-  const r=!partnerOf(ME)&&inReqs()[0];if(r)setTimeout(()=>toast(`${acc(r.from).name} wants to share homes with you. Tap ${acc(ME).name[0]} at the top to respond`),400)})}
+  const r=!partnerOf(ME)&&inReqs()[0];if(r)setTimeout(()=>toast(`${acc(r.from).name} invited you to share their home. Tap ${acc(ME).name[0]} at the top to respond`),400)})}
 // re-draw after a sync without wiping what someone is typing
 function liveRender(){const a=document.activeElement;if($('#modal .ov:not(.closing)')||(a&&a.matches&&a.matches('input,textarea,select'))){sbNeedRender=true;return}render()}
 document.addEventListener('focusout',()=>{if(sbNeedRender)setTimeout(()=>{const a=document.activeElement;if(sbNeedRender&&!(a&&a.matches&&a.matches('input,textarea,select'))&&!$('#modal .ov:not(.closing)')){sbNeedRender=false;render()}},50)});
