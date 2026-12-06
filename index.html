@@ -512,6 +512,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 .lg-logo svg{width:26px;height:26px}
 .lg-card h1{font-size:30px;margin:0 0 4px}
 .lg-note{margin:16px 0 0;font-size:13.5px;text-align:center}
+.lg-alt{margin-top:14px;display:grid;gap:8px;text-align:center}
+.lg-alt span{font-size:13.5px;color:var(--mut)}
 .acct{font-weight:800;font-size:16px;color:var(--gold)}
 @media(max-width:520px){.sync{display:none}.topr{gap:6px}.top .ib{width:40px;height:40px}.homesel{max-width:110px}}
 @media(max-width:400px){.homesel{max-width:92px}}
@@ -633,16 +635,19 @@ const NAV=[['dashboard','Dashboard','Home',ic.home],['checklist','Renovation Che
 /* ---------- demo sign-in and account linking (public tester build only) ---------- */
 // Demo accounts for testers. Passwords are kept as SHA-256 of "username:password". That only stops them being read at a
 // glance in the code; it is NOT real security, so these accounts must never hold real personal data.
-const ACCOUNTS=[{u:'adrean',name:'Adrean',h:'026f4a58480370235074b6529b235d9892ce06097278b0c3c0f17f930af1d76b'},{u:'riley',name:'Riley',h:'cce13595e29780817dff5047d6d9f5f6a38e059678453903780eb30b57505725'}];
+const BUILTIN=[{u:'adrean',name:'Adrean',h:'026f4a58480370235074b6529b235d9892ce06097278b0c3c0f17f930af1d76b'},{u:'riley',name:'Riley',h:'cce13595e29780817dff5047d6d9f5f6a38e059678453903780eb30b57505725'}];
 // Sign-in exists only when the app runs on its own (GitHub Pages, a local file); inside claude.ai the account sync is used instead.
 const OFFLINE=(()=>{try{return!(window.claude&&window.claude.use)&&window.self===window.top}catch(e){return false}})();
-const acc=u=>ACCOUNTS.find(a=>a.u===u);
+// Accounts testers create themselves are kept in this browser only, each with its own random salt.
+const localAccounts=()=>{try{return JSON.parse(LS.get('habitiq.accounts')||'[]')}catch(e){return[]}};
+const allAccounts=()=>[...BUILTIN,...localAccounts()];
+const acc=u=>allAccounts().find(a=>a.u===u);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const links=()=>{try{return JSON.parse(LS.get('habitiq.links')||'{}')}catch(e){return{}}};
 const partnerOf=u=>{const l=links()[u];return l&&acc(l)?l:null};
 const storeKey=u=>{const l=partnerOf(u);return l?'habitiq.v1:shared:'+[u,l].sort().join('+'):'habitiq.v1:'+u};
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function checkPw(u,pw){const a=acc(u);if(!a||!(window.crypto&&crypto.subtle))return false;return(await sha(u+':'+pw))===a.h}
+async function checkPw(u,pw){const a=acc(u);if(!a||!(window.crypto&&crypto.subtle))return false;return(await sha((a.salt?a.salt+':':'')+u+':'+pw))===a.h}
 let ME=OFFLINE?LS.get('habitiq.session'):null;if(ME&&!acc(ME))ME=null;
 let KEY=OFFLINE?(ME?storeKey(ME):null):'habitiq.v1';
 const blank=()=>({v:1,updatedAt:0,activeId:null,projects:[],designers:[],contractors:[],settings:{notify:true,lead:1,notified:{},requestEmail:'',studioName:''},vault:null});
@@ -1126,7 +1131,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.1 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.2 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1158,7 +1163,8 @@ function renderNav(){const r=route();$('#tabs').innerHTML=NAV.map(([k,full,short
  const hs=$('#homesel');if(S.projects.length>1){hs.hidden=false;hs.innerHTML=S.projects.map(p=>`<option value="${p.id}" ${p.id===S.activeId?'selected':''}>${esc(p.address||'Home')}</option>`).join('')}else hs.hidden=true}
 function render(){const v=$('#view');renderNav();
  {const ac=$('#acct');if(ac){ac.hidden=!(OFFLINE&&ME);if(ME)ac.textContent=acc(ME).name[0]}}
- if(OFFLINE&&!ME){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=vLogin();updateBadge();return}
+ {const bell=$('.topr a[href="#reminders"]');if(bell)bell.hidden=OFFLINE&&!ME}
+ if(OFFLINE&&!ME){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=ui.auth==='signup'?vSignup():vLogin();updateBadge();return}
  if(!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=vOnboard();updateBadge();return}
  $('#tabs').style.display='';document.querySelector('.shell').classList.remove('nonav');
  const r=route();v.innerHTML=({dashboard:vDash,checklist:vChecklist,ids:vIds,contractors:vCons,reminders:vRem,'home-settings':vSettings,photos:vPhotos,compare:vCompare,budget:vBudget}[r])();
@@ -1204,6 +1210,18 @@ document.addEventListener('change',async e=>{const el=e.target;
  if(el.id==='fileIn'){await addFiles([...el.files]);el.value='';return}
  if(el.id==='restoreIn'){const f=el.files[0];el.value='';if(f)restoreFrom(await f.text());return}});
 function patchStatus(){if(route()!=='checklist')return;const p=P();for(const s of STEPS){const art=$('#step-'+s.k);if(!art)continue;const t=p.tasks[s.k],st=stepStatus(s.k,t);art.className=`step st-${st} ${ui.open[s.k]?'open':''} ${isLocked(s.k,p)?'locked':''}`;art.querySelector('.step-t small').textContent=stepLabel(s.k,t,st)}updateBadge()}
+document.addEventListener('submit',async e=>{if(e.target.id!=='signupForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ const name=String(f.name||'').trim(),u=String(f.u||'').trim().toLowerCase(),pw=String(f.pw||'');
+ if(!name){toast('Please enter your name');return}
+ if(!/^[a-z0-9._-]{3,20}$/.test(u)){toast('Username: 3 to 20 letters, numbers, dots, dashes or underscores');return}
+ if(acc(u)){toast('That username is taken. Try another');return}
+ if(pw.length<6){toast('Password needs at least 6 characters');return}
+ if(pw!==String(f.pw2||'')){toast('The passwords do not match');return}
+ if(!(window.crypto&&crypto.subtle)){toast('This browser cannot create accounts securely');return}
+ const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const L=localAccounts();L.push({u,name,salt,h:await sha(salt+':'+u+':'+pw),createdAt:Date.now()});LS.set('habitiq.accounts',JSON.stringify(L));
+ if(!acc(u)){toast('Could not save the account. Is private browsing on?');return}
+ ui.auth='';signIn(u,`Account created. Welcome, ${name}`)});
 document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const u=String(f.u||'').trim().toLowerCase();
  if(!await checkPw(u,String(f.pw||''))){toast('Wrong username or password');const pw=$('#loginForm [name=pw]');if(pw){pw.value='';pw.focus()}return}signIn(u)});
 document.addEventListener('submit',e=>{if(e.target.id!=='obForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!validProject(f))return;
@@ -1294,6 +1312,11 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'demo':seedDemo();break;
  case'eraseAll':{if(cloud)return;const pt=ME&&partnerOf(ME);if(!await confirmDlg(`Erase every home, ID, contractor, reminder, budget item, photo and receipt ${ME?'in this account':'saved on this device'}?${pt?` This also erases them for ${acc(pt).name}, because you share them.`:''} This cannot be undone.`,'Erase everything'))return;const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId));S=blank();vkey=null;if(KEY)LS.del(KEY);location.hash='dashboard';render();toast(ME?'Everything in this account was erased':'Everything on this device was erased');break}
  case'signOut':signOut();break;
+ case'authMode':ui.auth=a.dataset.m==='signup'?'signup':'';render();{const i=$('#view input');if(i&&matchMedia('(min-width:700px)').matches)i.focus()}break;
+ case'delAcct':{const me=acc(ME);if(!me||!me.salt)return;const pt=partnerOf(ME);
+  if(!await confirmDlg(`Delete the account "${me.u}" and everything in it on this device?${pt?` You'll be unlinked from ${acc(pt).name} first, and they keep a copy of your shared homes.`:''} This cannot be undone.`,'Delete account'))return;
+  if(pt)unlink();else{/* photos belong to homes; a former partner still has these homes, so only delete them when unshared */const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId))}
+  LS.del('habitiq.v1:'+ME);LS.set('habitiq.accounts',JSON.stringify(localAccounts().filter(x=>x.u!==ME)));saveT&&clearTimeout(saveT);saveT=null;ME=null;LS.del('habitiq.session');KEY=null;S=blank();vkey=null;render();toast('Your account was deleted');break}
  case'linkAcc':linkDlg();break;
  case'unlink':{const pt=partnerOf(ME);if(!pt)return;if(!await confirmDlg(`Stop sharing with ${acc(pt).name}? You each keep a copy of the homes as they are now, and changes will no longer be shared.`,'Unlink',false))return;unlink();break}
  case'copyBackup':copy(await backupText(),'Backup copied');break;
@@ -1535,17 +1558,24 @@ function seedDemo(){const d=n=>addDays(today(),n),m=n=>addMonths(today(),n),now=
 /* ---------- sign-in views and account actions ---------- */
 function vLogin(){return`<div class="login"><div class="lg-card"><span class="logo lg-logo">${ic.home}</span><h1>Sign in</h1><p class="hint" style="margin:0 0 18px">Welcome to HABITIQ. Smarter Homes. Simpler Living.</p>
  <form id="loginForm" novalidate>${mf('u','Username','',{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'})}<button class="btn" style="width:100%">Sign in</button></form>
- <p class="hint lg-note">Test version. Use the account you were given. Your data is saved only in this browser on this device.</p></div></div>`}
+ <div class="lg-alt"><span>New to HABITIQ?</span><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="signup">Create an account</button></div>
+ <p class="hint lg-note">Test version. Your account and data are saved only in this browser on this device.</p></div></div>`}
+function vSignup(){return`<div class="login"><div class="lg-card"><span class="logo lg-logo">${ic.home}</span><h1>Create account</h1><p class="hint" style="margin:0 0 18px">Set up your own HABITIQ space to try it out.</p>
+ <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('u','Username','',{ph:'3 to 20 letters or numbers',attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}
+ ${mf('pw','Password','',{type:'password',ph:'At least 6 characters',attrs:'autocomplete="new-password"'})}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password"'})}
+ <button class="btn" style="width:100%">Create account</button></form>
+ <div class="lg-alt"><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="login">I already have an account</button></div>
+ <p class="hint lg-note">This is a test version. Your account stays in this browser on this device, so use a password you don't use anywhere else.</p></div></div>`}
 function vAccount(){const a=acc(ME),pt=partnerOf(ME);return`<section class="card"><h2>${ic.user} Account</h2>
  <div class="idrow" style="padding:0 0 14px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>Signed in as ${esc(a.u)}</small></div><button class="btn ghost sm" data-act="signOut">Sign out</button></div>
  ${pt?`<div class="okbox">${ic.check} Linked with ${esc(acc(pt).name)}</div><p class="hint">You both see and update the same homes, IDs, budget and reminders when signed in on this device.</p><button class="btn ghost sm" data-act="unlink">Unlink</button>`
- :`<p class="hint">Link with another account to share your homes and update them together.</p><button class="btn sm" data-act="linkAcc">${ic.plus} Link with another account</button>`}</section>`}
+ :`<p class="hint">Link with another account to share your homes and update them together.</p><button class="btn sm" data-act="linkAcc">${ic.plus} Link with another account</button>`}${a.salt?`<div class="row mt"><button class="btn danger sm" data-act="delAcct">${ic.trash} Delete my account</button></div>`:''}</section>`}
 function loadStore(){let raw=LS.get(KEY);
  // a device used before sign-in existed: its data becomes the first signed-in account's data
  if(!raw&&!partnerOf(ME)){const old=LS.get('habitiq.v1');if(old){raw=old;LS.set(KEY,old);LS.del('habitiq.v1')}}
  S=blank();try{if(raw)S=normalise(JSON.parse(raw))}catch(e){}}
 function flush(){if(saveT){clearTimeout(saveT);saveT=null;persist()}}
-function signIn(u){ME=u;LS.set('habitiq.session',u);KEY=storeKey(u);loadStore();vkey=null;location.hash='dashboard';lastRoute='dashboard';render();toast(`Welcome, ${acc(u).name}`)}
+function signIn(u,msg){ME=u;LS.set('habitiq.session',u);KEY=storeKey(u);loadStore();vkey=null;location.hash='dashboard';lastRoute='dashboard';render();toast(msg||`Welcome, ${acc(u).name}`)}
 function signOut(){flush();ME=null;LS.del('habitiq.session');KEY=null;S=blank();vkey=null;if(modalClose)modalClose();render();toast('Signed out')}
 function mergeStates(a,b){const m=normalise(JSON.parse(JSON.stringify(a))),o=normalise(JSON.parse(JSON.stringify(b||{})));let lost=false;
  // two different vault PINs can't share one vault: the other account's saved Wi-Fi passwords are dropped
@@ -1553,7 +1583,7 @@ function mergeStates(a,b){const m=normalise(JSON.parse(JSON.stringify(a))),o=nor
  if(!m.vault&&o.vault)m.vault=o.vault;
  const add=(arr,src)=>{for(const x of src)if(!arr.some(y=>y.id===x.id))arr.push(x)};add(m.projects,o.projects);add(m.designers,o.designers);add(m.contractors,o.contractors);
  if(!m.projects.some(x=>x.id===m.activeId))m.activeId=m.projects[0]?.id||null;m.updatedAt=Date.now();return{m,lost}}
-function linkDlg(){const others=ACCOUNTS.filter(a=>a.u!==ME&&!partnerOf(a.u));
+function linkDlg(){const others=allAccounts().filter(a=>a.u!==ME&&!partnerOf(a.u));
  if(!others.length){toast('No other account is free to link');return}
  modal('Link with another account',`<p class="hint">Choose who to share with, then enter their password to confirm. Your homes are combined, and you can both view and update them.</p>
  ${mf('u','Account',others[0].u,{list:others.map(a=>[a.u,a.name])})}${mf('pw',"Their password",'',{type:'password',attrs:'autocomplete="off"'})}`,
