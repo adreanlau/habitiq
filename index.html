@@ -524,28 +524,18 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 .acct{font-weight:800;font-size:16px;color:var(--gold)}
 @media(max-width:520px){.sync{display:none}.topr{gap:6px}.top .ib{width:40px;height:40px}.homesel{max-width:110px}}
 @media(max-width:400px){.homesel{max-width:92px}}
-/* ---------- v2.5 sign-in mark: door opens, then you walk in ---------- */
-.lg-head{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+/* ---------- v2.6 sign-in: standard logo beside the button; signing in walks through its door ---------- */
+.lg-title{margin:0 0 4px}
+.lg-go{display:flex;gap:10px;align-items:center}
+.lg-go .btn{flex:1}
+.lg-mark{position:relative;width:46px;height:46px;border-radius:14px;flex:none}
+.lg-mark svg{width:24px;height:24px}
+.login.entering .lg-mark{z-index:5;transform-origin:50% 72%;animation:walkIn 430ms var(--ease-in-out) forwards}
+.login.entering .lg-card>:not(form),.login.entering form>:not(.lg-go),.login.entering .lg-go .btn{opacity:0;transition:opacity 180ms var(--ease-out)}
+@keyframes walkIn{0%{transform:translate(0,0) scale(1)}65%{opacity:1}100%{transform:translate(var(--dx,0px),var(--dy,0px)) scale(14);opacity:0}}
 .login{grid-template-rows:1fr auto}
 .lg-copy{margin:18px 0 4px;text-align:center;font-size:12.5px;color:var(--mut);letter-spacing:.01em}
 .login.entering .lg-copy{opacity:0;transition:opacity 180ms var(--ease-out)}
-.lg-head h1{margin:0}
-.lg-mark{position:relative;flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#ecd08f,#b8893f);animation:markIn 420ms var(--ease-out) both}
-.lg-mark::after{content:"";position:absolute;inset:-10px;border-radius:24px;background:radial-gradient(closest-side,rgba(255,214,140,.45),transparent);opacity:0;animation:glowIn 700ms ease 650ms forwards;pointer-events:none}
-.lg-mark svg{position:relative;z-index:1;width:34px;height:34px;overflow:visible}
-.lg-house{fill:none;stroke:#0a0a0b;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.lg-light{fill:#fff4d2;opacity:0;animation:lightOn 600ms ease 500ms forwards}
-.lg-door{fill:#0a0a0b;transform-box:fill-box;transform-origin:left center;animation:doorOpen 700ms var(--ease-in-out) 380ms forwards}
-.lg-door circle{fill:#ecd08f}
-@keyframes markIn{from{opacity:0;transform:scale(.92)}}
-@keyframes doorOpen{to{transform:scaleX(.24)}}
-@keyframes lightOn{to{opacity:1}}
-@keyframes glowIn{to{opacity:1}}
-.login.entering .lg-door{animation:none;transform:scaleX(.04);transition:transform 160ms var(--ease-out)}
-.login.entering .lg-mark{animation:walkIn 430ms var(--ease-in-out) forwards;transform-origin:50% 78%;z-index:5}
-.login.entering .lg-card>:not(.lg-head),.login.entering .lg-head h1{opacity:0;transition:opacity 180ms var(--ease-out)}
-@keyframes walkIn{0%{transform:translate(0,0) scale(1)}65%{opacity:1}100%{transform:translate(var(--dx,0px),var(--dy,0px)) scale(14);opacity:0}}
-@media(prefers-reduced-motion:reduce){.lg-mark,.lg-mark::after,.lg-light,.lg-door{animation:none!important}.lg-door{transform:scaleX(.24)}.lg-light,.lg-mark::after{opacity:1}}
 </style>
 </head>
 <body>
@@ -1177,7 +1167,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.5 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.6 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1613,19 +1603,21 @@ function seedDemo(){const d=n=>addDays(today(),n),m=n=>addMonths(today(),n),now=
 
 /* ---------- sign-in views and account actions ---------- */
 // Sign-in mark: a house whose door swings open onto warm light. Signing in walks you through the door.
-const lgHead=t=>`<div class="lg-head"><span class="lg-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="lg-light" x="9.6" y="14.2" width="4.8" height="5.8" rx=".5"/><path class="lg-house" d="M3.5 11.2 12 4l8.5 7.2M6 9.5V20h12V9.5"/><g class="lg-door"><rect x="9.6" y="14.2" width="4.8" height="5.8" rx=".5"/><circle cx="13.4" cy="17.3" r=".42"/></g></svg></span><h1>${t}</h1></div>`;
+const lgHead=t=>`<h1 class="lg-title">${t}</h1>`;
+// The standard HABITIQ logo beside the main button. Signing in walks you through its door into the app.
+const lgGo=label=>`<div class="lg-go"><span class="logo lg-mark" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span><button class="btn">${label}</button></div>`;
 // On success: open the door fully and zoom through it, then show the app. Skipped when the phone asks for reduced motion.
 function enterHome(){const l=$('.login');if(!l||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
- const m=l.querySelector('.lg-mark');if(m){const r=m.getBoundingClientRect();m.style.setProperty('--dx',(innerWidth/2-(r.left+r.width/2))+'px');m.style.setProperty('--dy',(innerHeight/2-(r.top+r.height*.78))+'px')}
+ const m=l.querySelector('.lg-mark');if(m){const r=m.getBoundingClientRect();m.style.setProperty('--dx',(innerWidth/2-(r.left+r.width/2))+'px');m.style.setProperty('--dy',(innerHeight/2-(r.top+r.height*.72))+'px')}
  l.classList.add('entering');return new Promise(r=>setTimeout(r,430))}
 function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Sign in')}<p class="hint" style="margin:0 0 18px">Welcome to HABITIQ. Smarter Homes. Simpler Living.</p>
- <form id="loginForm" novalidate>${mf('u','Username or email','',{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'})}<button class="btn" style="width:100%">Sign in</button></form>
+ <form id="loginForm" novalidate>${mf('u','Username or email','',{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'})}${lgGo('Sign in')}</form>
  <div class="lg-alt"><span>New to HABITIQ?</span><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="signup">Create an account</button></div>
  <p class="hint lg-note">Test version. Your account and data are saved only in this browser on this device.</p></div><p class="lg-copy">© ${new Date().getFullYear()} HABITIQ. All rights reserved.</p></div>`}
 function vSignup(){return`<div class="login"><div class="lg-card">${lgHead('Create account')}<p class="hint" style="margin:0 0 18px">Set up your own HABITIQ space to try it out.</p>
  <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('email','Email address','',{type:'email',ph:'you@example.com',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}<p class="hint un-prev">Your username will be <b id="unPrev">@${esc(nameSlug('')+'-'+(ui.tag||(ui.tag=newTag())))}</b>. Others use it to link with you, and you can change it later.</p>
  ${mf('pw','Password','',{type:'password',ph:'At least 6 characters',attrs:'autocomplete="new-password"'})}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password"'})}
- <button class="btn" style="width:100%">Create account</button></form>
+ ${lgGo('Create account')}</form>
  <div class="lg-alt"><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="login">I already have an account</button></div>
  <p class="hint lg-note">This is a test version. Your account stays in this browser on this device, so use a password you don't use anywhere else.</p></div><p class="lg-copy">© ${new Date().getFullYear()} HABITIQ. All rights reserved.</p></div>`}
 function vAccount(){const a=acc(ME),pt=partnerOf(ME);return`<section class="card"><h2>${ic.user} Account</h2>
