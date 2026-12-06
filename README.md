@@ -12,29 +12,23 @@ HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners 
 
 ## Test it
 
-1. Open the app link and tap **Create an account**. Choose a username and password, then sign in.
+1. Open the app link and tap **Create an account**. Enter your name, email and a password. That's it: no setup, nothing to import.
 2. Tap **Try with sample data** to explore a ready-made home, or set up your own.
+3. Sign in with the same email on any other phone or computer and you'll see the same homes.
 
-**Share with another tester (same device):** go to **Home Settings › Account › Link with another account**, choose the person, and enter their password. Your homes are combined and you can both update them. **Unlink** gives each of you a copy.
-
-Accounts are kept only in the browser where you made them, so on another phone you'll need to create one again. This is a test version: use a password you don't use anywhere else, and **don't enter real personal information**.
+**Share with someone (e.g. your partner):** tap your letter at the top › **Account settings › Link with another account**, and enter their username or email. They tap **Accept** on their own phone, and from then on you both see and update the same homes. **Unlink** gives each of you a copy.
 
 **Add it to your phone like an app:**
 
 - **iPhone:** open the link in Safari, tap Share, then **Add to Home Screen**.
 - **Android:** open it in Chrome, tap ⋮, then **Install app**.
 
-After the first visit it also works with no internet.
+## Your data
 
-## Your data stays on your device
-
-This is a test version with an **offline database**. Everything you enter is saved only in your own browser on your own device. Nothing is sent to a server, and the developer cannot see it.
-
-- Each account has its own data, kept in this browser. Linked accounts share one copy, on the same device only.
-- Clearing your browser data erases it. Use **Home Settings › Download backup** to keep a copy.
-- Data does not move between devices. Use backup and restore to copy it across.
-- **Home Settings › Erase everything on this device** resets the app.
-- **Optional: Home Settings › Sync with GitHub.** Saves your data to **your own private** GitHub repository, so it's the same on every device you sign in on. You create a GitHub access key once, and the README steps are in the app.
+- Your homes, checklist, budget, IDs and reminders are saved to your account online, so they're the same on every device you sign in on. Each account can only see its own homes, plus a partner's once both have agreed to link.
+- Photos and receipts stay on the device where you added them for now. **Home Settings › Download backup** keeps a copy of everything.
+- Used an earlier test version on this phone? After you sign in, tap **Bring over** to move those homes into your account.
+- This is a test version: use a password you don't use anywhere else, and please don't enter sensitive personal information.
 
 Sample data uses made-up names and numbers.
 
@@ -43,4 +37,4 @@ Sample data uses made-up names and numbers.
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 2.8 · built from `HABITIQ.html` with `build-site.py`.
+Version 2.9 · built from `HABITIQ.html` with `build-site.py`.
