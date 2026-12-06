@@ -1,0 +1,39 @@
+# HABITIQ
+
+**Smarter Homes. Simpler Living.**
+
+HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners first) manage everything from key collection to move-in:
+
+- **Renovation checklist:** 11 steps, from engaging your interior designer to the digital lock, with inspections, HOTO, carpentry, painting colours, aircon, Wi-Fi and more.
+- **ID Directory and Contractor Directory:** tap to call or WhatsApp.
+- **Budget:** estimate what your appliances cost, track instalments, and keep the receipts.
+- **Reminders:** inspections, follow-ups, warranty expiry and last instalments.
+- **Security and records:** encrypted Wi-Fi passwords, photos, backups and a printable renovation report.
+
+## Test it
+
+Open the app link, then tap **Try with sample data** to explore a ready-made home, or set up your own.
+
+**Add it to your phone like an app:**
+
+- **iPhone:** open the link in Safari, tap Share, then **Add to Home Screen**.
+- **Android:** open it in Chrome, tap ⋮, then **Install app**.
+
+After the first visit it also works with no internet.
+
+## Your data stays on your device
+
+This is a test version with an **offline database**. Everything you enter is saved only in your own browser on your own device. Nothing is sent to a server, and the developer cannot see it.
+
+- Clearing your browser data erases it. Use **Home Settings › Download backup** to keep a copy.
+- Data does not move between devices. Use backup and restore to copy it across.
+- **Home Settings › Erase everything on this device** resets the app.
+
+Sample data uses made-up names and numbers.
+
+## Feedback
+
+Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
+
+---
+Version 2.0 · built from `HABITIQ.html` with `build-site.py`.
