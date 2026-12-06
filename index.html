@@ -516,6 +516,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 .lg-alt span{font-size:13.5px;color:var(--mut)}
 .ob-acct{text-align:center;margin:14px 0 0}
 .ob-sync{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin:0 0 16px;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+.acct-load{display:grid;justify-items:center;gap:6px;text-align:center;margin:12vh auto 0;max-width:320px}.acct-load .logo{margin-bottom:10px}.acct-load b{font-size:17px}.acct-load small{color:var(--mut);font-size:14px}
 .ob-sync>svg{color:var(--gold)}.ob-sync b{display:block;font-size:15px}.ob-sync span{display:block;font-size:13.5px;color:var(--mut)}
 @media(max-width:420px){.ob-sync{grid-template-columns:auto minmax(0,1fr)}.ob-sync .btn{grid-column:1/-1}}
 .un-prev{margin:-2px 0 14px}.un-prev b{color:var(--gold);font-variant-numeric:tabular-nums}
@@ -697,8 +698,8 @@ function normalise(s){s=Object.assign(blank(),s||{});s.settings=Object.assign(bl
  if(!s.projects.find(p=>p.id===s.activeId))s.activeId=s.projects[0]?.id||null;return s}
 try{const raw=KEY&&localStorage.getItem(KEY);if(raw)S=normalise(JSON.parse(raw))}catch(e){}
 const P=()=>S.projects.find(p=>p.id===S.activeId);
-let saveT=null;
-function save(){S.updatedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(persist,350)}
+let saveT=null,editGen=0;
+function save(){editGen++;S.updatedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(persist,350)}
 function persist(){saveT=null;try{if(KEY)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device — storage may be full')}cloudPush();sbMarkDirty()}
 window.addEventListener('pagehide',()=>{if(saveT&&KEY){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
 
@@ -1159,7 +1160,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.9 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.9.1 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1192,6 +1193,7 @@ function renderNav(){const r=route();$('#tabs').innerHTML=NAV.map(([k,full,short
 function render(){const v=$('#view');renderNav();
  {const ac=$('#acct');if(ac){ac.hidden=!(OFFLINE&&ME);if(ME)ac.textContent=acc(ME).name[0];const n=ME&&!partnerOf(ME)?inReqs().length:0;ac.classList.toggle('has-req',n>0);ac.setAttribute('aria-label',n?`Account, ${n} link request${n>1?'s':''}`:'Account')}}
  {const bell=$('.topr a[href="#reminders"]');if(bell)bell.hidden=OFFLINE&&!ME}
+ if(OFFLINE&&ME&&ui.acctLoading&&!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=`<div class="acct-load" role="status"><span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span><b>Loading your homes…</b><small>Getting the latest from your account</small></div>`;updateBadge();return}
  if(OFFLINE&&!ME){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=ui.auth==='signup'?vSignup():vLogin();updateBadge();return}
  if(!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=vOnboard();updateBadge();return}
  $('#tabs').style.display='';document.querySelector('.shell').classList.remove('nonav');
@@ -1644,20 +1646,20 @@ function mergeStates(a,b){const m=normalise(JSON.parse(JSON.stringify(a||{}))),o
 
 // Homes saved on this device by the earlier test versions (v2.0 to v2.8 accounts, or no account). Offered once to bring over.
 const OLD_NAMES={adrean:'Adrean',riley:'Riley'};
-function oldStores(){if(!OFFLINE)return[];const out=[],done=jget('habitiq.imported',[]),loc=jget('habitiq.accounts',[]);let ks=[];
+function oldStores(all){if(!OFFLINE)return[];const out=[],done=jget('habitiq.imported',[]),loc=jget('habitiq.accounts',[]);let ks=[];
  try{for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i))}catch(e){return[]}
- for(const k of ks.sort()){if(!/^habitiq\.v1(:|$)/.test(k)||k.startsWith('habitiq.v1:sb:')||done.includes(k))continue;
+ for(const k of ks.sort()){if(!/^habitiq\.v1(:|$)/.test(k)||k.startsWith('habitiq.v1:sb:')||(!all&&done.includes(k)))continue;
   let d;try{d=JSON.parse(LS.get(k))}catch(e){continue}
   if(!d||!((d.projects||[]).length||(d.designers||[]).length||(d.contractors||[]).length))continue;
   const names=k.replace(/^habitiq\.v1:?/,'').replace(/^shared:/,'').split('+').filter(Boolean).map(u=>OLD_NAMES[u]||(loc.find(a=>a.u===u)||{}).name||'Earlier account');
-  out.push({k,label:names.length?names.join(' & '):'No account',n:(d.projects||[]).length,d})}
+  out.push({k,label:names.length?names.join(' & '):'No account',n:(d.projects||[]).length,d,done:done.includes(k)})}
  return out}
 const homesN=n=>n?`${n} home${n===1?'':'s'}`:'Saved IDs and contacts';
-function oldBlock(){return oldStores().map(o=>`<div class="req"><span class="av">${esc(o.label[0])}</span><div class="who"><b>${homesN(o.n)} saved on this device (${esc(o.label)})</b><small>From before online accounts. Bring them into your account to see them on every device.</small></div><div class="row"><button type="button" class="btn sm" data-act="oldImport" data-k="${esc(o.k)}">Bring over</button></div></div>`).join('')}
+function oldBlock(){return oldStores(true).map(o=>`<div class="req"><span class="av">${esc(o.label[0])}</span><div class="who"><b>${homesN(o.n)} saved on this device (${esc(o.label)})</b><small>${o.done?'Already brought over. If any are missing from your account, bring them over again. Nothing is doubled.':'From before online accounts. Bring them into your account to see them on every device.'}</small></div><div class="row"><button type="button" class="btn ${o.done?'ghost ':''}sm" data-act="oldImport" data-k="${esc(o.k)}">${o.done?'Bring over again':'Bring over'}</button></div></div>`).join('')}
 // New account with no homes yet: offer the homes already on this device at the top of the welcome screen
-const obSync=()=>{if(!(OFFLINE&&ME))return'';const o=oldStores()[0];return o?`<section class="ob-sync">${ic.sync}<div><b>Bring over your homes?</b><span>${homesN(o.n)} saved on this device (${esc(o.label)}). Add them to your account to see them on every device.</span></div><button type="button" class="btn sm" data-act="oldImport" data-k="${esc(o.k)}">Bring over</button></section>`:''};
-function oldImport(k){const o=oldStores().find(x=>x.k===k);if(!o)return;flush();const{m,lost}=mergeStates(S,o.d);S=m;
- jset('habitiq.imported',[...jget('habitiq.imported',[]),o.k]);save();location.hash='dashboard';lastRoute='dashboard';render();
+const obSync=()=>{if(!(OFFLINE&&ME))return'';const o=oldStores(true)[0];return o?`<section class="ob-sync">${ic.sync}<div><b>Bring over your homes?</b><span>${homesN(o.n)} saved on this device (${esc(o.label)}). Add them to your account to see them on every device.</span></div><button type="button" class="btn sm" data-act="oldImport" data-k="${esc(o.k)}">Bring over</button></section>`:''};
+function oldImport(k){const o=oldStores(true).find(x=>x.k===k);if(!o)return;flush();const{m,lost}=mergeStates(S,o.d);S=m;
+ jset('habitiq.imported',[...new Set([...jget('habitiq.imported',[]),o.k])]);save();location.hash='dashboard';lastRoute='dashboard';render();
  toast(`${o.n?`Brought over ${homesN(o.n)}`:'Brought over your saved IDs and contacts'}. They're now saved to your account${lost?". Some saved Wi-Fi passwords couldn't move (different vault PIN)":''}`)}
 
 function reqBlock(){const inc=inReqs(),out=outReq();
@@ -1748,7 +1750,7 @@ async function sbMeta(quiet){const me=ME;
  if(!quiet&&had&&was!==partner)toast(partner?`You're now linked with ${acc(partner).name}`:'Your link was removed. You have your own copy of the homes');
  return before!==JSON.stringify([LINK,ids.map(i=>PEOPLE[i])])}
 const pushTo=(space,ver)=>sbReq('PATCH',`spaces?id=eq.${space}&version=eq.${ver}&select=version`,{data:S},'return=representation');
-async function sbStep(full){if(!ME||!SESS)return;const me=ME;let changed=false,st=spGet();
+async function sbStep(full){if(!ME||!SESS)return;const me=ME,g0=editGen;let changed=false,st=spGet();
  if(full||!st.space){changed=await sbMeta();st=spGet()}
  if(!st.space){setSync('error');return}
  // an edit still waiting for its local save counts as unsent
@@ -1760,12 +1762,14 @@ async function sbStep(full){if(!ME||!SESS)return;const me=ME;let changed=false,s
  st=spGet();if(v.version===st.seen&&!st.dirty)return sbOk(changed);
  const cur=(await sbReq('GET',`spaces?select=data,version&id=eq.${st.space}`))[0];if(me!==ME||!cur)return;
  const empty=!cur.data||!Object.keys(cur.data).length;st=spGet();
+ const mine=S.projects.length||S.designers.length||S.contractors.length;
+ if(saveT||editGen!==g0||(empty&&mine&&st.seen==null&&!st.dirty)){if(saveT){clearTimeout(saveT);saveT=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}sbEdits++;spSet({dirty:true});sbRun(false);return}
  if(st.dirty&&(empty||(+cur.data.updatedAt||0)<=(+S.updatedAt||0))){const n=sbEdits;const rows=await pushTo(st.space,cur.version);if(me!==ME)return;
   if(rows.length)spSet({seen:rows[0].version,dirty:sbEdits!==n});else{sbRun(false);return}}
- else{const same=JSON.stringify(cur.data.vault||null)===JSON.stringify(S.vault||null);S=normalise(empty?{}:cur.data);if(!same)vkey=null;
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}spSet({seen:cur.version,dirty:false});changed=true}
+ else{const was=!P(),same=JSON.stringify(cur.data.vault||null)===JSON.stringify(S.vault||null);S=normalise(empty?{}:cur.data);if(!same)vkey=null;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}spSet({seen:cur.version,dirty:false});changed=true;if(was&&P())return sbOk(true,true)}
  sbOk(changed)}
-function sbOk(changed){sbLast=Date.now();sbErrShown='';setSync('sb');if(changed)liveRender()}
+function sbOk(changed,now){sbLast=Date.now();sbErrShown='';setSync('sb');if(now)render();else if(changed)liveRender()}
 function sbFail(e){if(e===STALE||!ME)return;if(!e||!e.status){setSync('offline');return}
  setSync('error');const m=msgOf(e);if(sbErrShown!==m){sbErrShown=m;toast('Sync paused: '+m)}}
 // signed out on this device (by choice, or the session ended)
@@ -1773,10 +1777,10 @@ function sbEnd(msg){clearTimeout(sbT);close2();if(modalClose)modalClose();SESS=n
 async function signOut(){flush();clearTimeout(sbT);if(spGet().dirty)await Promise.race([sbRun(false),new Promise(r=>setTimeout(r,4000))]);
  const at=SESS&&SESS.at;if(at)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+at}}).catch(()=>{});
  // nothing waiting to be sent: remove this account's copy from the device too
- if(ME&&!spGet().dirty)LS.del(KEY);sbEnd('Signed out')}
-function startSession(j,msg){sbSave(j);ME=SESS.id;LINK=jget('habitiq.link:'+ME,{});KEY='habitiq.v1:sb:'+ME;loadStore();vkey=null;ui.auth='';ui.tag='';
+ if(ME&&!spGet().dirty){LS.del(KEY);LS.del('habitiq.sbsync:'+ME)}sbEnd('Signed out')}
+function startSession(j,msg){sbSave(j);ME=SESS.id;LINK=jget('habitiq.link:'+ME,{});KEY='habitiq.v1:sb:'+ME;ui.acctLoading=!LS.get(KEY);if(ui.acctLoading)spSet({seen:null,dirty:false});loadStore();vkey=null;ui.auth='';ui.tag='';
  location.hash='dashboard';lastRoute='dashboard';render();if(msg)toast(msg);
- sbRun(true).then(()=>{if(!SESS||SESS.id!==j.user.id)return;render();if(!msg)toast(`Welcome back, ${acc(ME).name}`);
+ sbRun(true).then(()=>{ui.acctLoading=false;if(!SESS||SESS.id!==j.user.id)return;render();if(!msg)toast(`Welcome back, ${acc(ME).name}`);
   const r=!partnerOf(ME)&&inReqs()[0];if(r)setTimeout(()=>toast(`${acc(r.from).name} wants to share homes with you. Tap ${acc(ME).name[0]} at the top to respond`),400)})}
 // re-draw after a sync without wiping what someone is typing
 function liveRender(){const a=document.activeElement;if($('#modal .ov:not(.closing)')||(a&&a.matches&&a.matches('input,textarea,select'))){sbNeedRender=true;return}render()}
@@ -1829,7 +1833,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
  try{FILES=await fAll()||[]}catch(e){idbOk=false;FILES=[]}
  render();tick();setInterval(tick,60000);
  initCloud();
- if(OFFLINE){dropGh();if(ME)sbRun(true).then(()=>{if(ME)liveRender()})}
+ if(OFFLINE){dropGh();if(ME){ui.acctLoading=!LS.get(KEY);if(ui.acctLoading){spSet({seen:null,dirty:false});render()}sbRun(true).then(()=>{if(!ME)return;const w=ui.acctLoading;ui.acctLoading=false;w?render():liveRender()})}}
  if(window.claude&&window.claude.use){try{DL=await claude.use('downloads')}catch(e){DL=null}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })();
