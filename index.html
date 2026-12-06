@@ -524,6 +524,28 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 .req{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:var(--fill)}
 .req .who b{display:block;font-size:15px;line-height:1.3;color:var(--ink)}.req .who small{color:var(--mut);font-size:13px}
 .req .row{grid-column:1/-1}
+/* QR partner invites (v2.10) */
+.qr-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 4px}
+.qr-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;border-radius:16px;background:var(--fill);border:1px solid var(--edge);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform 160ms var(--ease-out)}
+.qr-opt .i{width:26px;height:26px;color:var(--gold);margin-bottom:6px}.qr-opt b{font-size:15px;line-height:1.25}.qr-opt small{color:var(--mut);font-size:12.5px;line-height:1.35}
+.qr-opt:active{transform:scale(.97)}
+.or-line{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:16px 0 2px}.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--edge)}
+.qr-show{text-align:center}
+.qr-card{display:inline-block;padding:12px;background:#fff;border-radius:22px;box-shadow:0 0 0 1px var(--golds),0 10px 30px rgba(0,0,0,.35)}
+.qr-card img{display:block;width:min(232px,60vw);height:auto;image-rendering:pixelated}
+.qr-who{margin:14px 0 4px}.qr-who b{display:block;font-size:18px;color:var(--ink)}.qr-who span{color:var(--mut);font-size:14px}
+.qr-show .hint{max-width:360px;margin-left:auto;margin-right:auto}.qr-show .row{justify-content:center}
+.qr-show .req{text-align:left;margin-top:12px}
+.qr-wait{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:13.5px;margin:10px 0}
+.qr-wait i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:qrPulse 1.6s ease infinite}
+@keyframes qrPulse{50%{opacity:.25}}
+.qr-cam{position:relative;aspect-ratio:1;max-width:340px;margin:0 auto;border-radius:22px;overflow:hidden;background:#000}
+.qr-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qr-frame{position:absolute;inset:16%;border:2px solid var(--gold);border-radius:20px;box-shadow:0 0 0 999px rgba(0,0,0,.38)}
+.qr-msg{position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:9px 12px;border-radius:12px;background:rgba(10,10,11,.8);color:var(--ink);font-size:13.5px;line-height:1.35;text-align:center}
+.qr-msg:empty{display:none}
+.qr-pick{display:flex;justify-content:center;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.qr-wait i{animation:none}}
 .acct.has-req::after{content:"";position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--br);box-shadow:0 0 0 2px var(--bg)}
 .linkbtn{background:none;border:0;padding:10px 4px;color:var(--br);font-weight:700;font-size:inherit}
 .acct{font-weight:800;font-size:16px;color:var(--gold)}
@@ -607,6 +629,8 @@ const ic={
  plus:P_('<path d="M12 5v14M5 12h14"/>'),
  trash:P_('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),
  edit:P_('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+ qr:P_('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17.5 21H21v-3.5"/>'),
+ scan:P_('<path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5"/><path d="M7 12h10"/>'),
  cam:P_('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'),
  lock:P_('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
  eye:P_('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'),
@@ -1171,7 +1195,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.9.5 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.10 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1211,7 +1235,7 @@ function render(){const v=$('#view');renderNav();
  const r=route();v.innerHTML=({dashboard:vDash,checklist:vChecklist,ids:vIds,contractors:vCons,reminders:vRem,'home-settings':vSettings,photos:vPhotos,compare:vCompare,budget:vBudget}[r])();
  updateBadge();if(r==='checklist')fillSecrets()}
 let lastRoute=route();
-window.addEventListener('hashchange',()=>{if(modalClose)modalClose();const r=route();if(r!==lastRoute){lastRoute=r;render();window.scrollTo(0,0)}});
+window.addEventListener('hashchange',()=>{if(takeInvite()){pendingInvite();return}if(modalClose)modalClose();const r=route();if(r!==lastRoute){lastRoute=r;render();window.scrollTo(0,0)}});
 
 /* ---------- events ---------- */
 function afterSet(path,val){const p=P();if(!p)return;const t=p.tasks;
@@ -1373,8 +1397,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'editProfile':editProfile(a.dataset.p==='1');break;
  case'sbSyncNow':{close2();const t0=Date.now();await sbRun(true);render();toast(sbLast>=t0?'Synced':"Couldn't sync right now. Your changes are kept on this device");break}
  case'oldImport':oldImport(a.dataset.k);break;
- case'reqAccept':close2();acceptReq(a.dataset.u);break;
- case'reqDecline':{const u=a.dataset.u;close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${u}&to_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>!(r.from===u&&r.to===ME));render();toast(`Declined ${acc(u)?acc(u).name+"'s":'the'} invite`);sbRun(true);break}
+ case'reqAccept':close2();if($('#qrShow')&&modalClose)modalClose();acceptReq(a.dataset.u);break;
+ case'reqDecline':{const u=a.dataset.u;close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${u}&to_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>!(r.from===u&&r.to===ME));render();if($('#qrReq')&&ui.qrTick)ui.qrTick();toast(`Declined ${acc(u)?acc(u).name+"'s":'the'} invite`);sbRun(true);break}
  case'reqCancel':{close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>r.from!==ME);render();toast('Invite cancelled');sbRun(true);break}
  case'authMode':ui.auth=a.dataset.m==='signup'?'signup':'';render();{const i=$('#view input');if(i&&matchMedia('(min-width:700px)').matches)i.focus()}break;
  case'delAcct':{const me=acc(ME),pt=partnerOf(ME);
@@ -1383,6 +1407,9 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
   if(!pt){/* photos belong to homes; a partner still has shared homes, so only delete them when unshared */const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId))}
   if(saveT){clearTimeout(saveT);saveT=null}LS.del(KEY);LS.del('habitiq.sbsync:'+ME);LS.del('habitiq.link:'+ME);sbEnd('Your account was deleted');break}
  case'linkAcc':linkDlg();break;
+ case'qrScan':if(modalClose)modalClose();qrScan();break;
+ case'qrShow':if(modalClose)modalClose();qrShow();break;
+ case'qrSave':qrSave();break;
  case'unlink':{const pt=partnerOf(ME);if(!pt)return;if(!await confirmDlg(`Stop sharing with ${acc(pt).name}? You each keep a copy of the homes as they are now, and changes will no longer be shared.`,'Stop sharing',false))return;unlink();break}
  case'copyBackup':copy(await backupText(),'Backup copied');break;
  case'restore':$('#restoreIn').click();break;
@@ -1658,6 +1685,8 @@ function reqBlock(){const inc=inReqs(),out=outReq();
  return`${inc.map(r=>`<div class="req"><span class="av">${esc(acc(r.from).name[0])}</span><div class="who"><b>${esc(acc(r.from).name)} (@${esc(acc(r.from).username)}) invited you to share their home</b><small>Accept to share your homes and update them together, each on your own phone.</small></div><div class="row"><button type="button" class="btn sm" data-act="reqAccept" data-u="${esc(r.from)}">Accept</button><button type="button" class="btn ghost sm" data-act="reqDecline" data-u="${esc(r.from)}">Decline</button></div></div>`).join('')}${out?`<div class="req"><span class="av">${esc(acc(out.to).name[0])}</span><div class="who"><b>Invite sent to ${esc(acc(out.to).name)} (@${esc(acc(out.to).username)})</b><small>Waiting for them to accept. They'll see it the next time they open HABITIQ.</small></div><div class="row"><button type="button" class="btn ghost sm" data-act="reqCancel">Cancel invite</button></div></div>`:''}`}
 function linkDlg(){if(outReq()){toast('You already have an invite waiting');return}
  modal('Invite your partner',`<p class="hint" style="margin-top:0">Share your home with your partner or a family member. They need their own HABITIQ account. Once they accept, you'll both see and update the same homes, checklist, budget and reminders.</p>
+ <div class="qr-opts"><button type="button" class="qr-opt" data-act="qrScan">${ic.scan}<b>Scan QR code</b><small>Scan the code on your partner's phone</small></button><button type="button" class="qr-opt" data-act="qrShow">${ic.qr}<b>Show my QR code</b><small>Let your partner scan yours</small></button></div>
+ <p class="or-line">or type their username or email</p>
  ${mf('who',"Your partner's username or email",'',{ph:'e.g. john or john@example.com',attrs:'autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"'})}`,
  {label:'Send invite',submit:async f=>{const q=String(f.who||'').trim().toLowerCase().replace(/^@/,'');
   if(!q){toast("Enter your partner's username or email");return false}
@@ -1665,10 +1694,93 @@ function linkDlg(){if(outReq()){toast('You already have an invite waiting');retu
   let t;try{t=(await rpc('find_user',{q}))[0]}catch(e){toast(msgOf(e));return false}
   if(!t){toast('No HABITIQ account with that username or email. Ask your partner to create one first');return false}
   if(inReqs().some(r=>r.from===t.id)){toast(`@${t.username} already invited you. Accept their invite instead`);return false}
-  try{await sbReq('POST','link_requests',{from_user:ME,to_user:t.id},'return=minimal')}catch(e){toast(e.status===409?'You already have an invite waiting':msgOf(e));return false}
-  PEOPLE[t.id]={u:t.id,username:t.username,name:t.name};jset('habitiq.people',PEOPLE);
-  LINK.reqs=[...(LINK.reqs||[]).filter(r=>r.from!==ME),{id:'',from:ME,to:t.id,at:Date.now()}];render();sbRun(true);
-  toast(`Invite sent to ${t.name||'@'+t.username}. Once they accept, you'll share your homes`)}})}
+  return sendInvite(t)}})}
+async function sendInvite(t){
+ try{await sbReq('POST','link_requests',{from_user:ME,to_user:t.id},'return=minimal')}catch(e){toast(e.status===409?'You already have an invite waiting':msgOf(e));return false}
+ PEOPLE[t.id]={u:t.id,username:t.username,name:t.name};jset('habitiq.people',PEOPLE);
+ LINK.reqs=[...(LINK.reqs||[]).filter(r=>r.from!==ME),{id:'',from:ME,to:t.id,at:Date.now()}];render();sbRun(true);
+ toast(`Invite sent to ${t.name||'@'+t.username}. Once they accept, you'll share your homes`);
+ // check often for a few minutes: they're usually standing right there
+ const me=ME,end=Date.now()+180000,iv=setInterval(()=>{if(ME!==me||!outReq()||Date.now()>end){clearInterval(iv);return}sbPoll()},5000)}
+
+/* ---------- QR codes for partner invites (v2.10) ----------
+   One person shows their code; the other scans it (camera, or a picture of it) and that sends the scanner's invite.
+   The person showing the code taps Accept on the same screen, so both still agree. The code is a link
+   (…/#invite=<username>) so an iPhone's Camera app can open it too. Libraries load from habitiq-qr.js on first use. */
+let qrLib=null,pollBusy=false;
+const sbPoll=()=>{if(pollBusy||!ME)return Promise.resolve();pollBusy=true;return sbRun(true).catch(()=>{}).finally(()=>{pollBusy=false})};
+function qrLoad(){return qrLib||(qrLib=new Promise((res,rej)=>{if(window.qrcode&&window.jsQR)return res();const el=document.createElement('script');el.src='habitiq-qr.js';
+ el.onload=()=>window.qrcode&&window.jsQR?res():rej(new Error('qr'));el.onerror=()=>{qrLib=null;el.remove();rej(new Error('qr'))};document.head.append(el)}))}
+const inviteUrl=u=>location.origin+location.pathname+'#invite='+encodeURIComponent(u);
+const inviteOf=t=>{const m=String(t||'').match(/[#?&]invite=([a-z0-9._-]{3,20})(?![a-z0-9._-])/i);return m?m[1].toLowerCase():null};
+function qrCanvas(text,px){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),quiet=4,cell=Math.max(2,Math.floor(px/(n+quiet*2))),size=cell*(n+quiet*2);
+ const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,size,size);x.fillStyle='#000';
+ for(let i=0;i<n;i++)for(let k=0;k<n;k++)if(q.isDark(i,k))x.fillRect((k+quiet)*cell,(i+quiet)*cell,cell,cell);return c}
+async function qrShow(){if(!ME)return;try{await qrLoad()}catch(e){toast("Couldn't load the QR code. Check your connection and try again");return}
+ const a=acc(ME);let timer=0;
+ modal('Your QR code',`<div class="qr-show" id="qrShow"><div class="qr-card"><img src="${qrCanvas(inviteUrl(a.username),560).toDataURL('image/png')}" alt="QR code for sharing homes with ${esc(a.name)}"></div>
+ <p class="qr-who"><b>${esc(a.name)}</b><span>@${esc(a.username)}</span></p>
+ <p class="hint">Your partner opens HABITIQ, taps <b>Invite your partner</b>, then <b>Scan QR code</b>. They can also scan a picture of it, or point their iPhone camera at it.</p>
+ <div id="qrReq" aria-live="polite"></div>
+ <div class="row"><button type="button" class="btn ghost sm" data-act="qrSave">${ic.down} Save or send as picture</button></div></div>`,{onClose:()=>clearInterval(timer)});
+ const tick=()=>{const box=$('#qrReq');if(!box){clearInterval(timer);return}const r=inReqs()[0];
+  const html=r?`<div class="req"><span class="av">${esc(acc(r.from).name[0])}</span><div class="who"><b>${esc(acc(r.from).name)} (@${esc(acc(r.from).username)}) wants to share homes with you</b><small>Accept to share your homes and update them together, each on your own phone.</small></div><div class="row"><button type="button" class="btn sm" data-act="reqAccept" data-u="${esc(r.from)}">Accept</button><button type="button" class="btn ghost sm" data-act="reqDecline" data-u="${esc(r.from)}">Decline</button></div></div>`
+   :`<p class="qr-wait"><i></i>Waiting for your partner to scan…</p>`;
+  if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html}};
+ ui.qrTick=tick;tick();timer=setInterval(()=>{if(!$('#qrReq')){clearInterval(timer);return}sbPoll().then(tick)},4000)}
+async function qrSave(){const a=acc(ME),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#0a0a0b';x.fillRect(0,0,W,H);x.textAlign='center';const font=(w,px)=>`${w} ${px}px "Plus Jakarta Sans",system-ui,-apple-system,sans-serif`;
+ x.fillStyle='#d9b36c';x.font=font(800,54);x.fillText('H A B I T I Q',W/2,150);
+ x.fillStyle='#fff';const box=780,bx=(W-box)/2,by=220;x.beginPath();x.roundRect?x.roundRect(bx,by,box,box,48):x.rect(bx,by,box,box);x.fill();
+ const q=qrCanvas(inviteUrl(a.username),720);x.imageSmoothingEnabled=false;x.drawImage(q,bx+(box-q.width)/2,by+(box-q.height)/2);
+ x.fillStyle='#f6f1ec';x.font=font(700,52);x.fillText(`Share homes with ${a.name}`.slice(0,34),W/2,by+box+100);
+ x.fillStyle='#a39d98';x.font=font(500,38);x.fillText('@'+a.username,W/2,by+box+160);x.font=font(500,32);x.fillText('HABITIQ › Invite your partner › Scan QR code',W/2,by+box+235);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast("Couldn't make the picture");return}
+ const file=new File([blob],`habitiq-qr-${a.username}.png`,{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+ const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=file.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('QR code picture saved')}
+async function qrDetector(){try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))return new BarcodeDetector({formats:['qr_code']})}catch(e){}return null}
+async function qrFromImage(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const det=await qrDetector();if(det){try{const r=await det.detect(img);if(r[0])return r[0].rawValue}catch(e){}}
+  for(const max of [1000,1600,600,2400]){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);
+   const r=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});if(r)return r.data;if(k===1)break}
+  return null}catch(e){return null}finally{URL.revokeObjectURL(url)}}
+async function qrScan(){if(!ME)return;try{await qrLoad()}catch(e){toast("Couldn't load the scanner. Check your connection and try again");return}
+ let stream=null,t=0,done=false;const stop=()=>{done=true;clearTimeout(t);if(stream)stream.getTracks().forEach(k=>k.stop());stream=null};
+ modal('Scan QR code',`<div class="qr-scan"><div class="qr-cam"><video id="qrVid" playsinline muted autoplay></video><i class="qr-frame" aria-hidden="true"></i><p class="qr-msg" id="qrMsg" aria-live="polite">Starting camera…</p></div>
+ <p class="hint" style="text-align:center">Point your camera at the QR code on your partner's phone. On their phone it's at <b>Invite your partner › Show my QR code</b>.</p>
+ <div class="qr-pick"><label class="btn ghost"><input type="file" accept="image/*" id="qrFile" hidden>${ic.up} Choose a picture of the code</label></div></div>`,{onClose:stop});
+ const say=m=>{const el=$('#qrMsg');if(el&&el.textContent!==m)el.textContent=m};
+ const found=v=>{const u=inviteOf(v);if(!u)return false;stop();if(modalClose)modalClose();setTimeout(()=>inviteByCode(u),220);return true};
+ $('#qrFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;say('Reading the picture…');const v=await qrFromImage(f);
+  if(v==null){say('');toast("Couldn't find a QR code in that picture. Try a sharper or closer one");return}if(!found(v)){say('');toast("That isn't a HABITIQ invite code")}});
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('No camera here. Choose a picture of the code instead');return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+ catch(e){say(e&&e.name==='NotAllowedError'?'Camera access is off. Allow the camera for this site in your browser settings, or choose a picture instead':'Camera not available. Choose a picture of the code instead');return}
+ if(done){stop();return}const v=$('#qrVid');v.srcObject=stream;try{await v.play()}catch(e){}say('');
+ const det=await qrDetector(),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let warned=0;
+ const loop=async()=>{if(done)return;let val=null;
+  if(v.readyState>=2&&v.videoWidth){try{if(det){const r=await det.detect(v);val=r[0]?r[0].rawValue:null}
+   else{const w=Math.min(720,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);const r=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});val=r?r.data:null}}catch(e){}}
+  if(done)return;if(val!=null){if(found(val))return;if(Date.now()-warned>3000){warned=Date.now();say("That isn't a HABITIQ invite code")}}else if(warned&&Date.now()-warned>3000){warned=0;say('')}
+  t=setTimeout(loop,150)};loop()}
+async function inviteByCode(u){if(!OFFLINE||!ME)return;const me=acc(ME);
+ if(u===me.username){toast("That's your own code. Scan the code on your partner's phone");return}
+ const pt=partnerOf(ME);if(pt){toast(`You're already sharing homes with ${acc(pt).name}`);return}
+ let t;try{t=(await rpc('find_user',{q:u}))[0]}catch(e){toast(msgOf(e));return}
+ if(!t){toast('No HABITIQ account for that code. If they changed their username, ask them to show their code again');return}
+ if(inReqs().some(r=>r.from===t.id)){const b=$("#acct");if(b)b.click();toast(`${t.name} already invited you. Tap Accept`);return}
+ const o=outReq();if(o){toast(o.to===t.id?`Invite already sent to ${t.name}. Waiting for them to accept`:'You already have an invite waiting. Cancel it first in Home Settings');return}
+ modal('Share homes?',`<div class="req"><span class="av">${esc((t.name||t.username)[0])}</span><div class="who"><b>${esc(t.name||t.username)}</b><small>@${esc(t.username)}</small></div></div>
+ <p class="hint">${esc(t.name||'They')} will be asked to accept on their phone. Once they do, you'll both see and update the same homes, checklist, budget and reminders.</p>`,
+ {label:'Send invite',submit:()=>sendInvite(t)})}
+// someone opened an invite link (e.g. scanned with the iPhone Camera app)
+function takeInvite(){const u=inviteOf(location.hash);if(!u)return false;try{sessionStorage.setItem('habitiq.invite',u)}catch(e){}
+ history.replaceState(null,'',location.pathname+location.search+'#dashboard');return true}
+function pendingInvite(){if(!OFFLINE)return;let u=null;try{u=sessionStorage.getItem('habitiq.invite')}catch(e){}if(!u)return;
+ if(!ME){toast('Sign in or create an account, then you can share homes');return}
+ try{sessionStorage.removeItem('habitiq.invite')}catch(e){}setTimeout(()=>inviteByCode(u),300)}
 function editProfile(){const a=acc(ME);
  modal('Edit profile',`${mf('name','Your name',a.name,{attrs:'autocomplete="name"'})}${mf('username','Username',a.username,{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('email','Email address',a.email,{type:'email',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}
  <p class="hint">Changing your username or email doesn't affect your homes, your link or any requests. You sign in with your email.</p>`,
@@ -1773,7 +1885,7 @@ async function signOut(){flush();clearTimeout(sbT);if(spGet().dirty)await Promis
 function startSession(j,msg){sbSave(j);ME=SESS.id;LINK=jget('habitiq.link:'+ME,{});KEY='habitiq.v1:sb:'+ME;ui.acctLoading=!LS.get(KEY);if(ui.acctLoading)spSet({seen:null,dirty:false});loadStore();vkey=null;ui.auth='';ui.tag='';
  location.hash='dashboard';lastRoute='dashboard';render();if(msg)toast(msg);
  sbRun(true).then(()=>{ui.acctLoading=false;if(!SESS||SESS.id!==j.user.id)return;render();if(!msg)toast(`Welcome back, ${acc(ME).name}`);
-  const r=!partnerOf(ME)&&inReqs()[0];if(r)setTimeout(()=>toast(`${acc(r.from).name} invited you to share their home. Tap ${acc(ME).name[0]} at the top to respond`),400)})}
+  pendingInvite();const r=!partnerOf(ME)&&inReqs()[0];if(r)setTimeout(()=>toast(`${acc(r.from).name} invited you to share their home. Tap ${acc(ME).name[0]} at the top to respond`),400)})}
 // re-draw after a sync without wiping what someone is typing
 function liveRender(){const a=document.activeElement;if($('#modal .ov:not(.closing)')||(a&&a.matches&&a.matches('input,textarea,select'))){sbNeedRender=true;return}render()}
 document.addEventListener('focusout',()=>{if(sbNeedRender)setTimeout(()=>{const a=document.activeElement;if(sbNeedRender&&!(a&&a.matches&&a.matches('input,textarea,select'))&&!$('#modal .ov:not(.closing)')){sbNeedRender=false;render()}},50)});
@@ -1825,7 +1937,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
  try{FILES=await fAll()||[]}catch(e){idbOk=false;FILES=[]}
  render();tick();setInterval(tick,60000);
  initCloud();
- if(OFFLINE){dropGh();if(ME){ui.acctLoading=!LS.get(KEY);if(ui.acctLoading){spSet({seen:null,dirty:false});render()}sbRun(true).then(()=>{if(!ME)return;const w=ui.acctLoading;ui.acctLoading=false;w?render():liveRender()})}}
+ if(OFFLINE){dropGh();if(takeInvite()&&!ME)setTimeout(pendingInvite,600);if(ME){ui.acctLoading=!LS.get(KEY);if(ui.acctLoading){spSet({seen:null,dirty:false});render()}sbRun(true).then(()=>{if(!ME)return;const w=ui.acctLoading;ui.acctLoading=false;w?render():liveRender();pendingInvite()})}}
  if(window.claude&&window.claude.use){try{DL=await claude.use('downloads')}catch(e){DL=null}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })();

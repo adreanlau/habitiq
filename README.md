@@ -16,7 +16,7 @@ HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners 
 2. Set up your home: add its address and move-in date, then fill in your own IDs and contacts.
 3. Sign in with the same email on any other phone or computer and you'll see the same homes.
 
-**Share your home with your partner:** go to **Home Settings › Account › Invite your partner** and enter their HABITIQ username or email (they create their own account first). They tap **Accept** on their own phone, and from then on you both see and update the same homes. **Stop sharing** gives each of you a copy.
+**Share your home with your partner:** go to **Home Settings › Account › Invite your partner** (they create their own account first). Either scan each other's **QR code** (one taps *Show my QR code*, the other taps *Scan QR code*, or picks a saved picture of the code), or type their username or email. They tap **Accept** on their own phone, and from then on you both see and update the same homes. **Stop sharing** gives each of you a copy.
 
 **Add it to your phone like an app:**
 
@@ -30,11 +30,9 @@ HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners 
 - Used an earlier test version on this phone? After you sign in, tap **Bring over** to move those homes into your account.
 - This is a test version: use a password you don't use anywhere else, and please don't enter sensitive personal information.
 
-Sample data uses made-up names and numbers.
-
 ## Feedback
 
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 2.9.5 · built from `HABITIQ.html` with `build-site.py`.
+Version 2.10 · built from `HABITIQ.html` with `build-site.py`.
