@@ -515,6 +515,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 .lg-alt{margin-top:14px;display:grid;gap:8px;text-align:center}
 .lg-alt span{font-size:13.5px;color:var(--mut)}
 .ob-acct{text-align:center;margin:14px 0 0}
+.ob-sync{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin:0 0 16px;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+.ob-sync>svg{color:var(--gold)}.ob-sync b{display:block;font-size:15px}.ob-sync span{display:block;font-size:13.5px;color:var(--mut)}
+@media(max-width:420px){.ob-sync{grid-template-columns:auto minmax(0,1fr)}.ob-sync .btn{grid-column:1/-1}}
 .un-prev{margin:-2px 0 14px}.un-prev b{color:var(--gold);font-variant-numeric:tabular-nums}
 .req{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:var(--fill)}
 .req .who b{display:block;font-size:15px;line-height:1.3;color:var(--ink)}.req .who small{color:var(--mut);font-size:13px}
@@ -579,6 +582,7 @@ const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).joi
 const P_=d=>`<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
 const ic={
  rcpt:P_('<path d="M6 2.5h12v19l-2.5-1.6L13 21.5l-2.5-1.6L8 21.5l-2-1.3z"/><path d="M9 7.5h6M9 11h6M9 14.5h3.5"/>'),
+ sync:P_('<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18.5 2v3.8h-3.8M5.5 22v-3.8h3.8"/>'),
  wallet:P_('<rect x="2.5" y="6" width="19" height="14" rx="3"/><path d="M16 13h2.5"/><path d="M5.5 6 15 3.2l1.4 2.8"/>'),
  snow:P_('<path d="M12 2v20M3.4 7l17.2 10M20.6 7 3.4 17"/><path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2"/>'),
  wifi:P_('<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>'),
@@ -703,12 +707,12 @@ try{const raw=KEY&&localStorage.getItem(KEY);if(raw)S=normalise(JSON.parse(raw))
 const P=()=>S.projects.find(p=>p.id===S.activeId);
 let saveT=null;
 function save(){S.updatedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(persist,350)}
-function persist(){try{if(KEY)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device — storage may be full')}cloudPush()}
+function persist(){saveT=null;try{if(KEY)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device — storage may be full')}cloudPush();ghMarkDirty();ghSchedule()}
 window.addEventListener('pagehide',()=>{if(saveT&&KEY){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
 
 /* ---------- cloud sync (private per-user document) ---------- */
 let cloud=null,cloudBusy=false,cloudDirty=false;
-function setSync(m){const el=$('#sync');el.className='sync '+m;el.querySelector('span').textContent={local:'On this device',cloud:'Synced',saving:'Saving…',error:'Sync paused',offline:'Offline'}[m]||m;el.title={local:'Saved in this browser',cloud:'Saved privately to your account',saving:'Saving to your account',error:'Could not reach your account — saved on this device',offline:'Saved on this device; will sync when reachable'}[m]||''}
+function setSync(m){const el=$('#sync');el.className='sync '+m;el.querySelector('span').textContent={local:'On this device',cloud:'Synced',gh:'Synced',saving:'Saving…',error:'Sync paused',offline:'Offline'}[m]||m;el.title={local:'Saved in this browser',cloud:'Saved privately to your account',gh:'Saved to your private GitHub repository',saving:'Saving to your account',error:'Could not reach your account — saved on this device',offline:'Saved on this device; will sync when reachable'}[m]||''}
 async function initCloud(){
  if(!window.claude||!window.claude.use)return setSync('local');
  try{
@@ -754,7 +758,7 @@ async function vaultChange(pin){const salt=b64(crypto.getRandomValues(new Uint8A
 
 /* ---------- files (IndexedDB) ---------- */
 let FILES=[];const urls={};let idbP=null,idbOk=true;
-function idb(){return idbP||(idbP=new Promise((res,rej)=>{try{const r=indexedDB.open('habitiq',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+function idb(){return idbP||(idbP=new Promise((res,rej)=>{try{const r=indexedDB.open('habitiq',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'id'});if(!d.objectStoreNames.contains('keys'))d.createObjectStore('keys')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
 async function tx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('files',mode);const q=fn(t.objectStore('files'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
 const fPut=f=>tx('readwrite',s=>s.put(f)),fDel=id=>tx('readwrite',s=>s.delete(id)),fAll=()=>tx('readonly',s=>s.getAll()),fClear=()=>tx('readwrite',s=>s.clear());
 const urlOf=f=>urls[f.id]||(urls[f.id]=URL.createObjectURL(f.blob));
@@ -820,7 +824,7 @@ function updateBadge(){const n=activeAlerts(),b=$('#badge');b.textContent=n>9?'9
 const canPush=()=>'Notification' in window&&Notification.permission==='granted';
 function tick(){if(!S.projects.length)return;const n=S.settings.notified||(S.settings.notified={}),lead=+S.settings.lead||0,fresh=[];
  for(const p of S.projects)for(const r of reminders(p))if(r.active&&r.date&&r.days<=lead){const k=p.id+'|'+r.key+'|'+r.date;if(!n[k]){n[k]=1;fresh.push(r)}}
- if(fresh.length){save();if(S.settings.notify){if(canPush())fresh.slice(0,3).forEach(r=>{try{new Notification('HABITIQ',{body:`${r.title} — ${rel(r.date)}`})}catch(e){}});
+ if(fresh.length){try{if(KEY)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(S.settings.notify){if(canPush())fresh.slice(0,3).forEach(r=>{try{new Notification('HABITIQ',{body:`${r.title} — ${rel(r.date)}`})}catch(e){}});
   toast(fresh.length===1?`Reminder: ${fresh[0].title} (${rel(fresh[0].date)})`:`${fresh.length} reminders need your attention`)}}
  updateBadge()}
 
@@ -1144,7 +1148,7 @@ function vRem(){const p=P(),all=reminders(p),act=all.filter(r=>r.active),over=ac
 
 function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(f=>f.projectId===p.id).length;
  return`<div class="page-h"><div><h1>Home settings</h1><p>Your home profile, designer, security and backups.</p></div></div>
- ${OFFLINE&&ME?vAccount():''}
+ ${OFFLINE&&ME?vAccount()+vGh():''}
  <section class="card"><h2>${ic.home} Home profile</h2>
   ${fld("Owner's name",'ownerName',p.ownerName)}
   <div class="g2">${sel('Property type','propertyType',p.propertyType,TYPES,true)}${fld('Unit number','unit',p.unit,{ph:'e.g. #12-345'})}</div>
@@ -1163,7 +1167,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.7 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.8 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1178,7 +1182,9 @@ function viewFile(id){const f=FILES.find(x=>x.id===id);if(!f)return;const img=f.
  <div class="row"><button type="button" class="btn ghost" data-act="dlFile" data-id="${f.id}">${ic.down} Download</button><button type="button" class="btn danger" data-act="delFile" data-id="${f.id}">${ic.trash} Delete</button></div>`,
  {submit:async()=>{f.caption=$('#capIn').value;f.category=$('#catIn').value;try{await fPut(f)}catch(e){}render()},label:'Save'})}
 
-function vOnboard(){return`<div class="welcome">
+// New device, no homes yet: offer to bring them in from GitHub first, at the top where it's seen
+const obSync=()=>!(OFFLINE&&ME)||(ghCfg(ME)&&gh)?'':`<section class="ob-sync">${ic.sync}<div><b>${ghCfg(ME)?'Sync with GitHub is locked':'Using HABITIQ on another device?'}</b><span>${ghCfg(ME)?'Enter your password to bring in your homes.':'Bring in your homes, checklist and budget from GitHub.'}</span></div><button type="button" class="btn sm" data-act="${ghCfg(ME)?'ghUnlockDlg':'ghConnect'}">${ghCfg(ME)?'Unlock':'Sync with GitHub'}</button></section>`;
+function vOnboard(){return`${obSync()}<div class="welcome">
  <section class="wel-art"><h1>Welcome to HABITIQ</h1><p>From collecting your keys to moving in — your handover, renovation, contractors and inspections in one place.</p>
   <svg class="big" viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="w1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></linearGradient></defs>
    <ellipse cx="160" cy="186" rx="130" ry="10" fill="#000" opacity=".15"/>
@@ -1258,7 +1264,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='signupForm')retur
  if(!acc(u)){toast('Could not save the account. Is private browsing on?');return}
  ui.auth='';ui.tag='';signIn(u,`Account created. Your username is @${username}`)});
 document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const a=findUser(f.u),u=a?a.u:'';
- if(!a||!await checkPw(u,String(f.pw||''))){toast('Wrong username, email or password');const pw=$('#loginForm [name=pw]');if(pw){pw.value='';pw.focus()}return}signIn(u)});
+ if(!a||!await checkPw(u,String(f.pw||''))){toast('Wrong username, email or password');const pw=$('#loginForm [name=pw]');if(pw){pw.value='';pw.focus()}return}await ghUnlock(u,String(f.pw||''));signIn(u)});
 document.addEventListener('submit',e=>{if(e.target.id!=='obForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!validProject(f))return;
  const p=newProject({ownerName:f.ownerName.trim(),propertyType:f.propertyType,address:f.address.trim(),unit:f.unit,renoStart:f.renoStart,moveIn:f.moveIn});S.projects.push(p);S.activeId=p.id;if(f.designerId)assignId(p,f.designerId);save();location.hash='dashboard';lastRoute='dashboard';render();toast('Your home is set up')});
 
@@ -1345,12 +1351,16 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
   if(S.activeId===x.id)S.activeId=S.projects[0]?.id||null;save();render();toast('Home deleted');break}
  case'backup':doBackup();break;
  case'demo':seedDemo();break;
- case'eraseAll':{if(cloud)return;const pt=ME&&partnerOf(ME);if(!await confirmDlg(`Erase every home, ID, contractor, reminder, budget item, photo and receipt ${ME?'in this account':'saved on this device'}?${pt?` This also erases them for ${acc(pt).name}, because you share them.`:''} This cannot be undone.`,'Erase everything'))return;const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId));S=blank();vkey=null;if(KEY)LS.del(KEY);location.hash='dashboard';render();toast(ME?'Everything in this account was erased':'Everything on this device was erased');break}
+ case'eraseAll':{if(cloud)return;const pt=ME&&partnerOf(ME);if(!await confirmDlg(`Erase every home, ID, contractor, reminder, budget item, photo and receipt ${ME?'in this account':'saved on this device'}?${pt?` This also erases them for ${acc(pt).name}, because you share them.`:''} This cannot be undone.`,'Erase everything'))return;const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId));S=blank();vkey=null;if(KEY)LS.del(KEY);if(gh){S.updatedAt=Date.now();ghPush()}location.hash='dashboard';render();toast(ME?'Everything in this account was erased':'Everything on this device was erased');break}
  case'signOut':signOut();break;
  case'acctMenu':{if(!(OFFLINE&&ME))return;const a=acc(ME),pt=partnerOf(ME);sheet2('Account',`<div class="idrow" style="padding:0 0 16px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>@${esc(a.username)}${pt?` · linked with ${esc(acc(pt).name)}`:''}</small></div></div>
-  ${pt?'':reqBlock()}<div class="row">${P()?`<button type="button" class="btn ghost" data-act="acctSettings">${ic.gear} Account settings</button>`:''}<button type="button" class="btn" data-act="signOut">Sign out</button></div>`);break}
+  ${pt?'':reqBlock()}<div class="row">${P()?`<button type="button" class="btn ghost" data-act="acctSettings">${ic.gear} Account settings</button>`:''}<button type="button" class="btn ghost" data-act="${!ghCfg(ME)?'ghConnect':gh?'ghSyncNow':'ghUnlockDlg'}">${ic.sync} ${!ghCfg(ME)?'Sync with GitHub':gh?'Sync now':'Unlock sync'}</button><button type="button" class="btn" data-act="signOut">Sign out</button></div>`);break}
  case'acctSettings':close2();location.hash='home-settings';break;
  case'editProfile':editProfile(a.dataset.p==='1');break;
+ case'ghConnect':close2();ghConnectDlg();break;
+ case'ghUnlockDlg':close2();ghUnlockDlg();break;
+ case'ghSyncNow':close2();await ghPull();render();toast(gh?'Synced with GitHub':'Sync is locked');break;
+ case'ghDisconnect':{if(!await confirmDlg('Stop syncing with GitHub on this device? Your data stays on this device and in your GitHub repository.','Disconnect',false))return;LS.del('habitiq.gh:'+ME);ghLock();setSync('local');render();toast('GitHub disconnected on this device');break}
  case'reqAccept':close2();acceptReq(a.dataset.u);break;
  case'reqDecline':{const u=a.dataset.u;setReqs(reqs().filter(r=>!(r.from===u&&r.to===ME)));close2();render();toast(`Declined ${acc(u)?acc(u).name+"'s":'the'} request`);break}
  case'reqCancel':setReqs(reqs().filter(r=>r.from!==ME));close2();render();toast('Request cancelled');break;
@@ -1358,7 +1368,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'delAcct':{const me=acc(ME);if(!me||!me.salt)return;const pt=partnerOf(ME);
   if(!await confirmDlg(`Delete the account "@${me.username}" and everything in it on this device?${pt?` You'll be unlinked from ${acc(pt).name} first, and they keep a copy of your shared homes.`:''} This cannot be undone.`,'Delete account'))return;
   if(pt)unlink();else{/* photos belong to homes; a former partner still has these homes, so only delete them when unshared */const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId))}
-  setReqs(reqs().filter(r=>r.from!==ME&&r.to!==ME));LS.del('habitiq.v1:'+ME);LS.set('habitiq.accounts',JSON.stringify(localAccounts().filter(x=>x.u!==ME)));saveT&&clearTimeout(saveT);saveT=null;ME=null;LS.del('habitiq.session');KEY=null;S=blank();vkey=null;render();toast('Your account was deleted');break}
+  setReqs(reqs().filter(r=>r.from!==ME&&r.to!==ME));LS.del('habitiq.gh:'+ME);ghLock();LS.del('habitiq.v1:'+ME);LS.set('habitiq.accounts',JSON.stringify(localAccounts().filter(x=>x.u!==ME)));saveT&&clearTimeout(saveT);saveT=null;ME=null;LS.del('habitiq.session');KEY=null;S=blank();vkey=null;render();toast('Your account was deleted');break}
  case'linkAcc':linkDlg();break;
  case'unlink':{const pt=partnerOf(ME);if(!pt)return;if(!await confirmDlg(`Stop sharing with ${acc(pt).name}? You each keep a copy of the homes as they are now, and changes will no longer be shared.`,'Unlink',false))return;unlink();break}
  case'copyBackup':copy(await backupText(),'Backup copied');break;
@@ -1624,8 +1634,9 @@ function loadStore(){let raw=LS.get(KEY);
  S=blank();try{if(raw)S=normalise(JSON.parse(raw))}catch(e){}}
 function flush(){if(saveT){clearTimeout(saveT);saveT=null;persist()}}
 function signIn(u,msg){ME=u;LS.set('habitiq.session',u);KEY=storeKey(u);loadStore();vkey=null;location.hash='dashboard';lastRoute='dashboard';render();toast(msg||`Welcome, ${acc(u).name}`);const r=!partnerOf(u)&&inReqs()[0];if(r)setTimeout(()=>toast(`${acc(r.from).name} wants to share homes with you. Tap ${acc(u).name[0]} at the top to respond`),400);
- if(!acc(u).email)setTimeout(()=>{if(ME===u&&!acc(u).email&&!$('#modal .ov:not(.closing)'))editProfile(true)},450)}
-function signOut(){flush();close2();ME=null;LS.del('habitiq.session');KEY=null;S=blank();vkey=null;if(modalClose)modalClose();render();toast('Signed out')}
+ if(!acc(u).email)setTimeout(()=>{if(ME===u&&!acc(u).email&&!$('#modal .ov:not(.closing)'))editProfile(true)},450);
+ if(gh)ghPull()}
+function signOut(){flush();close2();ghLock();ME=null;LS.del('habitiq.session');KEY=null;S=blank();vkey=null;if(modalClose)modalClose();render();toast('Signed out')}
 function mergeStates(a,b){const m=normalise(JSON.parse(JSON.stringify(a))),o=normalise(JSON.parse(JSON.stringify(b||{})));let lost=false;
  // two different vault PINs can't share one vault: the other account's saved Wi-Fi passwords are dropped
  if(o.vault&&m.vault&&JSON.stringify(o.vault)!==JSON.stringify(m.vault))for(const x of o.projects)for(const f of SECRET_FIELDS)if(x.tasks.wifi[f]){x.tasks.wifi[f]=null;lost=true}
@@ -1634,7 +1645,7 @@ function mergeStates(a,b){const m=normalise(JSON.parse(JSON.stringify(a))),o=nor
  if(!m.projects.some(x=>x.id===m.activeId))m.activeId=m.projects[0]?.id||null;m.updatedAt=Date.now();return{m,lost}}
 // Link requests (this device): {from,to,at}. Sharing starts only when the other person accepts from their account.
 const reqs=()=>{try{return JSON.parse(LS.get('habitiq.requests')||'[]')}catch(e){return[]}};
-const setReqs=r=>LS.set('habitiq.requests',JSON.stringify(r));
+const setReqs=r=>{LS.set('habitiq.requests',JSON.stringify(r));metaChanged()};
 const inReqs=()=>reqs().filter(r=>r.to===ME&&acc(r.from));
 const outReq=()=>reqs().find(r=>r.from===ME&&acc(r.to));
 function reqBlock(){const inc=inReqs(),out=outReq();
@@ -1656,18 +1667,115 @@ function editProfile(prompt){const a=acc(ME),local=!!a.salt;
   if(!name){toast('Please enter your name');return false}
   const bad=checkIdentity(username,email,ME,true);if(bad){toast(bad);return false}
   if(local){LS.set('habitiq.accounts',JSON.stringify(localAccounts().map(x=>x.u===ME?{...x,name,username,email}:x)))}
-  else{const pr=profiles();pr[ME]={name,username,email};LS.set('habitiq.profiles',JSON.stringify(pr))}
+  else{const pr=profiles();pr[ME]={name,username,email};LS.set('habitiq.profiles',JSON.stringify(pr));metaChanged()}
   render();toast('Profile updated')}})}
-function acceptReq(from){const r=reqs();
+async function acceptReq(from){const r=reqs();
  if(partnerOf(ME)){toast("You're already linked. Unlink first");return}
  if(!acc(from)||partnerOf(from)){setReqs(r.filter(x=>!(x.from===from&&x.to===ME)));render();toast(`${acc(from)?acc(from).name:'That account'} is no longer available to link`);return}
+ if(gh){try{const d=await ghGet(ghPath('habitiq.v1:'+from));let loc=null;try{loc=JSON.parse(LS.get('habitiq.v1:'+from)||'null')}catch(e){}if(d&&(!loc||(d.updatedAt||0)>(loc.updatedAt||0)))LS.set('habitiq.v1:'+from,JSON.stringify(d))}catch(e){}}
  setReqs(r.filter(x=>![x.from,x.to].some(v=>v===ME||v===from)));linkWith(from)}
 function linkWith(u){flush();let theirs={};try{theirs=JSON.parse(LS.get('habitiq.v1:'+u)||'{}')}catch(e){}
- const{m,lost}=mergeStates(S,theirs);const L=links();L[ME]=u;L[u]=ME;LS.set('habitiq.links',JSON.stringify(L));
+ const{m,lost}=mergeStates(S,theirs);const L=links();L[ME]=u;L[u]=ME;LS.set('habitiq.links',JSON.stringify(L));metaChanged();
  LS.del('habitiq.v1:'+ME);LS.del('habitiq.v1:'+u);KEY=storeKey(ME);S=m;LS.set(KEY,JSON.stringify(S));vkey=null;render();
- toast(`Linked with ${acc(u).name}. You now share the same homes${lost?`. ${acc(u).name}'s saved Wi-Fi passwords couldn't be moved (different vault PIN)`:''}`)}
+ toast(`Linked with ${acc(u).name}. You now share the same homes${lost?`. ${acc(u).name}'s saved Wi-Fi passwords couldn't be moved (different vault PIN)`:''}`);if(gh)ghPush()}
 function unlink(){const u=partnerOf(ME);flush();const data=JSON.stringify(S);LS.set('habitiq.v1:'+ME,data);LS.set('habitiq.v1:'+u,data);LS.del(KEY);
- const L=links();delete L[ME];delete L[u];LS.set('habitiq.links',JSON.stringify(L));KEY=storeKey(ME);render();toast(`Unlinked. You and ${acc(u).name} each keep a copy`)}
+ const L=links();delete L[ME];delete L[u];LS.set('habitiq.links',JSON.stringify(L));metaChanged();KEY=storeKey(ME);if(gh){ghPut(ghPath('habitiq.v1:'+u),S).catch(ghFail);ghPush()}render();toast(`Unlinked. You and ${acc(u).name} each keep a copy`)}
+
+
+/* ---------- Sync with GitHub (public build): data saved in the user's own private repository ---------- */
+// The GitHub access key (a fine-grained personal access token) is saved encrypted with a key made from the HABITIQ password.
+// While signed in on this device that derived key is kept in IndexedDB (non-extractable), so reloading doesn't ask again;
+// signing out deletes it, which locks the access key until the next sign-in.
+const GH_API='https://api.github.com';
+let gh=null,ghBusy=false,ghDirty=false,ghT=null,metaT=null,ghLast=0,ghErrShown='',ghNeedRender=false;const ghSha={};
+const ghCfg=u=>{try{return JSON.parse(LS.get('habitiq.gh:'+u)||'null')}catch(e){return null}};
+const ghSt=()=>{try{return JSON.parse(LS.get('habitiq.ghstate')||'{}')}catch(e){return{}}};
+function ghSet(path,patch){const st=ghSt();st[path]={...(st[path]||{}),...patch};LS.set('habitiq.ghstate',JSON.stringify(st))}
+let ghEdits=0;
+function ghMarkDirty(){if(!OFFLINE||!KEY)return;ghEdits++;ghSet(ghPath(KEY),{dirty:true})}
+const ghPath=k=>'data/'+String(k).replace(/^habitiq\.v1:/,'').replace(/^shared:/,'shared-').replace(/\+/g,'_')+'.json';
+const b64u=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o)};
+const unb64u=s=>new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function ktx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('keys',mode);const q=fn(t.objectStore('keys'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+const kGet=k=>ktx('readonly',s=>s.get(k)),kPut=(k,v)=>ktx('readwrite',s=>s.put(v,k)),kDel=k=>ktx('readwrite',s=>s.delete(k));
+function ghFetch(method,url,body,tok){return fetch(GH_API+url,{method,cache:'no-store',headers:{Authorization:'Bearer '+(tok||gh.tok),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}
+function ghError(r){const e=new Error('GitHub '+r.status);e.status=r.status;return e}
+async function ghGet(path){const r=await ghFetch('GET',`/repos/${gh.repo}/contents/${path}`);if(r.status===404){delete ghSha[path];return null}if(!r.ok)throw ghError(r);const j=await r.json();ghSha[path]=j.sha;return JSON.parse(unb64u(j.content))}
+async function ghPut(path,obj){const body={message:'HABITIQ sync',content:b64u(JSON.stringify(obj))};
+ for(let i=0;i<3;i++){if(ghSha[path])body.sha=ghSha[path];else delete body.sha;
+  const r=await ghFetch('PUT',`/repos/${gh.repo}/contents/${path}`,body);
+  if(r.ok){ghSha[path]=(await r.json()).content.sha;return}
+  // another device saved first: fetch that version's id and write ours on top (the latest edit wins)
+  if(r.status===409||r.status===422){const g=await ghFetch('GET',`/repos/${gh.repo}/contents/${path}`);if(g.ok)ghSha[path]=(await g.json()).sha;else if(g.status===404)delete ghSha[path];continue}
+  throw ghError(r)}
+ throw new Error('GitHub conflict')}
+function ghFail(e){const s=e&&e.status;
+ const msg=s===401?'GitHub did not accept the access key. Reconnect in Home Settings › Sync with GitHub':s===403?"The access key can't save to that repository. It needs Contents: Read and write":s===404?"Can't find the GitHub repository, or the key can't open it":'';
+ setSync(msg?'error':navigator.onLine===false?'offline':'error');if(msg&&ghErrShown!==msg){ghErrShown=msg;toast(msg)}}
+// re-draw after a sync without wiping what someone is typing
+function ghRender(){const a=document.activeElement;if($('#modal .ov:not(.closing)')||(a&&a.matches&&a.matches('input,textarea,select'))){ghNeedRender=true;return}render()}
+document.addEventListener('focusout',()=>{if(ghNeedRender)setTimeout(()=>{const a=document.activeElement;if(ghNeedRender&&!(a&&a.matches&&a.matches('input,textarea,select'))&&!$('#modal .ov:not(.closing)')){ghNeedRender=false;render()}},50)});
+function ghSchedule(){if(!gh||!KEY)return;clearTimeout(ghT);ghT=setTimeout(ghPush,1500)}
+async function ghPush(){if(!gh||!KEY)return;if(ghBusy){ghDirty=true;return}ghBusy=true;setSync('saving');
+ const path=ghPath(KEY),n=ghEdits;try{await ghPut(path,S);ghSet(path,{seen:ghSha[path],dirty:ghEdits!==n});ghLast=Date.now();ghErrShown='';setSync('gh')}catch(e){ghFail(e)}
+ ghBusy=false;if(ghDirty){ghDirty=false;ghPush()}}
+// links, link requests and profile edits travel in meta.json so accounts on different phones can link
+const metaNow=()=>({at:+(LS.get('habitiq.metaAt')||0),links:links(),requests:reqs(),profiles:profiles()});
+function metaChanged(){LS.set('habitiq.metaAt',String(Date.now()));if(!gh)return;clearTimeout(metaT);metaT=setTimeout(()=>ghPut('meta.json',metaNow()).catch(ghFail),300)}
+async function ghPullMeta(){const m=await ghGet('meta.json'),mine=+(LS.get('habitiq.metaAt')||0);
+ if(m&&(m.at||0)>mine){LS.set('habitiq.links',JSON.stringify(m.links||{}));LS.set('habitiq.requests',JSON.stringify(m.requests||[]));LS.set('habitiq.profiles',JSON.stringify(m.profiles||{}));LS.set('habitiq.metaAt',String(m.at));
+  if(ME&&storeKey(ME)!==KEY){flush();KEY=storeKey(ME);S=blank();try{const raw=LS.get(KEY);if(raw)S=normalise(JSON.parse(raw))}catch(e){}const pt=partnerOf(ME);toast(pt?`You're now linked with ${acc(pt).name}`:'Your link was removed. You have your own copy of the homes')}
+  return true}
+ if(!m||(m.at||0)<mine)await ghPut('meta.json',metaNow());return false}
+// Pull: take GitHub's copy when it changed and this device has no unsent edits; send ours when only we changed.
+// If both changed (two devices edited before syncing), the most recent edit wins.
+async function ghPull(){if(!gh||!ME)return;try{const changed=await ghPullMeta();const k=KEY,path=ghPath(k);const remote=await ghGet(path);if(k!==KEY)return;
+ const st=ghSt()[path]||{},dirty=!!st.dirty||!!saveT;
+ if(!remote){if(dirty||S.projects.length||S.designers.length||S.contractors.length)await ghPush()}
+ else{const theirs=st.seen!==ghSha[path];
+  if(theirs&&(!dirty||(remote.updatedAt||0)>(S.updatedAt||0))){if(saveT){clearTimeout(saveT);saveT=null}S=normalise(remote);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ghSet(path,{seen:ghSha[path],dirty:false});ghLast=Date.now();ghErrShown='';setSync('gh');ghRender();return}
+  if(dirty)await ghPush()}
+ ghLast=Date.now();ghErrShown='';setSync('gh');if(changed)ghRender()}catch(e){ghFail(e)}}
+async function ghUnlock(u,pw){const c=ghCfg(u);if(!c||!(window.crypto&&crypto.subtle))return false;
+ try{const k=await derive(pw,c.salt);const tok=await dec(k,c.tok);gh={repo:c.repo,tok};try{await kPut('gh:'+u,k)}catch(e){}return true}catch(e){return false}}
+async function ghResume(){if(!OFFLINE||!ME||gh)return;const c=ghCfg(ME);if(!c)return;
+ try{const k=await kGet('gh:'+ME);if(!k){setSync('local');return}gh={repo:c.repo,tok:await dec(k,c.tok)};ghPull()}catch(e){setSync('local')}}
+function ghLock(){if(ME)kDel('gh:'+ME).catch(()=>{});gh=null;for(const k in ghSha)delete ghSha[k];clearTimeout(ghT);clearTimeout(metaT)}
+setInterval(()=>{if(gh&&!document.hidden)ghPull()},45000);
+document.addEventListener('visibilitychange',()=>{if(gh&&!document.hidden)ghPull()});
+function vGh(){const c=ghCfg(ME),t=ghLast?new Date(ghLast).toLocaleTimeString('en-SG',{hour:'numeric',minute:'2-digit'}):'';
+ return`<section class="card" id="ghCard"><h2>${ic.sync} Sync with GitHub</h2>
+ ${!c?`<p class="hint">Save your data in your own <b>private</b> GitHub repository, so you see the same homes, checklist and budget on every device you sign in on. Photos and receipts stay on each device for now.</p><button type="button" class="btn sm" data-act="ghConnect">${ic.sync} Connect GitHub</button>`
+ :gh?`<div class="okbox">${ic.check} Syncing with ${esc(c.repo)}</div><p class="hint">${t?`Last synced at ${t}. `:''}Changes save to GitHub a few seconds after you make them, and changes from your other devices appear when you open the app.</p>
+  <div class="row"><button type="button" class="btn ghost sm" data-act="ghSyncNow">${ic.sync} Sync now</button><button type="button" class="btn ghost sm" data-act="ghDisconnect">Disconnect this device</button></div>`
+ :`<div class="infobox">${ic.lock}<span>Sync with ${esc(c.repo)} is locked on this device. Enter your HABITIQ password to resume.</span></div><div class="row"><button type="button" class="btn sm" data-act="ghUnlockDlg">${ic.lock} Unlock sync</button><button type="button" class="btn ghost sm" data-act="ghDisconnect">Disconnect this device</button></div>`}
+ </section>`}
+function ghConnectDlg(){
+ modal('Connect GitHub',`<p class="hint" style="margin-top:0">Your data is saved in a private GitHub repository that only you can see. You do this once on each device.</p>
+ <details class="howto"><summary>How do I get an access key?</summary><ol>
+  <li>On GitHub, create a <b>private</b> repository for your data (for example <b>habitiq-data</b>).</li>
+  <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com › Settings › Developer settings › Fine-grained tokens › Generate new token</a>.</li>
+  <li>Name it <b>HABITIQ</b> and choose an expiry, such as 1 year.</li>
+  <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick your data repository.</li>
+  <li>Under <b>Permissions › Repository permissions › Contents</b>, choose <b>Read and write</b>.</li>
+  <li>Tap <b>Generate token</b> and copy the key. It starts with <b>github_pat_</b>.</li></ol></details>
+ ${mf('repo','Repository',ghCfg(ME)?.repo||'',{ph:'e.g. john/habitiq-data',attrs:'autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"'})}
+ ${mf('tok','Access key','',{type:'password',ph:'github_pat_…',attrs:'autocomplete="off" spellcheck="false"'})}
+ ${mf('pw','Your HABITIQ password','',{type:'password',attrs:'autocomplete="current-password"'})}
+ <p class="hint">Your HABITIQ password locks the access key on this device. The key is never shown or sent anywhere except GitHub.</p>`,
+ {label:'Connect',submit:async f=>{const repo=String(f.repo||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,''),tok=String(f.tok||'').trim(),pw=String(f.pw||'');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast('Enter the repository as owner/name, e.g. john/habitiq-data');return false}
+  if(!tok){toast('Paste your GitHub access key');return false}
+  if(!await checkPw(ME,pw)){toast('Your HABITIQ password is not right');return false}
+  let r;try{r=await ghFetch('GET',`/repos/${repo}`,null,tok)}catch(e){toast("Couldn't reach GitHub. Check your internet connection");return false}
+  if(r.status===401){toast("GitHub didn't accept that access key");return false}
+  if(!r.ok){toast("Can't find that repository, or the key can't open it");return false}
+  const j=await r.json();if(!j.private){toast('That repository is public. Use a private one so your data stays private');return false}
+  const salt=b64(crypto.getRandomValues(new Uint8Array(16))),k=await derive(pw,salt);
+  LS.set('habitiq.gh:'+ME,JSON.stringify({repo,salt,tok:await enc(k,tok)}));try{await kPut('gh:'+ME,k)}catch(e){}
+  gh={repo,tok};ghErrShown='';await ghPull();render();toast('Connected. Your data now syncs with GitHub')}})}
+function ghUnlockDlg(){modal('Unlock sync',mf('pw','Your HABITIQ password','',{type:'password',attrs:'autocomplete="current-password"'}),
+ {label:'Unlock',submit:async f=>{if(!await ghUnlock(ME,String(f.pw||''))){toast('That password is not right');return false}await ghPull();render();toast('Sync resumed')}})}
 
 /* ---------- backup / restore / report ---------- */
 const dataURLtoBlob=u=>{const[h,d]=String(u).split(',');const type=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';return new Blob([unb64(d||'')],{type})};
@@ -1710,6 +1818,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
  try{FILES=await fAll()||[]}catch(e){idbOk=false;FILES=[]}
  render();tick();setInterval(tick,60000);
  initCloud();
+ ghResume();
  if(window.claude&&window.claude.use){try{DL=await claude.use('downloads')}catch(e){DL=null}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })();

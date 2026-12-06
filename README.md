@@ -34,6 +34,7 @@ This is a test version with an **offline database**. Everything you enter is sav
 - Clearing your browser data erases it. Use **Home Settings › Download backup** to keep a copy.
 - Data does not move between devices. Use backup and restore to copy it across.
 - **Home Settings › Erase everything on this device** resets the app.
+- **Optional: Home Settings › Sync with GitHub.** Saves your data to **your own private** GitHub repository, so it's the same on every device you sign in on. You create a GitHub access key once, and the README steps are in the app.
 
 Sample data uses made-up names and numbers.
 
@@ -42,4 +43,4 @@ Sample data uses made-up names and numbers.
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 2.7 · built from `HABITIQ.html` with `build-site.py`.
+Version 2.8 · built from `HABITIQ.html` with `build-site.py`.
