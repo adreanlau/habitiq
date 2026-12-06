@@ -12,7 +12,12 @@ HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners 
 
 ## Test it
 
-Open the app link, then tap **Try with sample data** to explore a ready-made home, or set up your own.
+1. Open the app link and **sign in** with the test account you were given.
+2. Tap **Try with sample data** to explore a ready-made home, or set up your own.
+
+**Share with another tester (same device):** go to **Home Settings › Account › Link with another account**, choose the person, and enter their password. Your homes are combined and you can both update them. **Unlink** gives each of you a copy.
+
+The test accounts are demo accounts. Their passwords are not secret, so **don't enter real personal information**.
 
 **Add it to your phone like an app:**
 
@@ -25,6 +30,7 @@ After the first visit it also works with no internet.
 
 This is a test version with an **offline database**. Everything you enter is saved only in your own browser on your own device. Nothing is sent to a server, and the developer cannot see it.
 
+- Each account has its own data, kept in this browser. Linked accounts share one copy, on the same device only.
 - Clearing your browser data erases it. Use **Home Settings › Download backup** to keep a copy.
 - Data does not move between devices. Use backup and restore to copy it across.
 - **Home Settings › Erase everything on this device** resets the app.
@@ -36,4 +42,4 @@ Sample data uses made-up names and numbers.
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 2.0 · built from `HABITIQ.html` with `build-site.py`.
+Version 2.1 · built from `HABITIQ.html` with `build-site.py`.
