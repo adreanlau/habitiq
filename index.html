@@ -515,6 +515,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 .lg-alt{margin-top:14px;display:grid;gap:8px;text-align:center}
 .lg-alt span{font-size:13.5px;color:var(--mut)}
 .ob-acct{text-align:center;margin:14px 0 0}
+.un-prev{margin:-2px 0 14px}.un-prev b{color:var(--gold);font-variant-numeric:tabular-nums}
 .req{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:var(--fill)}
 .req .who b{display:block;font-size:15px;line-height:1.3;color:var(--ink)}.req .who small{color:var(--mut);font-size:13px}
 .req .row{grid-column:1/-1}
@@ -646,7 +647,24 @@ const BUILTIN=[{u:'adrean',name:'Adrean',h:'026f4a58480370235074b6529b235d9892ce
 const OFFLINE=(()=>{try{return!(window.claude&&window.claude.use)&&window.self===window.top}catch(e){return false}})();
 // Accounts testers create themselves are kept in this browser only, each with its own random salt.
 const localAccounts=()=>{try{return JSON.parse(LS.get('habitiq.accounts')||'[]')}catch(e){return[]}};
-const allAccounts=()=>[...BUILTIN,...localAccounts()];
+// Profile edits for the built-in accounts (username, name, email) are kept on this device.
+const profiles=()=>{try{return JSON.parse(LS.get('habitiq.profiles')||'{}')}catch(e){return{}}};
+// u = permanent account id (storage keys, links, requests, password hash). username and email can change.
+const allAccounts=()=>{const pr=profiles();return[...BUILTIN.map(a=>({...a,...(pr[a.u]||{})})),...localAccounts()].map(a=>({...a,username:a.username||a.u,email:a.email||''}))};
+const findUser=q=>{q=String(q||'').trim().toLowerCase().replace(/^@/,'');return q?allAccounts().find(a=>a.username.toLowerCase()===q||(a.email&&a.email.toLowerCase()===q)):null};
+const USER_RE=/^[a-z0-9._-]{3,20}$/,MAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// New accounts get a unique username made from their first name plus a short tag, e.g. "riley-k3x". They can change it later.
+const TAG='abcdefghjkmnpqrstuvwxyz23456789';
+const nameSlug=n=>(String(n||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9\s]/g,'').trim().split(/\s+/)[0]||'user').slice(0,12).padEnd(3,'x');
+const newTag=()=>[...crypto.getRandomValues(new Uint8Array(3))].map(x=>TAG[x%TAG.length]).join('');
+function genUsername(name,tag){const base=nameSlug(name);let t=tag||newTag(),n=0;while(findUser(base+'-'+t)&&n<200){t=newTag();n++}return base+'-'+t}
+function checkIdentity(username,email,self,needEmail){
+ if(!USER_RE.test(username))return'Username: 3 to 20 letters, numbers, dots, dashes or underscores';
+ if(allAccounts().some(a=>a.u!==self&&a.username.toLowerCase()===username))return'That username is taken. Try another';
+ if(needEmail&&!email)return'Please enter your email address';
+ if(email&&!MAIL_RE.test(email))return'Please enter a valid email address';
+ if(email&&allAccounts().some(a=>a.u!==self&&a.email&&a.email.toLowerCase()===email))return'That email is already used by another account';
+ return''}
 const acc=u=>allAccounts().find(a=>a.u===u);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const links=()=>{try{return JSON.parse(LS.get('habitiq.links')||'{}')}catch(e){return{}}};
@@ -1137,7 +1155,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.3 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.4 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1162,7 +1180,7 @@ function vOnboard(){return`<div class="welcome">
    <circle cx="244" cy="98" r="18" fill="none" stroke="#2a2a2e" stroke-width="6"/><circle cx="244" cy="98" r="18" fill="none" stroke="#d9b36c" stroke-width="6" stroke-dasharray="113" stroke-dashoffset="40" transform="rotate(-90 244 98)"/>
    <rect x="216" y="128" width="9" height="9" rx="2" fill="#5fd09c"/><rect x="230" y="130" width="42" height="5" rx="2.5" fill="#3a3a3f"/><rect x="216" y="146" width="9" height="9" rx="2" fill="#ef86ab"/><rect x="230" y="148" width="34" height="5" rx="2.5" fill="#3a3a3f"/></svg>
   <ul><li>${STEPS.length}-step renovation checklist with reminders</li><li>ID and contractor directories with tap-to-call</li><li>Encrypted Wi-Fi details, photos and backups</li></ul></section>
- <form class="card" id="obForm" novalidate><h2>Create your home project</h2>${projectFields({})}${idPickerBlock(ui.obDesigner,'designerId')}<button class="btn mt" style="width:100%">Create my home</button><button type="button" class="btn ghost mt" style="width:100%" data-act="demo">Try with sample data</button><p class="hint" style="text-align:center;margin:10px 0 0">Sample data is made up. Delete it any time in Home Settings.</p>${OFFLINE&&ME?`<p class="hint ob-acct">Signed in as <b>${esc(acc(ME).name)}</b>${inReqs().length&&!partnerOf(ME)?` · <button type="button" class="linkbtn" data-act="acctMenu">Link request</button>`:''} · <button type="button" class="linkbtn" data-act="signOut">Sign out</button></p>`:''}</form></div>`}
+ <form class="card" id="obForm" novalidate><h2>Create your home project</h2>${projectFields({})}${idPickerBlock(ui.obDesigner,'designerId')}<button class="btn mt" style="width:100%">Create my home</button><button type="button" class="btn ghost mt" style="width:100%" data-act="demo">Try with sample data</button><p class="hint" style="text-align:center;margin:10px 0 0">Sample data is made up. Delete it any time in Home Settings.</p>${OFFLINE&&ME?`<p class="hint ob-acct">Signed in as <b>${esc(acc(ME).name)}</b> (@${esc(acc(ME).username)})${inReqs().length&&!partnerOf(ME)?` · <button type="button" class="linkbtn" data-act="acctMenu">Link request</button>`:''} · <button type="button" class="linkbtn" data-act="signOut">Sign out</button></p>`:''}</form></div>`}
 
 /* ---------- render ---------- */
 function renderNav(){const r=route();$('#tabs').innerHTML=NAV.map(([k,full,short,icon])=>`<a href="#${k}" class="${r===k||(r==='compare'&&k==='ids')||(r==='photos'&&k==='home-settings')?'on':''}" ${r===k?'aria-current="page"':''}>${icon}<span class="short">${short}</span><span class="full">${full}</span></a>`).join('');
@@ -1197,6 +1215,7 @@ function afterSet(path,val){const p=P();if(!p)return;const t=p.tasks;
 function bindVal(el){return el.type==='checkbox'?el.checked:el.value}
 document.addEventListener('input',e=>{const el=e.target;
  if(el.closest&&el.closest('#bForm')){bPreview();return}
+ if(el.name==='name'&&el.closest&&el.closest('#signupForm')){const pv=$('#unPrev');if(pv)pv.textContent='@'+nameSlug(el.value)+'-'+(ui.tag||(ui.tag=newTag()));return}
  if(el.dataset.bind&&!el.matches('select,[type=checkbox]')){const p=P();if(!p)return;setPath(p,el.dataset.bind,bindVal(el));save()}
  else if(el.dataset.gbind&&!el.matches('select,[type=checkbox]')){setPath(S,el.dataset.gbind,bindVal(el));save()}
  else if(el.dataset.ui){ui[el.dataset.ui]=el.value;const l=$('#list');if(l)l.innerHTML=route()==='ids'?idList():conList()}});
@@ -1217,19 +1236,21 @@ document.addEventListener('change',async e=>{const el=e.target;
  if(el.id==='restoreIn'){const f=el.files[0];el.value='';if(f)restoreFrom(await f.text());return}});
 function patchStatus(){if(route()!=='checklist')return;const p=P();for(const s of STEPS){const art=$('#step-'+s.k);if(!art)continue;const t=p.tasks[s.k],st=stepStatus(s.k,t);art.className=`step st-${st} ${ui.open[s.k]?'open':''} ${isLocked(s.k,p)?'locked':''}`;art.querySelector('.step-t small').textContent=stepLabel(s.k,t,st)}updateBadge()}
 document.addEventListener('submit',async e=>{if(e.target.id!=='signupForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
- const name=String(f.name||'').trim(),u=String(f.u||'').trim().toLowerCase(),pw=String(f.pw||'');
+ const name=String(f.name||'').trim(),email=String(f.email||'').trim().toLowerCase(),pw=String(f.pw||'');
  if(!name){toast('Please enter your name');return}
- if(!/^[a-z0-9._-]{3,20}$/.test(u)){toast('Username: 3 to 20 letters, numbers, dots, dashes or underscores');return}
- if(acc(u)){toast('That username is taken. Try another');return}
+ if(!(window.crypto&&crypto.subtle)){toast('This browser cannot create accounts securely');return}
+ const username=genUsername(name,ui.tag);
+ const bad=checkIdentity(username,email,null,true);if(bad){toast(bad);return}
  if(pw.length<6){toast('Password needs at least 6 characters');return}
  if(pw!==String(f.pw2||'')){toast('The passwords do not match');return}
  if(!(window.crypto&&crypto.subtle)){toast('This browser cannot create accounts securely');return}
  const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
- const L=localAccounts();L.push({u,name,salt,h:await sha(salt+':'+u+':'+pw),createdAt:Date.now()});LS.set('habitiq.accounts',JSON.stringify(L));
+ let u;do{u='a_'+[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join('')}while(acc(u));
+ const L=localAccounts();L.push({u,username,email,name,salt,h:await sha(salt+':'+u+':'+pw),createdAt:Date.now()});LS.set('habitiq.accounts',JSON.stringify(L));
  if(!acc(u)){toast('Could not save the account. Is private browsing on?');return}
- ui.auth='';signIn(u,`Account created. Welcome, ${name}`)});
-document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const u=String(f.u||'').trim().toLowerCase();
- if(!await checkPw(u,String(f.pw||''))){toast('Wrong username or password');const pw=$('#loginForm [name=pw]');if(pw){pw.value='';pw.focus()}return}signIn(u)});
+ ui.auth='';ui.tag='';signIn(u,`Account created. Your username is @${username}`)});
+document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const a=findUser(f.u),u=a?a.u:'';
+ if(!a||!await checkPw(u,String(f.pw||''))){toast('Wrong username, email or password');const pw=$('#loginForm [name=pw]');if(pw){pw.value='';pw.focus()}return}signIn(u)});
 document.addEventListener('submit',e=>{if(e.target.id!=='obForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!validProject(f))return;
  const p=newProject({ownerName:f.ownerName.trim(),propertyType:f.propertyType,address:f.address.trim(),unit:f.unit,renoStart:f.renoStart,moveIn:f.moveIn});S.projects.push(p);S.activeId=p.id;if(f.designerId)assignId(p,f.designerId);save();location.hash='dashboard';lastRoute='dashboard';render();toast('Your home is set up')});
 
@@ -1318,15 +1339,16 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'demo':seedDemo();break;
  case'eraseAll':{if(cloud)return;const pt=ME&&partnerOf(ME);if(!await confirmDlg(`Erase every home, ID, contractor, reminder, budget item, photo and receipt ${ME?'in this account':'saved on this device'}?${pt?` This also erases them for ${acc(pt).name}, because you share them.`:''} This cannot be undone.`,'Erase everything'))return;const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId));S=blank();vkey=null;if(KEY)LS.del(KEY);location.hash='dashboard';render();toast(ME?'Everything in this account was erased':'Everything on this device was erased');break}
  case'signOut':signOut();break;
- case'acctMenu':{if(!(OFFLINE&&ME))return;const a=acc(ME),pt=partnerOf(ME);sheet2('Account',`<div class="idrow" style="padding:0 0 16px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>Signed in as ${esc(a.u)}${pt?` · linked with ${esc(acc(pt).name)}`:''}</small></div></div>
+ case'acctMenu':{if(!(OFFLINE&&ME))return;const a=acc(ME),pt=partnerOf(ME);sheet2('Account',`<div class="idrow" style="padding:0 0 16px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>@${esc(a.username)}${pt?` · linked with ${esc(acc(pt).name)}`:''}</small></div></div>
   ${pt?'':reqBlock()}<div class="row">${P()?`<button type="button" class="btn ghost" data-act="acctSettings">${ic.gear} Account settings</button>`:''}<button type="button" class="btn" data-act="signOut">Sign out</button></div>`);break}
  case'acctSettings':close2();location.hash='home-settings';break;
+ case'editProfile':editProfile(a.dataset.p==='1');break;
  case'reqAccept':close2();acceptReq(a.dataset.u);break;
  case'reqDecline':{const u=a.dataset.u;setReqs(reqs().filter(r=>!(r.from===u&&r.to===ME)));close2();render();toast(`Declined ${acc(u)?acc(u).name+"'s":'the'} request`);break}
  case'reqCancel':setReqs(reqs().filter(r=>r.from!==ME));close2();render();toast('Request cancelled');break;
  case'authMode':ui.auth=a.dataset.m==='signup'?'signup':'';render();{const i=$('#view input');if(i&&matchMedia('(min-width:700px)').matches)i.focus()}break;
  case'delAcct':{const me=acc(ME);if(!me||!me.salt)return;const pt=partnerOf(ME);
-  if(!await confirmDlg(`Delete the account "${me.u}" and everything in it on this device?${pt?` You'll be unlinked from ${acc(pt).name} first, and they keep a copy of your shared homes.`:''} This cannot be undone.`,'Delete account'))return;
+  if(!await confirmDlg(`Delete the account "@${me.username}" and everything in it on this device?${pt?` You'll be unlinked from ${acc(pt).name} first, and they keep a copy of your shared homes.`:''} This cannot be undone.`,'Delete account'))return;
   if(pt)unlink();else{/* photos belong to homes; a former partner still has these homes, so only delete them when unshared */const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId))}
   setReqs(reqs().filter(r=>r.from!==ME&&r.to!==ME));LS.del('habitiq.v1:'+ME);LS.set('habitiq.accounts',JSON.stringify(localAccounts().filter(x=>x.u!==ME)));saveT&&clearTimeout(saveT);saveT=null;ME=null;LS.del('habitiq.session');KEY=null;S=blank();vkey=null;render();toast('Your account was deleted');break}
  case'linkAcc':linkDlg();break;
@@ -1569,17 +1591,19 @@ function seedDemo(){const d=n=>addDays(today(),n),m=n=>addMonths(today(),n),now=
 
 /* ---------- sign-in views and account actions ---------- */
 function vLogin(){return`<div class="login"><div class="lg-card"><span class="logo lg-logo">${ic.home}</span><h1>Sign in</h1><p class="hint" style="margin:0 0 18px">Welcome to HABITIQ. Smarter Homes. Simpler Living.</p>
- <form id="loginForm" novalidate>${mf('u','Username','',{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'})}<button class="btn" style="width:100%">Sign in</button></form>
+ <form id="loginForm" novalidate>${mf('u','Username or email','',{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'})}<button class="btn" style="width:100%">Sign in</button></form>
  <div class="lg-alt"><span>New to HABITIQ?</span><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="signup">Create an account</button></div>
  <p class="hint lg-note">Test version. Your account and data are saved only in this browser on this device.</p></div></div>`}
 function vSignup(){return`<div class="login"><div class="lg-card"><span class="logo lg-logo">${ic.home}</span><h1>Create account</h1><p class="hint" style="margin:0 0 18px">Set up your own HABITIQ space to try it out.</p>
- <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('u','Username','',{ph:'3 to 20 letters or numbers',attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}
+ <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('email','Email address','',{type:'email',ph:'you@example.com',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}<p class="hint un-prev">Your username will be <b id="unPrev">@${esc(nameSlug('')+'-'+(ui.tag||(ui.tag=newTag())))}</b>. Others use it to link with you, and you can change it later.</p>
  ${mf('pw','Password','',{type:'password',ph:'At least 6 characters',attrs:'autocomplete="new-password"'})}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password"'})}
  <button class="btn" style="width:100%">Create account</button></form>
  <div class="lg-alt"><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="login">I already have an account</button></div>
  <p class="hint lg-note">This is a test version. Your account stays in this browser on this device, so use a password you don't use anywhere else.</p></div></div>`}
 function vAccount(){const a=acc(ME),pt=partnerOf(ME);return`<section class="card"><h2>${ic.user} Account</h2>
- <div class="idrow" style="padding:0 0 14px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>Signed in as ${esc(a.u)}</small></div><button class="btn ghost sm" data-act="signOut">Sign out</button></div>
+ <div class="idrow" style="padding:0 0 14px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>@${esc(a.username)}${a.email?' · '+esc(a.email):''}</small></div><button class="btn ghost sm" data-act="signOut">Sign out</button></div>
+ ${a.email?'':`<div class="infobox">${ic.mail}<span>Add your email address so your profile is complete. <button type="button" class="linkbtn" data-act="editProfile" data-p="1">Add email</button></span></div>`}
+ <div class="row" style="margin:-4px 0 14px"><button class="btn ghost sm" data-act="editProfile">${ic.edit} Edit name, username or email</button></div>
  ${pt?`<div class="okbox">${ic.check} Linked with ${esc(acc(pt).name)}</div><p class="hint">You both see and update the same homes, IDs, budget and reminders when signed in on this device.</p><button class="btn ghost sm" data-act="unlink">Unlink</button>`
  :`${reqBlock()}${outReq()?'':`<p class="hint">Link with another account to share your homes and update them together. They'll need to accept.</p><button class="btn sm" data-act="linkAcc">${ic.plus} Link with another account</button>`}`}${a.salt?`<div class="row mt"><button class="btn danger sm" data-act="delAcct">${ic.trash} Delete my account</button></div>`:''}</section>`}
 function loadStore(){let raw=LS.get(KEY);
@@ -1587,7 +1611,8 @@ function loadStore(){let raw=LS.get(KEY);
  if(!raw&&!partnerOf(ME)){const old=LS.get('habitiq.v1');if(old){raw=old;LS.set(KEY,old);LS.del('habitiq.v1')}}
  S=blank();try{if(raw)S=normalise(JSON.parse(raw))}catch(e){}}
 function flush(){if(saveT){clearTimeout(saveT);saveT=null;persist()}}
-function signIn(u,msg){ME=u;LS.set('habitiq.session',u);KEY=storeKey(u);loadStore();vkey=null;location.hash='dashboard';lastRoute='dashboard';render();toast(msg||`Welcome, ${acc(u).name}`);const r=!partnerOf(u)&&inReqs()[0];if(r)setTimeout(()=>toast(`${acc(r.from).name} wants to share homes with you. Tap ${acc(u).name[0]} at the top to respond`),400)}
+function signIn(u,msg){ME=u;LS.set('habitiq.session',u);KEY=storeKey(u);loadStore();vkey=null;location.hash='dashboard';lastRoute='dashboard';render();toast(msg||`Welcome, ${acc(u).name}`);const r=!partnerOf(u)&&inReqs()[0];if(r)setTimeout(()=>toast(`${acc(r.from).name} wants to share homes with you. Tap ${acc(u).name[0]} at the top to respond`),400);
+ if(!acc(u).email)setTimeout(()=>{if(ME===u&&!acc(u).email&&!$('#modal .ov:not(.closing)'))editProfile(true)},450)}
 function signOut(){flush();close2();ME=null;LS.del('habitiq.session');KEY=null;S=blank();vkey=null;if(modalClose)modalClose();render();toast('Signed out')}
 function mergeStates(a,b){const m=normalise(JSON.parse(JSON.stringify(a))),o=normalise(JSON.parse(JSON.stringify(b||{})));let lost=false;
  // two different vault PINs can't share one vault: the other account's saved Wi-Fi passwords are dropped
@@ -1601,14 +1626,26 @@ const setReqs=r=>LS.set('habitiq.requests',JSON.stringify(r));
 const inReqs=()=>reqs().filter(r=>r.to===ME&&acc(r.from));
 const outReq=()=>reqs().find(r=>r.from===ME&&acc(r.to));
 function reqBlock(){const inc=inReqs(),out=outReq();
- return`${inc.map(r=>`<div class="req"><span class="av">${esc(acc(r.from).name[0])}</span><div class="who"><b>${esc(acc(r.from).name)} wants to share homes with you</b><small>Accept to combine your homes and update them together.</small></div><div class="row"><button type="button" class="btn sm" data-act="reqAccept" data-u="${esc(r.from)}">Accept</button><button type="button" class="btn ghost sm" data-act="reqDecline" data-u="${esc(r.from)}">Decline</button></div></div>`).join('')}${out?`<div class="req"><span class="av">${esc(acc(out.to).name[0])}</span><div class="who"><b>Waiting for ${esc(acc(out.to).name)} to accept</b><small>They'll see your request when they sign in on this device.</small></div><div class="row"><button type="button" class="btn ghost sm" data-act="reqCancel">Cancel request</button></div></div>`:''}`}
+ return`${inc.map(r=>`<div class="req"><span class="av">${esc(acc(r.from).name[0])}</span><div class="who"><b>${esc(acc(r.from).name)} (@${esc(acc(r.from).username)}) wants to share homes with you</b><small>Accept to combine your homes and update them together.</small></div><div class="row"><button type="button" class="btn sm" data-act="reqAccept" data-u="${esc(r.from)}">Accept</button><button type="button" class="btn ghost sm" data-act="reqDecline" data-u="${esc(r.from)}">Decline</button></div></div>`).join('')}${out?`<div class="req"><span class="av">${esc(acc(out.to).name[0])}</span><div class="who"><b>Waiting for @${esc(acc(out.to).username)} to accept</b><small>They'll see your request when they sign in on this device.</small></div><div class="row"><button type="button" class="btn ghost sm" data-act="reqCancel">Cancel request</button></div></div>`:''}`}
 function linkDlg(){if(outReq()){toast('You already have a request waiting');return}
- const others=allAccounts().filter(a=>a.u!==ME&&!partnerOf(a.u)&&!reqs().some(r=>r.from===a.u&&r.to===ME));
- if(!others.length){toast(inReqs().length?'Someone already asked to link with you. Accept their request instead':'No other account is free to link');return}
- modal('Link with another account',`<p class="hint">Choose who to share with. They'll get a request and need to accept it from their own account before anything is shared.</p>
- ${mf('u','Account',others[0].u,{list:others.map(a=>[a.u,a.name])})}`,
- {label:'Send request',submit:f=>{const u=f.u;if(!acc(u)||partnerOf(u)){toast('That account cannot be linked right now');return false}
-  setReqs([...reqs().filter(r=>!(r.from===ME)),{from:ME,to:u,at:Date.now()}]);render();toast(`Request sent. ${acc(u).name} needs to accept it from their account`)}})}
+ modal('Link with another account',`<p class="hint">Enter the other person's username or email. They'll get a request and must accept it from their own account before anything is shared.</p>
+ ${mf('who','Their username or email','',{ph:'e.g. riley or riley@example.com',attrs:'autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"'})}`,
+ {label:'Send request',submit:f=>{const t=findUser(f.who);
+  if(!String(f.who||'').trim()){toast("Enter their username or email");return false}
+  if(!t){toast('No account with that username or email on this device');return false}
+  if(t.u===ME){toast("That's your own account");return false}
+  if(partnerOf(t.u)){toast(`@${t.username} is already linked with someone`);return false}
+  if(reqs().some(r=>r.from===t.u&&r.to===ME)){toast(`@${t.username} already asked to link with you. Accept their request instead`);return false}
+  setReqs([...reqs().filter(r=>r.from!==ME),{from:ME,to:t.u,at:Date.now()}]);render();toast(`Request sent to @${t.username}. They need to accept it from their account`)}})}
+function editProfile(prompt){const a=acc(ME),local=!!a.salt;
+ modal(prompt?'Add your email':'Edit profile',`${prompt?`<p class="hint" style="margin-top:0">Please add your email address to finish your profile. Others can use your email or username to link with you.</p>`:''}${mf('name','Your name',a.name,{attrs:'autocomplete="name"'})}${mf('username','Username',a.username,{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('email','Email address',a.email,{type:'email',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}
+ <p class="hint">Changing your username or email doesn't affect your homes, your link or any requests. Use the new one next time you sign in.</p>`,
+ {label:'Save',submit:f=>{const name=String(f.name||'').trim(),username=String(f.username||'').trim().toLowerCase(),email=String(f.email||'').trim().toLowerCase();
+  if(!name){toast('Please enter your name');return false}
+  const bad=checkIdentity(username,email,ME,true);if(bad){toast(bad);return false}
+  if(local){LS.set('habitiq.accounts',JSON.stringify(localAccounts().map(x=>x.u===ME?{...x,name,username,email}:x)))}
+  else{const pr=profiles();pr[ME]={name,username,email};LS.set('habitiq.profiles',JSON.stringify(pr))}
+  render();toast('Profile updated')}})}
 function acceptReq(from){const r=reqs();
  if(partnerOf(ME)){toast("You're already linked. Unlink first");return}
  if(!acc(from)||partnerOf(from)){setReqs(r.filter(x=>!(x.from===from&&x.to===ME)));render();toast(`${acc(from)?acc(from).name:'That account'} is no longer available to link`);return}
