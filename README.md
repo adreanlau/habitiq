@@ -13,7 +13,7 @@ HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners 
 ## Test it
 
 1. Open the app link and tap **Create an account**. Enter your name, email and a password. That's it: no setup, nothing to import.
-2. Tap **Try with sample data** to explore a ready-made home, or set up your own.
+2. Set up your home: add its address and move-in date, then fill in your own IDs and contacts.
 3. Sign in with the same email on any other phone or computer and you'll see the same homes.
 
 **Share your home with your partner:** go to **Home Settings › Account › Invite your partner** and enter their HABITIQ username or email (they create their own account first). They tap **Accept** on their own phone, and from then on you both see and update the same homes. **Stop sharing** gives each of you a copy.
@@ -37,4 +37,4 @@ Sample data uses made-up names and numbers.
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 2.9.3 · built from `HABITIQ.html` with `build-site.py`.
+Version 2.9.4 · built from `HABITIQ.html` with `build-site.py`.

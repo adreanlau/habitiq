@@ -695,7 +695,16 @@ const newProject=o=>({id:uid(),ownerName:'',propertyType:'HDB',address:'',unit:'
 let S=blank();
 function normalise(s){s=Object.assign(blank(),s||{});s.settings=Object.assign(blank().settings,s.settings||{});
  for(const p of s.projects){const d=defTasks();p.tasks=p.tasks||{};if(!p.tasks.engage){const dz=(s.designers||[]).find(x=>x.id===p.designerId);p.tasks.engage={done:!!((dz&&dz.status==='Engaged')||Object.values(p.tasks).some(x=>x&&x.done)),date:'',notes:''}}for(const k in d)p.tasks[k]=Object.assign(d[k],p.tasks[k]||{});p.reminders=p.reminders||[];p.rstate=p.rstate||{};p.design=Object.assign(defDesign(),p.design||{});p.budget=Object.assign({items:[]},p.budget||{});}
- if(!s.projects.find(p=>p.id===s.activeId))s.activeId=s.projects[0]?.id||null;return s}
+ dropSample(s);if(!s.projects.find(p=>p.id===s.activeId))s.activeId=s.projects[0]?.id||null;return s}
+// The old sample-data button (removed in 2.9.4) put made-up IDs and contractors in the directories and a sample home.
+// Users found fake contacts alarming, so they are removed on load (matched exactly: name + made-up 8555 number).
+const SAMPLE_PPL=['Jasmine Tan|8555 0101','Marcus Lee|8555 0102','HomeCheck SG|8555 0201','Ben Electric|8555 0202','CoolAir Services|8555 0203'];
+function dropSample(s){const fake=x=>x&&SAMPLE_PPL.includes(x.name+'|'+x.phone);
+ s.projects=s.projects.filter(p=>!(p.address==='Blk 123A Sample Street 45'&&p.notes==='Sample home for testing.'));
+ const gone=new Set(s.designers.filter(fake).map(x=>x.id));if(!gone.size&&!s.contractors.some(fake))return;
+ s.designers=s.designers.filter(x=>!gone.has(x.id));s.contractors=s.contractors.filter(x=>!fake(x));
+ for(const p of s.projects){if(gone.has(p.designerId)||fake(p.designerSnap)){p.designerId=null;p.designerSnap=null;if(p.tasks.engage)p.tasks.engage.done=false}
+  for(const r of (p.tasks.inspection&&p.tasks.inspection.records)||[])if(r.contractorId&&!s.contractors.some(c=>c.id===r.contractorId))r.contractorId=null}}
 try{const raw=KEY&&localStorage.getItem(KEY);if(raw)S=normalise(JSON.parse(raw))}catch(e){}
 const P=()=>S.projects.find(p=>p.id===S.activeId);
 let saveT=null,editGen=0;
@@ -1161,7 +1170,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.9.3 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.9.4 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1186,7 +1195,7 @@ function vOnboard(){return`${obSync()}<div class="welcome">
    <circle cx="244" cy="98" r="18" fill="none" stroke="#2a2a2e" stroke-width="6"/><circle cx="244" cy="98" r="18" fill="none" stroke="#d9b36c" stroke-width="6" stroke-dasharray="113" stroke-dashoffset="40" transform="rotate(-90 244 98)"/>
    <rect x="216" y="128" width="9" height="9" rx="2" fill="#5fd09c"/><rect x="230" y="130" width="42" height="5" rx="2.5" fill="#3a3a3f"/><rect x="216" y="146" width="9" height="9" rx="2" fill="#ef86ab"/><rect x="230" y="148" width="34" height="5" rx="2.5" fill="#3a3a3f"/></svg>
   <ul><li>${STEPS.length}-step renovation checklist with reminders</li><li>ID and contractor directories with tap-to-call</li><li>Encrypted Wi-Fi details, photos and backups</li></ul></section>
- <form class="card" id="obForm" novalidate><h2>Create your home project</h2>${projectFields({})}${idPickerBlock(ui.obDesigner,'designerId')}<button class="btn mt" style="width:100%">Create my home</button><button type="button" class="btn ghost mt" style="width:100%" data-act="demo">Try with sample data</button><p class="hint" style="text-align:center;margin:10px 0 0">Sample data is made up. Delete it any time in Home Settings.</p>${OFFLINE&&ME?`<p class="hint ob-acct">Signed in as <b>${esc(acc(ME).name)}</b> (@${esc(acc(ME).username)})${inReqs().length&&!partnerOf(ME)?` · <button type="button" class="linkbtn" data-act="acctMenu">Partner invite</button>`:''} · <button type="button" class="linkbtn" data-act="signOut">Sign out</button></p>`:''}</form></div>`}
+ <form class="card" id="obForm" novalidate><h2>Create your home project</h2>${projectFields({})}${idPickerBlock(ui.obDesigner,'designerId')}<button class="btn mt" style="width:100%">Create my home</button>${OFFLINE&&ME?`<p class="hint ob-acct">Signed in as <b>${esc(acc(ME).name)}</b> (@${esc(acc(ME).username)})${inReqs().length&&!partnerOf(ME)?` · <button type="button" class="linkbtn" data-act="acctMenu">Partner invite</button>`:''} · <button type="button" class="linkbtn" data-act="signOut">Sign out</button></p>`:''}</form></div>`}
 
 /* ---------- render ---------- */
 function renderNav(){const r=route();$('#tabs').innerHTML=NAV.map(([k,full,short,icon])=>`<a href="#${k}" class="${r===k||(r==='compare'&&k==='ids')||(r==='photos'&&k==='home-settings')?'on':''}" ${r===k?'aria-current="page"':''}>${icon}<span class="short">${short}</span><span class="full">${full}</span></a>`).join('');
@@ -1355,7 +1364,6 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
   S.projects=S.projects.filter(y=>y!==x);for(const f of FILES.filter(f=>f.projectId===x.id))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>f.projectId!==x.id);
   if(S.activeId===x.id)S.activeId=S.projects[0]?.id||null;save();render();toast('Home deleted');break}
  case'backup':doBackup();break;
- case'demo':seedDemo();break;
  case'eraseAll':{if(cloud)return;const pt=ME&&partnerOf(ME);if(!await confirmDlg(`Erase every home, ID, contractor, reminder, budget item, photo and receipt ${ME?'in this account':'saved on this device'}?${pt?` This also erases them for ${acc(pt).name}, because you share them.`:''} This cannot be undone.`,'Erase everything'))return;const ids=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>ids.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!ids.has(f.projectId));S=blank();vkey=null;if(ME)save();else if(KEY)LS.del(KEY);location.hash='dashboard';render();toast(ME?'Everything in this account was erased':'Everything on this device was erased');break}
  case'signOut':await signOut();break;
  case'acctMenu':{if(!(OFFLINE&&ME))return;const a=acc(ME),pt=partnerOf(ME);sheet2('Account',`<div class="idrow" style="padding:0 0 16px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>@${esc(a.username)}${pt?` · sharing with ${esc(acc(pt).name)}`:''}</small></div></div>
@@ -1539,7 +1547,7 @@ function vBudget(){const p=P(),s=bsum(p),f=ui.bf||'';
  <div class="chips" style="margin-top:20px">${[['','All'],['paying','Paying'],['todo','To pay'],['paid','Paid'],['norcpt','No receipt']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="budf" data-v="${k}">${l}</button>`).join('')}</div>
  <div class="group">${show.length?show.map(({it,c})=>{const st=bStatus(it,c),cd=bcat(it.cat);
   return`<div class="brow ${c.state==='paid'?'is-paid':''}"><label class="cb" title="Fully paid"><input type="checkbox" data-bind="budget.items.${it.id}.paid" data-rr ${it.paid?'checked':''} aria-label="Mark ${esc(it.name||it.cat)} fully paid"><span></span></label>
-   <button class="br-main" data-act="editBud" data-id="${it.id}"><span class="bc-ic">${ic[cd[1]]}</span><span class="br-t"><b>${esc(it.name||it.cat)}</b><small>${esc([it.cat,it.cat==='Aircon'&&it.system?it.system:'',c.qty>1?c.qty+' units':'',it.spec].filter(Boolean).join(' · '))}</small><small class="st ${st.cls}">${esc(st.t)}</small></span>
+   <button class="br-main" data-act="editBud" data-id="${it.id}"><span class="bc-ic">${ic[cd[1]]}</span><span class="br-t"><b>${esc(it.cat||'Item')}</b><small>${esc([it.name,it.cat==='Aircon'&&it.system?it.system:'',c.qty>1?c.qty+' units':'',it.spec].filter(Boolean).join(' · '))}</small><small class="st ${st.cls}">${esc(st.t)}</small></span>
    <span class="br-amt"><b>${money(c.total)}</b><small>${it.pay==='inst'?money(c.monthly)+'/mo':'Full payment'}</small></span></button>${(()=>{const n=filesFor(it.id).length;return`<button class="rc ${n?'':'none'}" data-act="rcpts" data-id="${it.id}" aria-label="${n?n+' receipt'+(n>1?'s':''):'Add a receipt'} for ${esc(it.name||it.cat)}" title="${n?'View receipts':'No receipt yet'}">${ic.rcpt}<span>${n||'+'}</span></button>`})()}</div>`}).join(''):'<div class="empty">Nothing here with this filter.</div>'}</div>`
  :`<section class="bempty"><h2>Plan your home spending</h2><p>Add the appliances you're buying. HABITIQ adds up the total, and for anything on instalment it tracks what you've paid, what's left and when it ends.</p>
   <div class="bq">${quick.map(c=>`<button data-act="newBud" data-c="${esc(c)}"><span class="bc-ic">${ic[bcat(c)[1]]}</span>${esc(c)}</button>`).join('')}</div></section>`}`}
@@ -1591,24 +1599,6 @@ function rcptView(fid){const f=FILES.find(x=>x.id===fid);if(!f)return;const img=
  <div class="row"><button type="button" class="btn ghost" data-act="rcptBack" data-ref="${esc(f.ref)}">Back</button><button type="button" class="btn ghost" data-act="dlFile" data-id="${f.id}">${ic.down} Download</button><button type="button" class="btn danger" data-act="rcptDel" data-id="${f.id}">${ic.trash} Delete</button></div>`)}
 function refreshRcpt(){const a=$('#bRcpt');if(a)a.innerHTML=rcptRow(a.dataset.ref);const b=$('#modal2 .rcpts');if(b)b.innerHTML=rcptRow(b.dataset.ref)}
 async function delFilesFor(ref){for(const f of FILES.filter(f=>f.ref===ref))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>f.ref!==ref)}
-
-
-/* ---------- sample data for testers (made-up people and numbers) ---------- */
-function seedDemo(){const d=n=>addDays(today(),n),m=n=>addMonths(today(),n),now=Date.now();
- const di1={id:uid(),name:'Jasmine Tan',company:'Atelier Living Pte Ltd',phone:'8555 0101',email:'jasmine@example.com',website:'',social:'',address:'',notes:'Warm, practical style. Quoted fast.',status:'Engaged',quote:48000,createdAt:now,updatedAt:now};
- const di2={id:uid(),name:'Marcus Lee',company:'Lee & Co Interiors',phone:'8555 0102',email:'',website:'',social:'',address:'',notes:'Strong carpentry portfolio.',status:'Quotation Received',quote:52500,createdAt:now,updatedAt:now};
- const co=[{id:uid(),name:'HomeCheck SG',company:'HomeCheck SG',category:'House Inspector',phone:'8555 0201',email:'',notes:'',createdAt:now},{id:uid(),name:'Ben Electric',company:'',category:'Electrician',phone:'8555 0202',email:'',notes:'',createdAt:now},{id:uid(),name:'CoolAir Services',company:'CoolAir Services',category:'Aircon Contractor',phone:'8555 0203',email:'',notes:'',createdAt:now}];
- S.designers.push(di1,di2);S.contractors.push(...co);
- const p=newProject({ownerName:'Jamie Tan',propertyType:'HDB',address:'Blk 123A Sample Street 45',unit:'#12-345',renoStart:d(10),moveIn:d(95),notes:'Sample home for testing.'});
- const t=p.tasks;t.engage={done:true,date:d(-6),notes:'Contract signed, 10% deposit paid.'};t.hoto={done:true,date:d(-3),notes:''};
- t.inspection.records.push({id:uid(),inspector:'HomeCheck SG',phone:'8555 0201',noContact:false,contractorId:co[0].id,date:d(3),result:'Pending',reason:'',defects:'',notes:'',followDate:'',followTbc:false,tbcSince:''});
- t.carpentry.expected=d(40);t.carpentry.items.push({id:uid(),type:'Kitchen cabinets',desc:'Oak laminate, soft-close',done:false},{id:uid(),type:'Wardrobe',desc:'3-door, master bedroom',done:false});
- t.painting.colours.push({id:uid(),room:'Living Room',custom:'',brand:'Nippon Paint',name:'Snow White',code:'NP OW 1003P',hex:'#f3f1ea'});
- p.reminders.push({id:uid(),title:'Confirm tile choice with Jasmine',date:d(2),repeat:0,notes:'',done:false,dismissed:false});
- p.budget.items.push({id:uid(),cat:'Aircon',name:'Mitsubishi Starmex',system:'System 3',qty:1,price:3200,spec:'9,000 + 12,000 + 12,000',shop:'Sample Electrical',pay:'inst',paid:false,paidDate:'',months:12,monthly:'',start:m(-2),notes:'0% instalment on credit card',createdAt:now},
-  {id:uid(),cat:'Refrigerator',name:'Samsung Bespoke',system:'',qty:1,price:1800,spec:'450 L',shop:'',pay:'cash',paid:true,paidDate:d(-5),months:'',monthly:'',start:'',notes:'',createdAt:now},
-  {id:uid(),cat:'Router / Wi-Fi',name:'ASUS ZenWiFi mesh',system:'',qty:1,price:300,spec:'Wi-Fi 7, 2 nodes',shop:'',pay:'cash',paid:false,paidDate:'',months:'',monthly:'',start:'',notes:'',createdAt:now});
- S.projects.push(p);S.activeId=p.id;assignId(p,di1.id);save();location.hash='dashboard';lastRoute='dashboard';render();toast('Sample home loaded. Delete it any time in Home Settings')}
 
 
 /* ---------- sign-in views and account actions ---------- */
