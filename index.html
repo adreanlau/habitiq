@@ -555,6 +555,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 @media(prefers-reduced-motion:reduce){.qr-wait i{animation:none}}
 .acct.has-req::after{content:"";position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--br);box-shadow:0 0 0 2px var(--bg)}
 .linkbtn{background:none;border:0;padding:10px 4px;color:var(--br);font-weight:700;font-size:inherit}
+.ferr{margin:-6px 0 14px;padding:10px 12px;border-radius:12px;background:var(--bads);color:var(--ink);font-size:13.5px;line-height:1.45}
+.ferr b{color:var(--bad);font-weight:600}.ferr .linkbtn{padding:2px 0;font-size:13.5px}
+input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .acct{font-weight:800;font-size:16px;color:var(--gold)}
 @media(max-width:520px){.sync{display:none}.topr{gap:6px}.top .ib{width:40px;height:40px}.homesel{max-width:110px}}
 @media(max-width:400px){.homesel{max-width:92px}}
@@ -922,6 +925,13 @@ function modal(title,body,{submit,label='Save',danger=false,wide=false,onClose,e
  const first=form.querySelector('input:not([type=hidden]),select,textarea');if(first&&matchMedia('(min-width:700px)').matches)first.focus();
  return form}
 function confirmDlg(msg,ok='Delete',danger=true){return new Promise(res=>{let done=false;modal('Please confirm',`<p>${esc(msg)}</p>`,{submit:()=>{done=true;res(true)},label:ok,danger,onClose:()=>{if(!done)res(false)}})})}
+// a message under one field (e.g. "this email is already used"); cleared as soon as the person edits that field
+function fieldErr(form,name,html){const inp=form&&form.querySelector(`[name=${name}]`);if(!inp)return;const lab=inp.closest('label')||inp;
+ let m=lab.nextElementSibling;if(!(m&&m.classList.contains('ferr'))){m=null}
+ if(!html){inp.removeAttribute('aria-invalid');if(m)m.remove();return}
+ if(!m){m=document.createElement('p');m.className='ferr';m.id='err-'+name;m.setAttribute('role','alert');lab.after(m)}
+ m.innerHTML=html;inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby',m.id);inp.focus();try{inp.select()}catch(e){}
+ m.scrollIntoView({block:'nearest'})}
 const mf=(name,label,val,o={})=>`<label class="f"><span>${label}${o.req?' <b class="req">*</b>':''}</span>${o.area?`<textarea name="${name}" rows="3" placeholder="${esc(o.ph||'')}">${esc(val)}</textarea>`:o.list?`<select name="${name}">${opts(o.list,val)}</select>`:`<input name="${name}" type="${o.type||'text'}" value="${esc(val)}" placeholder="${esc(o.ph||'')}" ${o.req?'required':''} ${o.attrs||''}>`}</label>`;
 
 /* ---------- forms ---------- */
@@ -1204,7 +1214,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.11 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.11.1 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1263,7 +1273,7 @@ function afterSet(path,val){const p=P();if(!p)return;const t=p.tasks;
   if(m[2]==='result'&&val==='Pass'&&r===t.inspection.records[t.inspection.records.length-1]&&!t.inspection.done){t.inspection.done=true;t.inspection.date=r.date||today();toast(`Inspection passed — Step ${STEPS.findIndex(s=>s.k==='inspection')+1} marked complete`)}
   if(m[2]==='result'&&val==='Fail'&&t.inspection.done&&r===t.inspection.records[t.inspection.records.length-1]){t.inspection.done=false}}}
 function bindVal(el){return el.type==='checkbox'?el.checked:el.value}
-document.addEventListener('input',e=>{const el=e.target;
+document.addEventListener('input',e=>{const el=e.target;if(el.getAttribute&&el.getAttribute('aria-invalid')==='true'&&el.form)fieldErr(el.form,el.name,'');
  if(el.closest&&el.closest('#bForm')){bPreview();return}
  if(el.name==='name'&&el.closest&&el.closest('#signupForm')){const pv=$('#unPrev');if(pv)pv.textContent='@'+nameSlug(el.value)+'-'+(ui.tag||(ui.tag=newTag()));return}
  if(el.dataset.bind&&!el.matches('select,[type=checkbox]')){const p=P();if(!p)return;setPath(p,el.dataset.bind,bindVal(el));save()}
@@ -1300,8 +1310,10 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='signupForm')retur
   const j=await sbAuth('signup',{email,password:pw,data:{username,name}});
   if(!j||!j.access_token){ui.auth='';ui.tag='';render();modal('Check your email',`<p>We sent a confirmation link to <b>${esc(email)}</b>. Open it, then come back and sign in.</p>`);return}
   startSession(j,`Account created. Your username is @${username}`)}
- catch(err){const c=err.code||'';toast(c==='user_already_exists'||c==='email_exists'||/already registered/i.test(err.message)?'That email already has an account. Sign in instead'
-  :c==='weak_password'?'Please choose a stronger password':c==='email_address_invalid'?'Please use a real email address':c==='over_email_send_rate_limit'?'Too many sign-ups right now. Please try again in a few minutes'
+ catch(err){const c=err.code||'';
+  // one account per email: ask for a different one (or sign in if it's theirs)
+  if(c==='user_already_exists'||c==='email_exists'||/already registered/i.test(err.message)){fieldErr(form,'email',`<b>This email is already used by another HABITIQ account.</b> Please use a different email. <button type="button" class="linkbtn" data-act="signinAs" data-e="${esc(email)}">It's my account, sign in</button>`);return}
+  toast(c==='weak_password'?'Please choose a stronger password':c==='email_address_invalid'?'Please use a real email address':c==='over_email_send_rate_limit'?'Too many sign-ups right now. Please try again in a few minutes'
   :err.status>=500?'Could not create the account. Please try again':msgOf(err))}
  finally{if(document.body.contains(form))busy(form,false)}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();const form=e.target;if(form.dataset.busy)return;const f=Object.fromEntries(new FormData(form));
@@ -1409,6 +1421,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'reqAccept':close2();if($('#qrShow')&&modalClose)modalClose();acceptReq(a.dataset.u);break;
  case'reqDecline':{const u=a.dataset.u;close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${u}&to_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>!(r.from===u&&r.to===ME));render();if($('#qrReq')&&ui.qrTick)ui.qrTick();toast(`Declined ${acc(u)?acc(u).name+"'s":'the'} invite`);sbRun(true);break}
  case'reqCancel':{close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>r.from!==ME);render();toast('Invite cancelled');sbRun(true);break}
+ case'signinAs':{const em=a.dataset.e;ui.auth='';render();const i=$('#loginForm [name=u]');if(i){i.value=em;const pw=$('#loginForm [name=pw]');if(pw)pw.focus()}toast('Enter your password to sign in');break}
  case'authMode':ui.auth=a.dataset.m==='signup'?'signup':'';render();{const i=$('#view input');if(i&&matchMedia('(min-width:700px)').matches)i.focus()}break;
  case'delAcct':{const me=acc(ME),pt=partnerOf(ME);
   if(!await confirmDlg(`Delete your account${me.username?` "@${me.username}"`:''} and everything in it?${pt?` ${acc(pt).name} keeps your shared homes.`:''} This cannot be undone.`,'Delete account'))return;
@@ -1813,7 +1826,7 @@ function editProfile(){const a=acc(ME);
    PEOPLE[ME]={...(PEOPLE[ME]||{}),u:ME,name,username};jset('habitiq.people',PEOPLE)}
   if(email!==a.email){try{await sbFresh();const j=await sbAuth('user',{email},'PUT');
     if(j&&j.email===email){SESS.email=email;jset('habitiq.sb',SESS)}else{render();toast(`Almost done. Open the link we sent to ${email} to confirm it`);return}}
-   catch(e){render();toast(e.code==='email_exists'||/already/i.test(e.message)?'That email is already used by another account':msgOf(e));return false}}
+   catch(e){if(e.code==='email_exists'||/already/i.test(e.message)){fieldErr($('#modal form'),'email','<b>This email is already used by another HABITIQ account.</b> Please use a different email.');return false}render();toast(msgOf(e));return false}}
   render();toast('Profile updated')}})}
 async function acceptReq(from){const r=inReqs().find(x=>x.from===from);if(!r)return;
  if(partnerOf(ME)){toast("You're already sharing with someone. Stop sharing first");return}
