@@ -480,6 +480,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 .br-amt b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .br-amt small{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap}
 .brow.is-paid .br-t b{color:var(--mut)}
+/* promotions (v2.11) */
+.bpromo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
+.bpromo{min-width:0}.bpromo em{display:inline-block;max-width:100%;font-style:normal;font-size:12.5px;line-height:1.35;font-weight:600;color:var(--gold);background:var(--golds);padding:2px 8px;border-radius:10px}
+.br-t small.st.bad{color:var(--bad)}
+.br-amt s{display:block;font-size:12.5px;color:var(--mut);text-decoration-thickness:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bprev .bp-save{color:var(--gold);font-weight:600}.bprev .warn{color:var(--warn)}.bprev .bad{color:var(--bad)}
+.mrow small.gold{color:var(--gold)}
 .bempty{border-radius:24px;padding:24px 22px;background:var(--card);box-shadow:var(--sh)}
 .bempty h2{font-size:22px;margin:0 0 6px}
 .bempty p{color:var(--mut);max-width:56ch}
@@ -829,6 +836,8 @@ function autoItems(p){const t=p.tasks,out=[],add=(key,o)=>out.push({key,auto:tru
  if(t.lock.date&&!t.lock.done)add('lock',{title:'Digital lock installation',date:t.lock.date,kind:'appt',link:'lock'});
  if(t.lock.warrantyExpiry)add('warranty',{title:'Digital lock warranty expires',date:t.lock.warrantyExpiry,kind:'appt',link:'lock'});
  for(const it of (p.budget&&p.budget.items)||[]){if(it.pay!=='inst'||it.paid)continue;const c=bcalc(it);if(c.end)add('inst-'+it.id,{title:`Last instalment: ${it.name||it.cat}`,sub:`${money(c.monthly)} × ${c.months} months`,date:c.end,kind:'appt'})}
+ for(const it of (p.budget&&p.budget.items)||[]){if(!it.promoEnd||it.paid)continue;const c=bcalc(it);
+  add('promo-'+it.id,{title:`Promo ends: ${it.cat}${it.name?' · '+it.name:''}`,sub:c.save?`Save ${money(c.save)} (${c.pct}% off) if you buy by then`:'Buy by then to get the promotion price',date:it.promoEnd,kind:'appt'})}
  if(p.moveIn)add('movein',{title:'Move-in day',date:p.moveIn,kind:'appt'});
  return out}
 function reminders(p){const T=today(),st=p.rstate;
@@ -1036,7 +1045,7 @@ function vDash(){const p=P(),t=p.tasks,dn=doneCount(p),N=STEPS.length,pct=Math.r
   <section><h2 class="sec-l">${ic.bell} Important reminders</h2>${list(imp,'No reminders. <a href="#reminders">Add one</a>.')}</section>
   <section><h2 class="sec-l">${ic.idc} Interior designer</h2><div class="group"><div class="idrow">${d?`<span class="av">${esc(initials(d.name))}</span><div class="who"><b>${esc(d.name)}</b><small>${esc(d.company||'No company')}${d.live?'':' · removed from directory'}</small></div>${d.phone?`<button class="ib sm" data-act="contactSheet" data-ph="${esc(d.phone)}" data-n="${esc(d.name)}" data-type="id" data-id="${d.live?d.id:''}" aria-label="Contact ${esc(d.name)}">${ic.phone}</button>`:''}<button class="btn ghost sm" data-act="assignPick">Change</button>`
    :`<span class="av">${ic.idc}</span><div class="who"><b>No interior designer yet</b><small>Pick one from your ID Directory</small></div><button class="btn sm" data-act="assignPick">Assign ID</button>`}</div></div></section>
-  <section class="dspan"><h2 class="sec-l">${ic.wallet} Budget</h2><div class="group">${(()=>{const b=bsum(p);return`<button class="mrow" data-act="go" data-r="budget"><span class="bc-ic">${ic.wallet}</span><span>${b.L.length?`<b>${money(b.total)} estimated · ${money(b.left)} still to pay</b><small>${b.paying?`${money(b.perMonth)} a month across ${b.paying} instalment plan${b.paying>1?'s':''}`:'No active instalments'}</small>`:`<b>Estimate your appliance costs</b><small>Add aircon, fridge, washer and more, and track instalments</small>`}</span>${ic.chev}</button>`})()}</div></section>
+  <section class="dspan"><h2 class="sec-l">${ic.wallet} Budget</h2><div class="group">${(()=>{const b=bsum(p);return`<button class="mrow" data-act="go" data-r="budget"><span class="bc-ic">${ic.wallet}</span><span>${b.L.length?`<b>${money(b.total)} estimated · ${money(b.left)} still to pay</b>${b.saved?`<small class="gold">You save ${money(b.saved)} with promotions</small>`:''}<small>${b.paying?`${money(b.perMonth)} a month across ${b.paying} instalment plan${b.paying>1?'s':''}`:'No active instalments'}</small>`:`<b>Estimate your appliance costs</b><small>Add aircon, fridge, washer and more, and track instalments</small>`}</span>${ic.chev}</button>`})()}</div></section>
  </div>
  <h2 class="sec-l">${ic.list} Milestones <span class="mut" style="margin-left:auto;font-weight:600">${dn}/${N}</span></h2>
  <div class="group mlist">${STEPS.map((s,i)=>{const st=stepStatus(s.k,t[s.k]),lk=isLocked(s.k,p);
@@ -1195,7 +1204,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.10 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.11 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1541,17 +1550,25 @@ const fmtMon=s=>s?parse(s).toLocaleDateString('en-SG',{month:'short',year:'numer
 function addMonths(s,n){const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)}
 // Everything about one item's money, worked out from what the user typed
 function bcalc(it){const qty=Math.max(1,Math.round(num(it.qty))||1),price=qty*num(it.price);
- if(it.pay!=='inst'){const paid=it.paid?price:0;return{qty,price,total:price,paid,left:price-paid,monthly:0,state:it.paid?'paid':'todo'}}
+ // promotions (v2.11): original price per unit vs the price you pay
+ const orig=qty*num(it.orig),save=orig>price&&price>0?orig-price:0,pct=save?Math.round(save/orig*100):0,sv={orig:save?orig:0,save,pct};
+ if(it.pay!=='inst'){const paid=it.paid?price:0;return{qty,price,total:price,paid,left:price-paid,monthly:0,state:it.paid?'paid':'todo',...sv}}
  const months=Math.max(0,Math.round(num(it.months))),monthly=num(it.monthly)||(months?price/months:0),total=months?monthly*months:price;
  let made=0;if(it.start&&months){const s=parse(it.start),t=parse(today());made=(t.getFullYear()-s.getFullYear())*12+(t.getMonth()-s.getMonth())+(t.getDate()>=s.getDate()?1:0);made=Math.max(0,Math.min(months,made))}
  const paid=it.paid?total:Math.min(total,monthly*made),end=it.start&&months?addMonths(it.start,months-1):'';
  const state=it.paid?'paid':months&&made>=months?'due':'paying';
- return{qty,price,total,paid,left:Math.max(0,total-paid),monthly,months,made,end,extra:total-price,state}}
+ return{qty,price,total,paid,left:Math.max(0,total-paid),monthly,months,made,end,extra:total-price,state,...sv}}
+// promotion countdown for things not bought yet
+function bPromo(it,c){if(!it.promoEnd||c.state==='paid')return null;const n=diff(it.promoEnd,today());
+ if(n<0)return{cls:'bad',t:`Promo ended ${fmt(it.promoEnd)}`,n};if(n===0)return{cls:'warn',t:'Promo ends today',n};if(n===1)return{cls:'warn',t:'Promo ends tomorrow',n};
+ return{cls:n<=7?'warn':'',t:`Promo ends ${fmt(it.promoEnd)} · ${n} days left`,n}}
 function bsum(p){const L=p.budget.items.map(it=>({it,c:bcalc(it)}));
  const total=L.reduce((a,x)=>a+x.c.total,0),paid=L.reduce((a,x)=>a+x.c.paid,0);
  const perMonth=L.filter(x=>x.it.pay==='inst'&&x.c.state==='paying').reduce((a,x)=>a+x.c.monthly,0);
  const byCat={};for(const x of L)byCat[x.it.cat]=(byCat[x.it.cat]||0)+x.c.total;
- return{L,total,paid,left:Math.max(0,total-paid),perMonth,byCat,paying:L.filter(x=>x.c.state==='paying').length}}
+ const S_=L.filter(x=>x.c.save),saved=S_.reduce((a,x)=>a+x.c.save,0),origSum=S_.reduce((a,x)=>a+x.c.orig,0);
+ return{L,total,paid,left:Math.max(0,total-paid),perMonth,byCat,paying:L.filter(x=>x.c.state==='paying').length,
+  saved,savePct:origSum?Math.round(saved/origSum*100):0,saveN:S_.length,promoSoon:L.filter(x=>{const q=bPromo(x.it,x.c);return q&&q.n>=0&&q.n<=7}).length}}
 function bStatus(it,c){
  if(c.state==='paid')return{cls:'ok',t:it.pay==='inst'?`Fully paid · ${c.months||''}${c.months?' months':''}`.replace(/ · $/,''):'Paid in full'+(it.paidDate?' · '+fmt(it.paidDate):'')};
  if(it.pay!=='inst')return{cls:'',t:'To pay in full'};
@@ -1561,29 +1578,30 @@ function bStatus(it,c){
  return{cls:'warn',t:`${c.made} of ${c.months} paid · ${money(c.left)} left · ends ${fmtMon(c.end)}`}}
 function vBudget(){const p=P(),s=bsum(p),f=ui.bf||'';
  const pct=s.total?Math.round(s.paid/s.total*100):0;
- const show=s.L.filter(x=>!f||(f==='norcpt'?!filesFor(x.it.id).length:f==='paying'?x.c.state==='paying'||x.c.state==='due':f==='paid'?x.c.state==='paid':x.c.state==='todo')).sort((a,b)=>(a.c.state==='paid')-(b.c.state==='paid'));
+ const show=s.L.filter(x=>!f||(f==='norcpt'?!filesFor(x.it.id).length:f==='promo'?!!(x.c.save||x.it.promoEnd):f==='paying'?x.c.state==='paying'||x.c.state==='due':f==='paid'?x.c.state==='paid':x.c.state==='todo')).sort((a,b)=>(a.c.state==='paid')-(b.c.state==='paid'));
  const cats=Object.entries(s.byCat).sort((a,b)=>b[1]-a[1]);const top=cats.length?cats[0][1]:1;
  const quick=['Aircon','Refrigerator','Washing machine','Router / Wi-Fi','TV','Water heater'];
  return`<div class="page-h"><div><h1>Budget</h1><p>Estimate what your appliances and furnishings cost, and keep track of every instalment.</p></div><button class="btn" data-act="newBud">${ic.plus} Add item</button></div>
  ${s.L.length?`<section class="bsum" aria-label="Budget summary">
   <div class="bs-main"><span class="bs-k">Estimated spend</span><b class="bs-big">${money(s.total)}</b>
    <div class="bs-bar" role="img" aria-label="${pct}% paid"><i style="width:${pct}%"></i></div><span class="bs-sub">${pct}% paid · ${s.L.length} item${s.L.length>1?'s':''} · ${s.L.filter(x=>filesFor(x.it.id).length).length} with receipts</span></div>
-  <div class="bs-figs"><div><span>Paid so far</span><b class="ok">${money(s.paid)}</b></div><div><span>Still to pay</span><b>${money(s.left)}</b></div><div><span>Instalments per month</span><b class="gold">${money(s.perMonth)}</b><small>${s.paying} active plan${s.paying===1?'':'s'}</small></div></div>
+  <div class="bs-figs"><div><span>Paid so far</span><b class="ok">${money(s.paid)}</b></div><div><span>Still to pay</span><b>${money(s.left)}</b></div><div><span>Instalments per month</span><b class="gold">${money(s.perMonth)}</b><small>${s.paying} active plan${s.paying===1?'':'s'}</small></div>${s.saved?`<div><span>You save with promotions</span><b class="gold">${money(s.saved)}</b><small>${s.savePct}% off the original prices · ${s.saveN} item${s.saveN>1?'s':''}${s.promoSoon?` · ${s.promoSoon} promo${s.promoSoon>1?'s':''} ending within 7 days`:''}</small></div>`:''}</div>
  </section>
  <h2 class="sec-l">${ic.wallet} By category</h2>
  <div class="group bcats">${cats.map(([c,v])=>`<div class="bcat"><span class="bc-ic">${ic[bcat(c)[1]]}</span><span class="bc-n">${esc(c)}</span><span class="bc-bar"><i style="width:${Math.max(3,Math.round(v/top*100))}%"></i></span><b>${money(v)}</b></div>`).join('')}</div>
- <div class="chips" style="margin-top:20px">${[['','All'],['paying','Paying'],['todo','To pay'],['paid','Paid'],['norcpt','No receipt']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="budf" data-v="${k}">${l}</button>`).join('')}</div>
- <div class="group">${show.length?show.map(({it,c})=>{const st=bStatus(it,c),cd=bcat(it.cat);
+ <div class="chips" style="margin-top:20px">${[['','All'],['paying','Paying'],['todo','To pay'],['paid','Paid'],['promo','Promos'],['norcpt','No receipt']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="budf" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="group">${show.length?show.map(({it,c})=>{const st=bStatus(it,c),cd=bcat(it.cat),pr=bPromo(it,c);
   return`<div class="brow ${c.state==='paid'?'is-paid':''}"><label class="cb" title="Fully paid"><input type="checkbox" data-bind="budget.items.${it.id}.paid" data-rr ${it.paid?'checked':''} aria-label="Mark ${esc(it.name||it.cat)} fully paid"><span></span></label>
-   <button class="br-main" data-act="editBud" data-id="${it.id}"><span class="bc-ic">${ic[cd[1]]}</span><span class="br-t"><b>${esc(it.cat||'Item')}</b><small>${esc([it.name,it.cat==='Aircon'&&it.system?it.system:'',c.qty>1?c.qty+' units':'',it.spec].filter(Boolean).join(' · '))}</small><small class="st ${st.cls}">${esc(st.t)}</small></span>
-   <span class="br-amt"><b>${money(c.total)}</b><small>${it.pay==='inst'?money(c.monthly)+'/mo':'Full payment'}</small></span></button>${(()=>{const n=filesFor(it.id).length;return`<button class="rc ${n?'':'none'}" data-act="rcpts" data-id="${it.id}" aria-label="${n?n+' receipt'+(n>1?'s':''):'Add a receipt'} for ${esc(it.name||it.cat)}" title="${n?'View receipts':'No receipt yet'}">${ic.rcpt}<span>${n||'+'}</span></button>`})()}</div>`}).join(''):'<div class="empty">Nothing here with this filter.</div>'}</div>`
+   <button class="br-main" data-act="editBud" data-id="${it.id}"><span class="bc-ic">${ic[cd[1]]}</span><span class="br-t"><b>${esc(it.cat||'Item')}</b><small>${esc([it.name,it.cat==='Aircon'&&it.system?it.system:'',c.qty>1?c.qty+' units':'',it.spec].filter(Boolean).join(' · '))}</small><small class="st ${st.cls}">${esc(st.t)}</small>${c.save||pr?`<span class="bpromo">${c.save?`<em>${c.pct}% off · save ${money(c.save)}</em>`:''}${pr?`<small class="st ${pr.cls}">${esc(pr.t)}</small>`:''}</span>`:''}</span>
+   <span class="br-amt">${c.save?`<s>${money(c.orig)}</s>`:''}<b>${money(c.total)}</b><small>${it.pay==='inst'?money(c.monthly)+'/mo':'Full payment'}</small></span></button>${(()=>{const n=filesFor(it.id).length;return`<button class="rc ${n?'':'none'}" data-act="rcpts" data-id="${it.id}" aria-label="${n?n+' receipt'+(n>1?'s':''):'Add a receipt'} for ${esc(it.name||it.cat)}" title="${n?'View receipts':'No receipt yet'}">${ic.rcpt}<span>${n||'+'}</span></button>`})()}</div>`}).join(''):'<div class="empty">Nothing here with this filter.</div>'}</div>`
  :`<section class="bempty"><h2>Plan your home spending</h2><p>Add the appliances you're buying. HABITIQ adds up the total, and for anything on instalment it tracks what you've paid, what's left and when it ends.</p>
   <div class="bq">${quick.map(c=>`<button data-act="newBud" data-c="${esc(c)}"><span class="bc-ic">${ic[bcat(c)[1]]}</span>${esc(c)}</button>`).join('')}</div></section>`}`}
 function budgetForm(it,preset){const e=it||{cat:preset||'Aircon',qty:1,pay:'cash',paid:false},cd=bcat(e.cat),rid=it?it.id:uid();let saved=false;
  const f=modal(it?'Edit item':'Add item',`<div id="bForm">
  <div class="g2">${mf('cat','Category',e.cat,{list:BCATS.map(x=>x[0])})}${mf('name','Brand and model',e.name,{ph:'e.g. Mitsubishi Starmex System 3'})}</div>
  <div class="g2 bac" ${e.cat==='Aircon'?'':'hidden'}>${mf('system','Aircon system',e.system||'System 3',{list:ACSYS})}<div></div></div>
- <div class="g2">${mf('qty','Units',e.qty||1,{type:'number',attrs:'min="1" step="1" inputmode="numeric"'})}${mf('price','Price per unit (S$)',e.price,{type:'number',ph:'e.g. 3,200',attrs:'min="0" step="0.01" inputmode="decimal"'})}</div>
+ <div class="g2">${mf('qty','Units',e.qty||1,{type:'number',attrs:'min="1" step="1" inputmode="numeric"'})}${mf('price','Price you pay per unit (S$)',e.price,{type:'number',ph:'e.g. 3,200',attrs:'min="0" step="0.01" inputmode="decimal"'})}</div>
+ <div class="g2">${mf('orig','Original price per unit (optional)',e.orig,{type:'number',ph:'Before discount, e.g. 3,800',attrs:'min="0" step="0.01" inputmode="decimal"'})}${mf('promoEnd','Promotion ends (optional)',e.promoEnd,{type:'date'})}</div>
  <label class="f"><span id="bSpecL">${cd[2]}</span><input name="spec" type="text" value="${esc(e.spec||'')}" placeholder="${esc(cd[3])}"></label>
  ${mf('shop','Shop or seller (optional)',e.shop,{ph:'e.g. Courts, Harvey Norman, Gain City'})}
  <div class="f"><span>How are you paying?</span><div class="seg" role="radiogroup"><label><input type="radio" name="pay" value="cash" ${e.pay!=='inst'?'checked':''}><span>Full payment</span></label><label><input type="radio" name="pay" value="inst" ${e.pay==='inst'?'checked':''}><span>Instalment</span></label></div></div>
@@ -1596,7 +1614,7 @@ function budgetForm(it,preset){const e=it||{cat:preset||'Aircon',qty:1,pay:'cash
  ${mf('notes','Notes (optional)',e.notes,{area:1,ph:'e.g. 0% instalment on credit card, 5-year warranty'})}
  </div>`,
  {label:it?'Save':'Add item',extra:it?`<button type="button" class="btn danger f-del" data-act="delBud" data-id="${it.id}" aria-label="Delete this item">${ic.trash} Delete</button>`:'',onClose:()=>{if(!it&&!saved)delFilesFor(rid)},submit:fd=>{
-  const o={cat:fd.cat,name:(fd.name||'').trim(),system:fd.cat==='Aircon'?fd.system:'',qty:Math.max(1,Math.round(num(fd.qty))||1),price:fd.price===''?'':num(fd.price),spec:(fd.spec||'').trim(),shop:(fd.shop||'').trim(),pay:fd.pay==='inst'?'inst':'cash',
+  const o={cat:fd.cat,name:(fd.name||'').trim(),system:fd.cat==='Aircon'?fd.system:'',qty:Math.max(1,Math.round(num(fd.qty))||1),price:fd.price===''?'':num(fd.price),orig:fd.orig===''||fd.orig==null?'':num(fd.orig),promoEnd:fd.promoEnd||'',spec:(fd.spec||'').trim(),shop:(fd.shop||'').trim(),pay:fd.pay==='inst'?'inst':'cash',
    paid:!!fd.paid,paidDate:fd.paidDate||'',months:fd.months===''?'':Math.round(num(fd.months)),monthly:fd.monthly===''?'':num(fd.monthly),start:fd.start||'',notes:fd.notes||''};
   if(o.price===''&&o.monthly===''){toast('Add the price, or the monthly payment');return false}
   if(o.pay==='inst'&&!o.months){toast('Add the number of months for the instalment');return false}
@@ -1609,10 +1627,13 @@ function bPreview(){const r=$('#bForm');if(!r)return;const v=n=>{const el=r.quer
  const pay=(r.querySelector('[name=pay]:checked')||{}).value||'cash',cat=v('cat'),cd=bcat(cat);
  r.querySelector('.bac').hidden=cat!=='Aircon';r.querySelector('.bcash').hidden=pay==='inst';r.querySelector('.binst').hidden=pay!=='inst';
  const sl=$('#bSpecL');if(sl.textContent!==cd[2]){sl.textContent=cd[2];r.querySelector('[name=spec]').placeholder=cd[3]}
- const c=bcalc({qty:v('qty'),price:v('price'),pay,months:v('months'),monthly:v('monthly'),start:v('start'),paid:(r.querySelector('[name=paid]')||{}).checked});
+ const c=bcalc({qty:v('qty'),price:v('price'),orig:v('orig'),pay,months:v('months'),monthly:v('monthly'),start:v('start'),paid:(r.querySelector('[name=paid]')||{}).checked});
  const mi=r.querySelector('[name=monthly]');if(mi)mi.placeholder=c.months&&num(v('price'))?'Suggested '+money(Math.round(c.price/c.months*100)/100):'e.g. 270';
- $('#bPrev').innerHTML=!c.total?'<span class="mut">Enter a price to see the total.</span>':pay!=='inst'?`<b>${money(c.total)}</b><span>${c.qty>1?`${c.qty} × ${money(c.total/c.qty)}`:'Full payment'}</span>`
-  :`<b>${money(c.total)}</b><span>${c.months?`${money(c.monthly)} × ${c.months} months${c.end?' · ends '+fmtMon(c.end):''}`:'Add the number of months'}${c.extra>0.5?` · ${money(c.extra)} more than the price (interest or fees)`:''}</span>`}
+ const po=num(v('orig')),pp=num(v('price')),pe=v('promoEnd'),pn=pe?diff(pe,today()):null;
+ const promo=(c.save?`<span class="bp-save">${c.pct}% off · you save ${money(c.save)}</span>`:po&&pp&&po<=pp?`<span class="mut">The original price should be higher than the price you pay</span>`:'')
+  +(pe?`<span class="${pn<0?'bad':pn<=7?'warn':'mut'}">${pn<0?'Promo already ended':pn===0?'Promo ends today':`Promo ends ${fmt(pe)} · ${pn} day${pn>1?'s':''} left`}</span>`:'');
+ $('#bPrev').innerHTML=(!c.total?'<span class="mut">Enter a price to see the total.</span>':pay!=='inst'?`<b>${money(c.total)}</b><span>${c.qty>1?`${c.qty} × ${money(c.total/c.qty)}`:'Full payment'}</span>`
+  :`<b>${money(c.total)}</b><span>${c.months?`${money(c.monthly)} × ${c.months} months${c.end?' · ends '+fmtMon(c.end):''}`:'Add the number of months'}${c.extra>0.5?` · ${money(c.extra)} more than the price (interest or fees)`:''}</span>`)+promo}
 
 /* ---------- receipts for budget items (stored with the other photos, on this device) ---------- */
 const RCAT='Receipts & invoices';
@@ -1921,7 +1942,7 @@ function reportSections(){const out=[];for(const p of S.projects){const t=p.task
  out.push({h:'Aircon',rows:[['Company',`${t.aircon.company} ${t.aircon.phone}`],['Installed',fmt(t.aircon.date)],...t.aircon.units.map((u,i)=>[`Unit ${i+1} ${u.room}`,u.brand])].filter(x=>x[1].trim())});
  out.push({h:'Wi-Fi (passwords not included)',rows:[['ISP / plan',`${t.wifi.isp} ${t.wifi.plan}`],['Router',`${t.wifi.routerBrand} ${t.wifi.routerModel}`],['Network',[t.wifi.ssid24,t.wifi.dual?t.wifi.ssid5:''].filter(Boolean).join(' / ')],['Installed',fmt(t.wifi.date)]].filter(x=>x[1].trim())});
  out.push({h:'Digital lock',rows:[['Lock',`${t.lock.brand} ${t.lock.model}`],['Installer',`${t.lock.installer} ${t.lock.phone}`],['Installed',fmt(t.lock.date)],['Warranty',`${t.lock.warranty}${t.lock.warrantyExpiry?' — expires '+fmt(t.lock.warrantyExpiry):''}`]].filter(x=>x[1].trim())});
- if(p.budget.items.length){const b=bsum(p);out.push({h:'Budget',rows:[...b.L.map(({it,c})=>[it.name||it.cat,`${it.cat} · ${money(c.total)}${it.pay==='inst'?` · instalment ${money(c.monthly)} × ${c.months||'?'} months`:''} · ${c.state==='paid'?'fully paid':it.pay==='inst'?money(c.left)+' left':'to pay'}`]),['Total',`${money(b.total)} · paid ${money(b.paid)} · still to pay ${money(b.left)}`]]})}
+ if(p.budget.items.length){const b=bsum(p);out.push({h:'Budget',rows:[...b.L.map(({it,c})=>[it.name||it.cat,`${it.cat} · ${money(c.total)}${it.pay==='inst'?` · instalment ${money(c.monthly)} × ${c.months||'?'} months`:''} · ${c.state==='paid'?'fully paid':it.pay==='inst'?money(c.left)+' left':'to pay'}${c.save?` · was ${money(c.orig)}, saved ${money(c.save)} (${c.pct}% off)`:''}${it.promoEnd&&c.state!=='paid'?` · promo ends ${fmt(it.promoEnd)}`:''}`]),['Total',`${money(b.total)} · paid ${money(b.paid)} · still to pay ${money(b.left)}${b.saved?` · saved ${money(b.saved)} with promotions`:''}`]]})}
  if(p.notes)out.push({h:'Notes',rows:[['',p.notes]]})}
  if(S.designers.length)out.push({h:'ID Directory',rows:S.designers.map(d=>[d.name,`${d.company||''} · ${d.phone||''} · ${d.status}${d.quote?' · S$'+d.quote:''}`])});
  if(S.contractors.length)out.push({h:'Contractor Directory',rows:S.contractors.map(c=>[c.name,`${c.category} · ${c.company||''} · ${c.phone||''}`])});
