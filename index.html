@@ -1255,7 +1255,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.12 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.12.1 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1353,7 +1353,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='signupForm')retur
  try{let username='',tag=ui.tag||newTag();
   for(let i=0;i<8&&!username;i++){const u=nameSlug(name)+'-'+tag;if(await sbFree(u))username=u;else tag=newTag()}
   if(!username){toast('Could not make a username. Please try again');return}
-  const j=await sbAuth('signup',{email,password:pw,data:{username,name}});
+  const j=await sbAuth('signup',{email,password:pw,data:{username,name,pw_ok:true}});
   if(!j||!j.access_token){ui.auth='';ui.tag='';render();modal('Check your email',`<p>We sent a confirmation link to <b>${esc(email)}</b>. Open it, then come back and sign in.</p>`);return}
   startSession(j,`Account created. Your username is @${username}`)}
  catch(err){const c=err.code||'';
@@ -1370,7 +1370,8 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return
  busy(form,true);
  try{const j=await sbAuth('token?grant_type=password',{email,password:pw});startSession(j);
    // accounts made before v2.12 may have a weaker password: ask them to update it
-   if(!pwOk(pw)&&ME){LS.set('habitiq.pwold:'+ME,'1');setTimeout(()=>{if(ME&&!modalClose)changePw('HABITIQ now needs passwords with at least 8 characters, including a letter, a number and a special character. Please choose a new one.')},900)}}
+   if(ME){if(pwOk(pw)){if(!(j.user.user_metadata||{}).pw_ok)pwMark();else LS.set('habitiq.pwok:'+ME,'1')}
+    else{LS.del('habitiq.pwok:'+ME);ui.pwAsk=2;setTimeout(()=>{if(ME&&!modalClose)changePw(PW_WHY+' Please choose a new one.',pw);else ui.pwAsk=0},900)}}}
  catch(err){toast(err.code==='invalid_credentials'||(err.status===400&&!err.code)?'Wrong email or password':err.code==='email_not_confirmed'?'Please open the confirmation link we emailed you first':msgOf(err));
   const p=$('#loginForm [name=pw]');if(p){p.value='';p.focus()}}
  finally{if(document.body.contains(form))busy(form,false)}});
@@ -1865,19 +1866,36 @@ function takeInvite(){const u=inviteOf(location.hash);if(!u)return false;try{ses
 function pendingInvite(){if(!OFFLINE)return;let u=null;try{u=sessionStorage.getItem('habitiq.invite')}catch(e){}if(!u)return;
  if(!ME){toast('Sign in or create an account, then you can share homes');return}
  try{sessionStorage.removeItem('habitiq.invite')}catch(e){}setTimeout(()=>inviteByCode(u),300)}
-// Change password: check the current one first (so a phone left signed in can't be used to take over the account)
-function changePw(why){modal(why?'Please update your password':'Change password',`${why?`<div class="infobox">${ic.shield}<span>${why}</span></div>`:''}
- ${mf('cur','Current password','',{type:'password',attrs:'autocomplete="current-password"'})}${mf('npw','New password','',{type:'password',ph:'At least 8 characters',attrs:'autocomplete="new-password" maxlength="72"'})}${pwList()}${mf('npw2','Confirm new password','',{type:'password',attrs:'autocomplete="new-password" maxlength="72"'})}`,
- {label:'Change password',submit:async f=>{const form=$('#modal form'),cur=String(f.cur||''),pw=String(f.npw||'');
+// Change password: check the current one first (so a phone left signed in can't be used to take over the account).
+// known = a password already checked (just typed at sign-in or in the check below), so it isn't asked for twice.
+const PW_WHY='HABITIQ now needs passwords with at least 8 characters, including a letter, a number and a special character.';
+async function pwVerify(form,cur){try{const j=await sbAuth('token?grant_type=password',{email:SESS.email,password:cur});if(j&&j.user&&j.user.id===ME)sbSave(j);return true}
+ catch(e){if(e.code==='invalid_credentials'||(e.status===400&&!e.code)){fieldErr(form,'cur','<b>That is not your current password.</b>');return false}toast(msgOf(e));return false}}
+// The account remembers that its password meets the rule (user_metadata.pw_ok), so every device knows.
+async function pwMark(){if(!ME)return;const me=ME;LS.set('habitiq.pwok:'+me,'1');try{await sbFresh();await sbAuth('user',{data:{pw_ok:true}},'PUT')}catch(e){}}
+function changePw(why,known){modal(why?'Please update your password':'Change password',`${why?`<div class="infobox">${ic.shield}<span>${why}</span></div>`:''}
+ ${known?'':mf('cur','Current password','',{type:'password',attrs:'autocomplete="current-password"'})}${mf('npw','New password','',{type:'password',ph:'At least 8 characters',attrs:'autocomplete="new-password" maxlength="72"'})}${pwList()}${mf('npw2','Confirm new password','',{type:'password',attrs:'autocomplete="new-password" maxlength="72"'})}`,
+ {label:'Change password',onClose:()=>{ui.pwAsk=0},submit:async f=>{const form=$('#modal form'),cur=known||String(f.cur||''),pw=String(f.npw||'');
   if(!cur){fieldErr(form,'cur','<b>Enter your current password.</b>');return false}
   if(!pwOk(pw)){fieldErr(form,'npw',PW_MSG);return false}
   if(pw===cur){fieldErr(form,'npw','<b>Choose a new password</b> that is different from your current one.');return false}
   if(pw!==String(f.npw2||'')){fieldErr(form,'npw2','<b>The passwords do not match.</b> Type the same password in both boxes.');return false}
-  try{const j=await sbAuth('token?grant_type=password',{email:SESS.email,password:cur});if(j&&j.user&&j.user.id===ME)sbSave(j)}
-  catch(e){if(e.code==='invalid_credentials'||(e.status===400&&!e.code)){fieldErr(form,'cur','<b>That is not your current password.</b>');return false}toast(msgOf(e));return false}
-  try{await sbAuth('user',{password:pw},'PUT')}
+  if(!known&&!await pwVerify(form,cur))return false;
+  try{await sbFresh();await sbAuth('user',{password:pw,data:{pw_ok:true}},'PUT')}
   catch(e){if(e.code==='weak_password'){fieldErr(form,'npw',PW_MSG);return false}toast(msgOf(e));return false}
-  LS.del('habitiq.pwold:'+ME);toast('Password changed')}})}
+  LS.set('habitiq.pwok:'+ME,'1');toast('Password changed')}})}
+// Accounts made before v2.12 may have a password that breaks the rule. People stay signed in, so the app asks them to
+// check it once: if it meets the rule nothing changes; if not, they choose a new one. Asked again on every open until done.
+async function pwCheck(){if(!(OFFLINE&&ME)||LS.get('habitiq.pwok:'+ME)||ui.pwAsk)return;const me=ME;
+ let u;try{await sbFresh();u=await sbAuth('user',null,'GET')}catch(e){return}
+ if(ME!==me)return;if(u&&u.user_metadata&&u.user_metadata.pw_ok){LS.set('habitiq.pwok:'+me,'1');return}
+ if(modalClose||ui.pwAsk)return;ui.pwAsk=1;
+ modal('Check your password',`<div class="infobox">${ic.shield}<span>${PW_WHY} Please enter your password so we can check it.</span></div>${mf('cur','Your password','',{type:'password',attrs:'autocomplete="current-password"'})}`,
+ {label:'Check',onClose:()=>{if(ui.pwAsk===1)ui.pwAsk=0},submit:async f=>{const form=$('#modal form'),cur=String(f.cur||'');
+  if(!cur){fieldErr(form,'cur','<b>Enter your password.</b>');return false}
+  if(!await pwVerify(form,cur))return false;
+  if(pwOk(cur)){ui.pwAsk=0;await pwMark();toast('Your password already meets the new rule. Thank you');return}
+  ui.pwAsk=2;setTimeout(()=>changePw(PW_WHY+' Yours doesn\'t yet, so please choose a new one.',cur),250)}})}
 function editProfile(){const a=acc(ME);
  modal('Edit profile',`${mf('name','Your name',a.name,{attrs:'autocomplete="name"'})}${mf('username','Username',a.username,{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('email','Email address',a.email,{type:'email',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}
  <p class="hint">Changing your username or email doesn't affect your homes, your link or any requests. You sign in with your email.</p>`,
@@ -1918,7 +1936,7 @@ const spSet=p=>{if(ME)jset('habitiq.sbsync:'+ME,{...spGet(),...p})};
 function sbErr(status,j){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('Error '+status));e.status=status;e.code=j&&(j.error_code||j.code);return e}
 const msgOf=e=>!e||!e.status?"Couldn't reach HABITIQ. Check your internet connection":e.status===429?'Too many tries. Please wait a minute and try again':e.message||'Something went wrong. Please try again';
 function sbSave(j){SESS={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000,id:j.user.id,email:j.user.email||''};jset('habitiq.sb',SESS)}
-async function sbAuth(path,body,method='POST'){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(method==='PUT'&&SESS)h.Authorization='Bearer '+SESS.at;
+async function sbAuth(path,body,method='POST'){const h={apikey:SB_KEY,'Content-Type':'application/json'};if((method==='PUT'||method==='GET')&&SESS)h.Authorization='Bearer '+SESS.at;
  const r=await fetch(SB_URL+'/auth/v1/'+path,{method,headers:h,body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>null);if(!r.ok)throw sbErr(r.status,j);return j}
 let refreshing=null;
 function sbRefresh(){if(!SESS)return Promise.reject(STALE);return refreshing||(refreshing=(async()=>{const me=ME;
@@ -2036,7 +2054,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
  try{FILES=await fAll()||[]}catch(e){idbOk=false;FILES=[]}
  render();tick();setInterval(tick,60000);
  initCloud();
- if(OFFLINE){dropGh();if(takeInvite()&&!ME)setTimeout(pendingInvite,600);if(ME){ui.acctLoading=!LS.get(KEY);if(ui.acctLoading){spSet({seen:null,dirty:false});render()}sbRun(true).then(()=>{if(!ME)return;const w=ui.acctLoading;ui.acctLoading=false;w?render():liveRender();pendingInvite()})}}
+ if(OFFLINE){dropGh();if(takeInvite()&&!ME)setTimeout(pendingInvite,600);if(ME){ui.acctLoading=!LS.get(KEY);if(ui.acctLoading){spSet({seen:null,dirty:false});render()}sbRun(true).then(()=>{if(!ME)return;const w=ui.acctLoading;ui.acctLoading=false;w?render():liveRender();pendingInvite();setTimeout(pwCheck,800)})}}
  if(window.claude&&window.claude.use){try{DL=await claude.use('downloads')}catch(e){DL=null}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })();
