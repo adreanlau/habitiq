@@ -555,6 +555,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 @media(prefers-reduced-motion:reduce){.qr-wait i{animation:none}}
 .acct.has-req::after{content:"";position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--br);box-shadow:0 0 0 2px var(--bg)}
 .linkbtn{background:none;border:0;padding:10px 4px;color:var(--br);font-weight:700;font-size:inherit}
+.pwr{list-style:none;margin:-4px 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13px;color:var(--mut)}
+.pwr li{display:flex;gap:6px;align-items:baseline;transition:color .15s ease}.pwr li::before{content:'○';font-size:11px;width:12px;flex:none}
+.pwr li.ok{color:var(--ok)}.pwr li.ok::before{content:'✓';font-weight:700}
+@media (max-width:380px){.pwr{grid-template-columns:1fr}}
+.ut-row .chk{margin-bottom:6px;font-weight:600}.ut-row .ut-h{margin:0 0 8px;font-size:13.5px}
 .ferr{margin:-6px 0 14px;padding:10px 12px;border-radius:12px;background:var(--bads);color:var(--ink);font-size:13.5px;line-height:1.45}
 .ferr b{color:var(--bad);font-weight:600}.ferr .linkbtn{padding:2px 0;font-size:13.5px}
 input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
@@ -670,16 +675,19 @@ const STATUSES=['Shortlisted','Contacted','Quotation Received','Negotiating','En
 const STCOL={Shortlisted:'',Contacted:'br','Quotation Received':'warn',Negotiating:'warn',Engaged:'ok','Not Selected':'bad'};
 const CATS=['Interior Designer','House Inspector','Electrician','Plumber','Aircon Contractor','Painter','Carpenter','Digital Lock Installer','Internet Service Provider','Others'];
 const ROOMS=['Living Room','Master Bedroom','Bedroom 2','Bedroom 3','Kitchen','Bathroom','Others'];
+const SVC=['Power point','Light point','Data / TV point','Water point','Pipe / drain','Other'];
 const CARP=['Kitchen cabinets','Wardrobe','TV console','Shoe cabinet','Other custom carpentry'];
 const FCATS=['House defects','Inspection reports','Renovation progress','Paint colour references','Carpentry designs','Design references','Receipts & invoices'];
 const STEPS=[
  {k:'engage',t:'ID engaged'},
- {k:'inspection',t:'House inspection before ID starts work'},
  {k:'hoto',t:'HOTO from HDB'},
+ {k:'utilities',t:'Turn on electricity, water & gas'},
+ {k:'inspection',t:'House inspection before ID starts work'},
  {k:'floor',t:'ID lays floor protection'},
  {k:'padlock',t:'Buy padlock'},
- {k:'carpentry',t:'Carpentry'},
+ {k:'services',t:'Electrical trunking & plumbing'},
  {k:'trunking',t:'Aircon trunking'},
+ {k:'carpentry',t:'Carpentry'},
  {k:'painting',t:'Painting'},
  {k:'aircon',t:'Install aircon'},
  {k:'wifi',t:'Wi-Fi ready'},
@@ -697,6 +705,12 @@ const OFFLINE=(()=>{try{return!(window.claude&&window.claude.use)&&window.self==
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const jget=(k,d)=>{try{const v=JSON.parse(LS.get(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>LS.set(k,JSON.stringify(v));
+// Password rule (user's request): at least 8 characters with a letter, a number and a special character. 72 is the server's limit.
+const PW_RULES=[['At least 8 characters',p=>p.length>=8],['A letter',p=>/[A-Za-z]/.test(p)],['A number',p=>/[0-9]/.test(p)],['A special character, e.g. ! @ # $ %',p=>/[^A-Za-z0-9\s]/.test(p)]];
+const pwOk=p=>PW_RULES.every(r=>r[1](p))&&p.length<=72;
+const PW_MSG='<b>Choose a stronger password.</b> Use at least 8 characters with a letter, a number and a special character (e.g. ! @ # $ %).';
+const pwList=()=>`<ul class="pwr" aria-label="Password needs">${PW_RULES.map(r=>`<li>${r[0]}</li>`).join('')}</ul>`;
+function pwPaint(inp){const ul=inp.form&&inp.form.querySelector('.pwr');if(!ul)return;PW_RULES.forEach((r,i)=>ul.children[i].classList.toggle('ok',r[1](inp.value)))}
 const USER_RE=/^[a-z0-9._-]{3,20}$/,MAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // New accounts get a unique username made from their first name plus a short tag, e.g. "john-k3x". They can change it later.
 const TAG='abcdefghjkmnpqrstuvwxyz23456789';
@@ -719,17 +733,21 @@ const defTasks=()=>({
  engage:{done:false,date:'',notes:''},
  inspection:{done:false,date:'',notes:'',records:[]},
  hoto:{done:false,date:'',notes:''},floor:{done:false,date:'',notes:''},padlock:{done:false,date:'',notes:''},
+ utilities:{done:false,date:'',notes:'',spDate:'',spAcct:'',elec:false,elecDate:'',water:false,waterDate:'',gas:false,gasDate:'',noGas:false},
+ services:{done:false,expected:'',date:'',notes:'',elec:{name:'',phone:'',contractorId:''},plumb:{name:'',phone:'',contractorId:''},items:[]},
  carpentry:{done:false,expected:'',date:'',notes:'',items:[]},
  trunking:{done:false,expected:'',date:'',notes:'',items:[]},
  painting:{done:false,date:'',notes:'',colours:[]},
  aircon:{done:false,date:'',company:'',phone:'',contractorId:'',notes:'',units:[]},
  wifi:{done:false,date:'',isp:'',plan:'',routerBrand:'',routerModel:'',dual:false,ssid24:'',pass24:null,ssid5:'',pass5:null,accountRef:null,notes:''},
  lock:{done:false,date:'',brand:'',model:'',installer:'',phone:'',contractorId:'',warranty:'',warrantyExpiry:'',notes:''}});
+// v2.12 added steps in the middle of the checklist. A home that already ticked a later step is past them, so tick them too.
+function passNew(p,keys){for(const k of keys){const i=STEPS.findIndex(s=>s.k===k);if(i>=0&&STEPS.slice(i+1).some(s=>p.tasks[s.k]&&p.tasks[s.k].done))p.tasks[k].done=true}}
 const defDesign=()=>({name:'',phone:'',email:'',style:'Modern',budget:'',notes:'',items:[],sent:[]});
 const newProject=o=>({id:uid(),ownerName:'',propertyType:'HDB',address:'',unit:'',renoStart:'',moveIn:'',designerId:null,designerSnap:null,notes:'',createdAt:Date.now(),tasks:defTasks(),design:defDesign(),budget:{items:[]},reminders:[],rstate:{},...o});
 let S=blank();
 function normalise(s){s=Object.assign(blank(),s||{});s.settings=Object.assign(blank().settings,s.settings||{});
- for(const p of s.projects){const d=defTasks();p.tasks=p.tasks||{};if(!p.tasks.engage){const dz=(s.designers||[]).find(x=>x.id===p.designerId);p.tasks.engage={done:!!((dz&&dz.status==='Engaged')||Object.values(p.tasks).some(x=>x&&x.done)),date:'',notes:''}}for(const k in d)p.tasks[k]=Object.assign(d[k],p.tasks[k]||{});p.reminders=p.reminders||[];p.rstate=p.rstate||{};p.design=Object.assign(defDesign(),p.design||{});p.budget=Object.assign({items:[]},p.budget||{});}
+ for(const p of s.projects){const d=defTasks();p.tasks=p.tasks||{};if(!p.tasks.engage){const dz=(s.designers||[]).find(x=>x.id===p.designerId);p.tasks.engage={done:!!((dz&&dz.status==='Engaged')||Object.values(p.tasks).some(x=>x&&x.done)),date:'',notes:''}}const fresh=Object.keys(p.tasks).length&&Object.keys(d).filter(k=>!p.tasks[k]);for(const k in d)p.tasks[k]=Object.assign(d[k],p.tasks[k]||{});if(fresh)passNew(p,fresh);p.reminders=p.reminders||[];p.rstate=p.rstate||{};p.design=Object.assign(defDesign(),p.design||{});p.budget=Object.assign({items:[]},p.budget||{});}
  dropSample(s);if(!s.projects.find(p=>p.id===s.activeId))s.activeId=s.projects[0]?.id||null;return s}
 // The old sample-data button (removed in 2.9.4) put made-up IDs and contractors in the directories and a sample home.
 // Users found fake contacts alarming, so they are removed on load (matched exactly: name + made-up 8555 number).
@@ -832,6 +850,8 @@ function autoItems(p){const t=p.tasks,out=[],add=(key,o)=>out.push({key,auto:tru
   if(!t.padlock.done)add('padlock',{title:'Buy a padlock before work starts',sub:'Do not give your house keys to the ID',date:addDays(p.renoStart,-1),kind:'task',link:'padlock'});
   if(!t.floor.done)add('floor',{title:'Check the ID has laid floor protection',date:p.renoStart,kind:'task',link:'floor'});
   add('reno',{title:'Renovation starts',date:p.renoStart,kind:'appt'});}
+ if(t.hoto.date&&!t.utilities.done)add('util',{title:'Turn on electricity, water and gas',sub:'Open your SP Services account. Turn-on can take about 7 working days',date:t.hoto.date,kind:'task',link:'utilities'});
+ if(t.services.expected&&!t.services.done)add('svc',{title:'Electrical trunking & plumbing due',date:t.services.expected,kind:'task',link:'services'});
  if(t.carpentry.expected&&!t.carpentry.done)add('carp',{title:'Carpentry due to complete',date:t.carpentry.expected,kind:'task',link:'carpentry'});
  if(t.trunking.expected&&!t.trunking.done)add('trunk',{title:'Aircon trunking due',date:t.trunking.expected,kind:'task',link:'trunking'});
  if(t.aircon.date&&!t.aircon.done)add('ac',{title:'Aircon installation'+(t.aircon.company?' — '+t.aircon.company:''),date:t.aircon.date,kind:'appt',link:'aircon'});
@@ -873,8 +893,8 @@ const isLocked=(k,p=P())=>k!=='engage'&&!!p&&!p.tasks.engage.done;
 function stepStatus(k,t){if(t.done)return'done';
  if(k==='engage')return P()&&P().designerId?'progress':'idle';
  if(k==='inspection'){const L=t.records[t.records.length-1];if(L&&L.result==='Fail')return'fail';return t.records.length?'progress':'idle'}
- const has=Object.entries(t).some(([key,v])=>key!=='done'&&key!=='dual'&&(Array.isArray(v)?v.length:v&&typeof v==='object'?true:!!v));
- if(k==='carpentry'||k==='trunking'){if(t.expected&&t.expected<today())return'fail'}
+ const has=Object.entries(t).some(([key,v])=>key!=='done'&&key!=='dual'&&(Array.isArray(v)?v.length:v&&typeof v==='object'?Object.values(v).some(Boolean):!!v));
+ if(k==='carpentry'||k==='trunking'||k==='services'){if(t.expected&&t.expected<today())return'fail'}
  return has?'progress':'idle'}
 function stepLabel(k,t,st){
  if(st==='done')return'Completed'+(t.date?' · '+fmt(t.date):'');
@@ -884,8 +904,11 @@ function stepLabel(k,t,st){
  if(st==='fail')return'Overdue — expected '+fmt(t.expected);
  if(k==='painting'&&t.colours.length)return`In progress · ${t.colours.length} colour${t.colours.length>1?'s':''}`;
  if(k==='carpentry'&&t.items.length)return`In progress · ${t.items.length} item${t.items.length>1?'s':''}`;
+ if(k==='utilities'){const n=utilNeed(t),on=n.filter(f=>t[f]).length;if(on)return`${on} of ${n.length} turned on`}
+ if(k==='services'&&t.items.length)return`In progress · ${t.items.filter(x=>x.done).length} of ${t.items.length} points done`;
  if(k==='aircon'&&t.units.length)return`In progress · ${t.units.length} unit${t.units.length>1?'s':''}`;
  return st==='progress'?'In progress':'Not started'}
+const utilNeed=t=>t.noGas?['elec','water']:['elec','water','gas'];
 const doneCount=p=>STEPS.filter(s=>p.tasks[s.k].done).length;
 
 /* ---------- small UI ---------- */
@@ -1006,7 +1029,7 @@ function remRow(r,full){const d=r.date?parse(r.date):null;const cls=r.overdue?'b
  ${r.done||r.dismissed?`<button class="btn ghost sm" data-act="rem" data-op="restore" data-k="${r.key}">${ic.undo} Restore</button>${r.auto?'':`<button class="ib sm" data-act="rem" data-op="delete" data-k="${r.key}" aria-label="Delete">${ic.trash}</button>`}`:
  `<button class="ib sm" data-act="rem" data-op="done" data-k="${r.key}" aria-label="Mark done" title="Mark done">${ic.check}</button>${full?`<button class="ib sm" data-act="remDate" data-k="${r.key}" data-d="${r.date||''}" aria-label="Change date" title="Change date">${ic.cal}</button>${r.auto?'':`<button class="ib sm" data-act="remEdit" data-id="${r.id}" aria-label="Edit">${ic.edit}</button>`}<button class="ib sm" data-act="rem" data-op="dismiss" data-k="${r.key}" aria-label="Dismiss" title="Dismiss">${ic.x}</button>`:''}`}</div></div>`}
 
-const HINT={inspection:'Book an inspector before you hand the keys to your ID.',hoto:'Tick this once HDB has handed over your keys.',floor:'Check your ID protects the floor before any work starts.',padlock:"Don't give your house keys to the ID. Buy a padlock instead.",carpentry:'Track cabinets, wardrobes and other built-ins as they go in.',trunking:'Agree the aircon trunking routes with your ID.',painting:"Record each room's paint brand, colour and code.",aircon:'Log the installer, each unit and the installation date.',wifi:'Save your ISP, router and Wi-Fi details securely.',lock:'Record the lock, installer and warranty.'};
+const HINT={inspection:'Book an inspector before you hand the keys to your ID.',hoto:'Tick this once HDB has handed over your keys.',floor:'Check your ID protects the floor before any work starts.',padlock:"Don't give your house keys to the ID. Buy a padlock instead.",carpentry:'Track cabinets, wardrobes and other built-ins as they go in.',trunking:'Agree the aircon trunking routes with your ID before carpentry.',utilities:'Open your SP utilities account, then turn on electricity, water and gas.',services:'Fix power, light and water points before carpentry starts.',painting:"Record each room's paint brand, colour and code.",aircon:'Log the installer, each unit and the installation date.',wifi:'Save your ISP, router and Wi-Fi details securely.',lock:'Record the lock, installer and warranty.'};
 function nextUp(p){const t=p.tasks,d=designerOf(p);
  if(!t.engage.done){const n=S.designers.length;
   return{n:1,title:d?`Confirm ${d.name} is engaged`:'Engage your interior designer',
@@ -1026,9 +1049,11 @@ function vDash(){const p=P(),t=p.tasks,dn=doneCount(p),N=STEPS.length,pct=Math.r
  const tl=[
   ['ID engaged',t.engage.date,t.engage.done?'ok':p.designerId?'warn':''],
   ['HDB handover (HOTO)',t.hoto.date,t.hoto.done?'ok':''],
+  ['Electricity, water & gas on',t.utilities.date,t.utilities.done?'ok':utilNeed(t.utilities).some(f=>t.utilities[f])?'warn':''],
   ['House inspection',L?L.date:'',t.inspection.done?'ok':L&&L.result==='Fail'?'bad':L?'warn':''],
   ['Renovation starts',p.renoStart,p.renoStart&&p.renoStart<=today()?'ok':''],
   ['Floor protection',t.floor.date,t.floor.done?'ok':''],
+  ['Electrical & plumbing',t.services.date||t.services.expected,t.services.done?'ok':stepStatus('services',t.services)==='fail'?'bad':t.services.expected?'warn':''],
   ['Carpentry',t.carpentry.date||t.carpentry.expected,t.carpentry.done?'ok':stepStatus('carpentry',t.carpentry)==='fail'?'bad':t.carpentry.expected?'warn':''],
   ['Painting',t.painting.date,t.painting.done?'ok':t.painting.colours.length?'warn':''],
   ['Aircon installation',t.aircon.date,t.aircon.done?'ok':t.aircon.date?'warn':''],
@@ -1073,6 +1098,22 @@ const B={
   ${R.length?R.map((r,i)=>inspCard(r,i,R.length)).join(''):'<div class="empty">No inspection recorded yet.</div>'}
   <button class="btn ghost sm mt" data-act="addInsp">${ic.plus} Add inspection record</button>`},
  hoto(t){return`<p class="hint">Tick the box above once HDB has handed over the keys (Handing Over / Taking Over).</p><div class="g2">${fld('Date of handover','tasks.hoto.date',t.date,{type:'date'})}</div>${area('Notes (optional)','tasks.hoto.notes',t.notes)}`},
+ utilities(t){const b='tasks.utilities',row=(f,label,extra='')=>`<div class="sub ut-row ${t[f]?'ok':''}"><label class="chk"><input type="checkbox" data-bind="${b}.${f}" data-rr ${t[f]?'checked':''}> ${label} turned on</label>${extra}<div class="g2">${fld('Date turned on',b+'.'+f+'Date',t[f+'Date'],{type:'date'})}</div></div>`;
+  return`<p class="hint">Open your SP Services utilities account (online, in the SP Utilities app, or at HDB Hub after key collection). It covers electricity and water; a security deposit is needed and turn-on can take about 7 working days, so do it early. You need power and water for the house inspection.</p>
+  <div class="g2">${fld('SP account opened on',b+'.spDate',t.spDate,{type:'date'})}${fld('SP utilities account number (optional)',b+'.spAcct',t.spAcct,{attrs:'inputmode="numeric" autocomplete="off"'})}</div>
+  ${row('elec','Electricity')}${row('water','Water')}
+  ${t.noGas?'':row('gas','Gas','<p class="hint ut-h">For piped town gas, register with City Energy once your SP account is set up.</p>')}
+  <label class="chk"><input type="checkbox" data-bind="${b}.noGas" data-rr ${t.noGas?'checked':''}> No gas supply (e.g. induction hob only)</label>
+  ${area('Notes (optional)',b+'.notes',t.notes,'e.g. SP technician appointment, deposit paid')}`},
+ services(t){const b='tasks.services',who=(f,label,cat)=>{const o=t[f],q=b+'.'+f;return`<h4>${label}</h4><div class="g2">${fld('Name / company',q+'.name',o.name)}${phoneF('Contact number',q+'.phone',o.phone,'name')}</div>
+   <div class="g2">${picker(q,cat,'name','phone')}<div class="row" style="align-self:end;margin-bottom:12px">${linkedTag(o.contractorId)}${o.name&&!linkedTag(o.contractorId)?saveConBtn(q,cat,'name','phone'):''}</div></div>`};
+  return`<p class="hint">Settle every power, light and water point before cabinets are built around them. Use a licensed electrical worker (LEW) for wiring and a PUB licensed plumber for water and sanitary works.</p>
+  <div class="g2">${fld('Expected completion date',b+'.expected',t.expected,{type:'date'})}${fld('Actual completion date',b+'.date',t.date,{type:'date'})}</div>
+  ${who('elec','Electrician','Electrician')}${who('plumb','Plumber','Plumber')}
+  <h4>Points and pipes</h4>${t.items.length?'':'<p class="hint">List each power point, light point, water point or pipe so you can check them before carpentry.</p>'}
+  ${t.items.map(it=>{const q=b+'.items.'+it.id;return`<div class="sub"><div class="sub-h"><b>${esc(it.type)}</b>${it.done?pill('Done','ok'):''}${delBtn(b+'.items',it.id,'point')}</div><div class="g2">${sel('Type',q+'.type',it.type,SVC,true)}${fld('Location',q+'.where',it.where,{ph:'e.g. Kitchen, beside the fridge'})}</div><label class="chk"><input type="checkbox" data-bind="${q}.done" data-rr ${it.done?'checked':''}> Done</label></div>`}).join('')}
+  <button class="btn ghost sm" data-act="addItem" data-arr="${b}.items" data-tpl="svc">${ic.plus} Add point or pipe</button>
+  <div class="mt">${area('Notes',b+'.notes',t.notes)}</div>`},
  floor(t){return`<p class="hint">Make sure your ID protects the floor before any hacking or carpentry starts.</p><div class="g2">${fld('Date completed','tasks.floor.date',t.date,{type:'date'})}</div>${area('Notes (optional)','tasks.floor.notes',t.notes)}`},
  padlock(t){return`<div class="warnbox">${ic.alert}<span>Do not give your house keys to the ID. Purchase a padlock and secure your property.</span></div><div class="g2">${fld('Date purchased','tasks.padlock.date',t.date,{type:'date'})}</div>${area('Notes (optional)','tasks.padlock.notes',t.notes,'e.g. Gave ID the spare padlock key only')}`},
  carpentry(t){const b='tasks.carpentry';return`<div class="g2">${fld('Expected completion date',b+'.expected',t.expected,{type:'date'})}${fld('Actual completion date',b+'.date',t.date,{type:'date'})}</div>
@@ -1214,7 +1255,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.11.1 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.12 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1266,6 +1307,10 @@ function afterSet(path,val){const p=P();if(!p)return;const t=p.tasks;
   if(val){engageDone(p);return}
   toast('Steps 2 to '+STEPS.length+' are locked again until an ID is engaged');return}
  if(m&&val){const k=m[1];if(k==='inspection'){const L=t.inspection.records[t.inspection.records.length-1];if(!t.inspection.date)t.inspection.date=(L&&L.date)||today()}else if(!t[k].date)t[k].date=today();toast(`Step ${STEPS.findIndex(s=>s.k===k)+1} completed`)}
+ m=path.match(/^tasks\.utilities\.(elec|water|gas|noGas)$/);
+ if(m){const u=t.utilities;if(val&&m[1]!=='noGas'&&!u[m[1]+'Date'])u[m[1]+'Date']=today();
+  const all=utilNeed(u).every(f=>u[f]);if(all&&!u.done){u.done=true;u.date=utilNeed(u).map(f=>u[f+'Date']).sort().pop()||today();toast(`All turned on — Step ${STEPS.findIndex(s=>s.k==='utilities')+1} marked complete`)}
+  else if(!all&&u.done&&!val&&m[1]!=='noGas')u.done=false;return}
  m=path.match(/^tasks\.inspection\.records\.(\w+)\.(\w+)$/);
  if(m){const r=t.inspection.records.find(x=>x.id===m[1]);if(!r)return;
   if(m[2]==='followTbc'){if(val){r.tbcSince=today();r.followDate=''}else r.tbcSince=''}
@@ -1274,6 +1319,7 @@ function afterSet(path,val){const p=P();if(!p)return;const t=p.tasks;
   if(m[2]==='result'&&val==='Fail'&&t.inspection.done&&r===t.inspection.records[t.inspection.records.length-1]){t.inspection.done=false}}}
 function bindVal(el){return el.type==='checkbox'?el.checked:el.value}
 document.addEventListener('input',e=>{const el=e.target;if(el.getAttribute&&el.getAttribute('aria-invalid')==='true'&&el.form)fieldErr(el.form,el.name,'');
+ if((el.name==='pw'&&el.form&&el.form.id==='signupForm')||el.name==='npw'){pwPaint(el);return}
  if(el.closest&&el.closest('#bForm')){bPreview();return}
  if(el.name==='name'&&el.closest&&el.closest('#signupForm')){const pv=$('#unPrev');if(pv)pv.textContent='@'+nameSlug(el.value)+'-'+(ui.tag||(ui.tag=newTag()));return}
  if(el.dataset.bind&&!el.matches('select,[type=checkbox]')){const p=P();if(!p)return;setPath(p,el.dataset.bind,bindVal(el));save()}
@@ -1301,8 +1347,8 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='signupForm')retur
  if(!name){toast('Please enter your name');return}
  if(!email){toast('Please enter your email address');return}
  if(!MAIL_RE.test(email)){toast('Please enter a valid email address');return}
- if(pw.length<6){toast('Password needs at least 6 characters');return}
- if(pw!==String(f.pw2||'')){toast('The passwords do not match');return}
+ if(!pwOk(pw)){fieldErr(form,'pw',pw.length>72?'<b>That password is too long.</b> Use 72 characters or fewer.':PW_MSG);return}
+ if(pw!==String(f.pw2||'')){fieldErr(form,'pw2','<b>The passwords do not match.</b> Type the same password in both boxes.');return}
  busy(form,true);
  try{let username='',tag=ui.tag||newTag();
   for(let i=0;i<8&&!username;i++){const u=nameSlug(name)+'-'+tag;if(await sbFree(u))username=u;else tag=newTag()}
@@ -1313,7 +1359,8 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='signupForm')retur
  catch(err){const c=err.code||'';
   // one account per email: ask for a different one (or sign in if it's theirs)
   if(c==='user_already_exists'||c==='email_exists'||/already registered/i.test(err.message)){fieldErr(form,'email',`<b>This email is already used by another HABITIQ account.</b> Please use a different email. <button type="button" class="linkbtn" data-act="signinAs" data-e="${esc(email)}">It's my account, sign in</button>`);return}
-  toast(c==='weak_password'?'Please choose a stronger password':c==='email_address_invalid'?'Please use a real email address':c==='over_email_send_rate_limit'?'Too many sign-ups right now. Please try again in a few minutes'
+  if(c==='weak_password'){fieldErr(form,'pw',PW_MSG);return}
+  toast(c==='email_address_invalid'?'Please use a real email address':c==='over_email_send_rate_limit'?'Too many sign-ups right now. Please try again in a few minutes'
   :err.status>=500?'Could not create the account. Please try again':msgOf(err))}
  finally{if(document.body.contains(form))busy(form,false)}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();const form=e.target;if(form.dataset.busy)return;const f=Object.fromEntries(new FormData(form));
@@ -1321,14 +1368,16 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return
  if(!email||!pw){toast('Enter your email and password');return}
  if(!email.includes('@')){toast('Sign in with your email address. Your username is for inviting a partner');return}
  busy(form,true);
- try{const j=await sbAuth('token?grant_type=password',{email,password:pw});startSession(j)}
+ try{const j=await sbAuth('token?grant_type=password',{email,password:pw});startSession(j);
+   // accounts made before v2.12 may have a weaker password: ask them to update it
+   if(!pwOk(pw)&&ME){LS.set('habitiq.pwold:'+ME,'1');setTimeout(()=>{if(ME&&!modalClose)changePw('HABITIQ now needs passwords with at least 8 characters, including a letter, a number and a special character. Please choose a new one.')},900)}}
  catch(err){toast(err.code==='invalid_credentials'||(err.status===400&&!err.code)?'Wrong email or password':err.code==='email_not_confirmed'?'Please open the confirmation link we emailed you first':msgOf(err));
   const p=$('#loginForm [name=pw]');if(p){p.value='';p.focus()}}
  finally{if(document.body.contains(form))busy(form,false)}});
 document.addEventListener('submit',e=>{if(e.target.id!=='obForm')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!validProject(f))return;
  const p=newProject({ownerName:f.ownerName.trim(),propertyType:f.propertyType,address:f.address.trim(),unit:f.unit,renoStart:f.renoStart,moveIn:f.moveIn});S.projects.push(p);S.activeId=p.id;if(f.designerId)assignId(p,f.designerId);save();location.hash='dashboard';lastRoute='dashboard';render();toast('Your home is set up')});
 
-const TPL={carp:()=>({id:uid(),type:'Kitchen cabinets',desc:'',done:false}),trunk:()=>({id:uid(),location:'',notes:''}),colour:()=>({id:uid(),room:'Living Room',custom:'',brand:'',name:'',code:'',hex:'#e8e4da'}),ac:()=>({id:uid(),room:'',brand:''})};
+const TPL={carp:()=>({id:uid(),type:'Kitchen cabinets',desc:'',done:false}),trunk:()=>({id:uid(),location:'',notes:''}),svc:()=>({id:uid(),type:'Power point',where:'',done:false}),colour:()=>({id:uid(),room:'Living Room',custom:'',brand:'',name:'',code:'',hex:'#e8e4da'}),ac:()=>({id:uid(),room:'',brand:''})};
 const newInsp=o=>({id:uid(),inspector:'',phone:'',noContact:false,contractorId:'',date:'',result:'Pending',reason:'',defects:'',notes:'',followDate:'',followTbc:false,tbcSince:'',...o});
 function openStep(k){ui.open[k]=true;ui.justOpened=k;location.hash='checklist';lastRoute='checklist';render();ui.justOpened=null;requestAnimationFrame(()=>{const el=$('#step-'+k);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})})}
 
@@ -1415,6 +1464,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'acctMenu':{if(!(OFFLINE&&ME))return;const a=acc(ME),pt=partnerOf(ME);sheet2('Account',`<div class="idrow" style="padding:0 0 16px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>@${esc(a.username)}${pt?` · sharing with ${esc(acc(pt).name)}`:''}</small></div></div>
   ${pt?'':reqBlock()}<div class="row">${P()?`<button type="button" class="btn ghost" data-act="acctSettings">${ic.gear} Account settings</button>`:''}<button type="button" class="btn ghost" data-act="sbSyncNow">${ic.sync} Sync now</button><button type="button" class="btn" data-act="signOut">Sign out</button></div>`);break}
  case'acctSettings':close2();location.hash='home-settings';break;
+ case'changePw':if(OFFLINE&&ME){close2();changePw()}break;
  case'editProfile':editProfile(a.dataset.p==='1');break;
  case'sbSyncNow':{close2();const t0=Date.now();await sbRun(true);render();toast(sbLast>=t0?'Synced':"Couldn't sync right now. Your changes are kept on this device");break}
  case'oldImport':oldImport(a.dataset.k);break;
@@ -1675,7 +1725,7 @@ function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Sign 
  <p class="hint lg-note">Sign in on any phone or computer to see the same homes.</p></div>${lgCopy()}</div>`}
 function vSignup(){return`<div class="login"><div class="lg-card">${lgHead('Create account')}<p class="hint" style="margin:0 0 18px">Set up your HABITIQ account. Your homes are saved to it, so you can use any device.</p>
  <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('email','Email address','',{type:'email',ph:'you@example.com',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}<p class="hint un-prev">Your username will be <b id="unPrev">@${esc(nameSlug('')+'-'+(ui.tag||(ui.tag=newTag())))}</b>. Your partner can use it to invite you to share a home. You can change it later.</p>
- ${mf('pw','Password','',{type:'password',ph:'At least 6 characters',attrs:'autocomplete="new-password"'})}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password"'})}
+ ${mf('pw','Password','',{type:'password',ph:'At least 8 characters',attrs:'autocomplete="new-password" maxlength="72"'})}${pwList()}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password" maxlength="72"'})}
  ${lgGo('Create account')}</form>
  <div class="lg-alt"><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="login">I already have an account</button></div>
  <p class="hint lg-note">This is a test version. Use a password you don't use anywhere else.</p></div>${lgCopy()}</div>`}
@@ -1683,7 +1733,7 @@ const lastSync=()=>sbLast?new Date(sbLast).toLocaleTimeString('en-SG',{hour:'num
 function vAccount(){const a=acc(ME),pt=partnerOf(ME),t=lastSync();return`<section class="card"><h2>${ic.user} Account</h2>
  <div class="idrow" style="padding:0 0 14px"><span class="av">${esc(a.name[0])}</span><div class="who"><b>${esc(a.name)}</b><small>${a.username?'@'+esc(a.username)+' · ':''}${esc(a.email)}</small></div><button class="btn ghost sm" data-act="signOut">Sign out</button></div>
  <p class="hint" style="margin-top:0">Your homes, checklist, budget and reminders are saved to your account${t?` (last synced ${t})`:''}, so you see the same on every device you sign in on. Photos and receipts stay on the device where you added them.</p>
- <div class="row" style="margin:0 0 14px"><button class="btn ghost sm" data-act="editProfile">${ic.edit} Edit name, username or email</button><button class="btn ghost sm" data-act="sbSyncNow">${ic.sync} Sync now</button></div>
+ <div class="row" style="margin:0 0 14px"><button class="btn ghost sm" data-act="editProfile">${ic.edit} Edit name, username or email</button><button class="btn ghost sm" data-act="changePw">${ic.lock} Change password</button><button class="btn ghost sm" data-act="sbSyncNow">${ic.sync} Sync now</button></div>
  ${oldBlock()}
  ${pt?`<h3 class="sec-l" style="margin:4px 0 8px">Share with your partner</h3><div class="okbox">${ic.check} Sharing your homes with ${esc(acc(pt).name)}</div><p class="hint">You both see and update the same homes, checklist, IDs, budget and reminders, each on your own phone.</p><button class="btn ghost sm" data-act="unlink">Stop sharing</button>`
  :`<h3 class="sec-l" style="margin:4px 0 8px">Share with your partner</h3>${reqBlock()}${outReq()?'':`<p class="hint">Invite your partner or a family member to share your home. You'll both see and update the same homes, checklist, budget and reminders, each on your own phone.</p><button class="btn sm" data-act="linkAcc">${ic.plus} Invite your partner</button>`}`}
@@ -1815,6 +1865,19 @@ function takeInvite(){const u=inviteOf(location.hash);if(!u)return false;try{ses
 function pendingInvite(){if(!OFFLINE)return;let u=null;try{u=sessionStorage.getItem('habitiq.invite')}catch(e){}if(!u)return;
  if(!ME){toast('Sign in or create an account, then you can share homes');return}
  try{sessionStorage.removeItem('habitiq.invite')}catch(e){}setTimeout(()=>inviteByCode(u),300)}
+// Change password: check the current one first (so a phone left signed in can't be used to take over the account)
+function changePw(why){modal(why?'Please update your password':'Change password',`${why?`<div class="infobox">${ic.shield}<span>${why}</span></div>`:''}
+ ${mf('cur','Current password','',{type:'password',attrs:'autocomplete="current-password"'})}${mf('npw','New password','',{type:'password',ph:'At least 8 characters',attrs:'autocomplete="new-password" maxlength="72"'})}${pwList()}${mf('npw2','Confirm new password','',{type:'password',attrs:'autocomplete="new-password" maxlength="72"'})}`,
+ {label:'Change password',submit:async f=>{const form=$('#modal form'),cur=String(f.cur||''),pw=String(f.npw||'');
+  if(!cur){fieldErr(form,'cur','<b>Enter your current password.</b>');return false}
+  if(!pwOk(pw)){fieldErr(form,'npw',PW_MSG);return false}
+  if(pw===cur){fieldErr(form,'npw','<b>Choose a new password</b> that is different from your current one.');return false}
+  if(pw!==String(f.npw2||'')){fieldErr(form,'npw2','<b>The passwords do not match.</b> Type the same password in both boxes.');return false}
+  try{const j=await sbAuth('token?grant_type=password',{email:SESS.email,password:cur});if(j&&j.user&&j.user.id===ME)sbSave(j)}
+  catch(e){if(e.code==='invalid_credentials'||(e.status===400&&!e.code)){fieldErr(form,'cur','<b>That is not your current password.</b>');return false}toast(msgOf(e));return false}
+  try{await sbAuth('user',{password:pw},'PUT')}
+  catch(e){if(e.code==='weak_password'){fieldErr(form,'npw',PW_MSG);return false}toast(msgOf(e));return false}
+  LS.del('habitiq.pwold:'+ME);toast('Password changed')}})}
 function editProfile(){const a=acc(ME);
  modal('Edit profile',`${mf('name','Your name',a.name,{attrs:'autocomplete="name"'})}${mf('username','Username',a.username,{attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('email','Email address',a.email,{type:'email',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}
  <p class="hint">Changing your username or email doesn't affect your homes, your link or any requests. You sign in with your email.</p>`,
@@ -1949,6 +2012,8 @@ function reportSections(){const out=[];for(const p of S.projects){const t=p.task
  out.push({h:`${p.address} ${p.unit||''}`.trim(),rows:[['Owner',p.ownerName],['Property type',p.propertyType],['Renovation start',fmt(p.renoStart)],['Move-in',fmt(p.moveIn)],['Interior designer',d?`${d.name}${d.company?' ('+d.company+')':''} ${d.phone||''}`:'Not assigned'],['Progress',`${doneCount(p)}/${STEPS.length} milestones complete`]]});
  out.push({h:'Checklist',rows:STEPS.map((s,i)=>[`${i+1}. ${s.t}`,`${t[s.k].done?'Completed':'Not completed'}${t[s.k].date?' — '+fmt(t[s.k].date):''}`])});
  t.inspection.records.forEach((r,i)=>out.push({h:`Inspection ${i+1}`,rows:[['Inspector',`${r.inspector||''} ${r.noContact?'(no contact)':r.phone||''}`],['Date',fmt(r.date)],['Result',r.result],['Reason',r.reason],['Defects',r.defects],['Notes',r.notes],['Follow-up',r.result==='Fail'?(r.followTbc?'TBC':fmt(r.followDate)):'']].filter(x=>x[1])}));
+ {const u=t.utilities,on=f=>u[f]?'On'+(u[f+'Date']?' — '+fmt(u[f+'Date']):''):'Not yet';out.push({h:'Electricity, water & gas',rows:[['SP account opened',fmt(u.spDate)],['Electricity',on('elec')],['Water',on('water')],['Gas',u.noGas?'No gas supply':on('gas')]].filter(x=>x[1])})}
+ {const v=t.services;const rows=[['Electrician',`${v.elec.name} ${v.elec.phone}`],['Plumber',`${v.plumb.name} ${v.plumb.phone}`],...v.items.map(x=>[x.type,`${x.where||''}${x.done?' — done':''}`])].filter(x=>x[1].trim());if(rows.length)out.push({h:'Electrical trunking & plumbing',rows})}
  if(t.carpentry.items.length)out.push({h:'Carpentry',rows:t.carpentry.items.map(x=>[x.type,`${x.desc||''}${x.done?' — installed':''}`])});
  if(t.trunking.items.length)out.push({h:'Aircon trunking',rows:t.trunking.items.map(x=>[x.location||'Arrangement',x.notes])});
  if(t.painting.colours.length)out.push({h:'Paint colours',rows:t.painting.colours.map(c=>[c.room==='Others'?c.custom||'Other':c.room,[c.brand,c.name,c.code].filter(Boolean).join(' · ')])});
