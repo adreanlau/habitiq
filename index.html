@@ -500,6 +500,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--br)}
 .seg span{display:grid;place-items:center;min-height:40px;border-radius:11px;font-weight:700;font-size:14.5px;color:var(--mut);transition:background-color 150ms ease,color 150ms ease}
 .seg input:checked+span{background:var(--br);color:#0a0a0b}
 .seg input:focus-visible+span{outline:2.5px solid var(--br);outline-offset:2px}
+.seg>button{display:grid;place-items:center;min-height:40px;border:0;border-radius:11px;background:transparent;font:inherit;font-weight:700;font-size:14.5px;color:var(--mut);cursor:pointer;transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)}
+.seg>button[aria-checked=true]{background:var(--br);color:#0a0a0b}
+.seg>button:active{transform:scale(.97)}.seg>button:focus-visible{outline:2.5px solid var(--br);outline-offset:2px}
+.f-l{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .bprev{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 14px;margin:4px 0 14px;border-radius:14px;background:var(--brs)}
 .bprev b{font-size:20px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .bprev span{font-size:13.5px;color:#d8cfc8}
@@ -730,10 +734,10 @@ const outReq=()=>(LINK.reqs||[]).find(r=>r.from===ME&&PEOPLE[r.to]);
 let KEY=OFFLINE?(ME?'habitiq.v1:sb:'+ME:null):'habitiq.v1';
 const blank=()=>({v:1,updatedAt:0,activeId:null,projects:[],designers:[],contractors:[],settings:{notify:true,lead:1,notified:{},requestEmail:'',studioName:''},vault:null});
 const defTasks=()=>({
- engage:{done:false,date:'',notes:''},
+ engage:{done:false,date:'',notes:'',noId:false},
  inspection:{done:false,date:'',notes:'',records:[]},
  hoto:{done:false,date:'',notes:''},floor:{done:false,date:'',notes:''},padlock:{done:false,date:'',notes:''},
- utilities:{done:false,date:'',notes:'',spDate:'',spAcct:'',elec:false,elecDate:'',water:false,waterDate:'',gas:false,gasDate:'',noGas:false},
+ utilities:{done:false,date:'',notes:'',spDate:'',spAcct:'',elec:false,elecDate:'',water:false,waterDate:'',gas:false,gasDate:'',noGas:false,elecNote:'',waterNote:'',gasNote:''},
  services:{done:false,expected:'',date:'',notes:'',elec:{name:'',phone:'',contractorId:''},plumb:{name:'',phone:'',contractorId:''},items:[]},
  carpentry:{done:false,expected:'',date:'',notes:'',items:[]},
  trunking:{done:false,expected:'',date:'',notes:'',items:[]},
@@ -847,8 +851,8 @@ function autoItems(p){const t=p.tasks,out=[],add=(key,o)=>out.push({key,auto:tru
    else add('nofu-'+L.id,{title:'Set a follow-up inspection date',sub:'The last inspection failed',date:L.date||today(),kind:'follow',link:'inspection'});}}
  if(p.renoStart&&!t.engage.done)add('engage',{title:'Engage your interior designer',sub:'The other checklist steps unlock after this',date:addDays(p.renoStart,-14),kind:'task',link:'engage'});
  if(p.renoStart){
-  if(!t.padlock.done)add('padlock',{title:'Buy a padlock before work starts',sub:'Do not give your house keys to the ID',date:addDays(p.renoStart,-1),kind:'task',link:'padlock'});
-  if(!t.floor.done)add('floor',{title:'Check the ID has laid floor protection',date:p.renoStart,kind:'task',link:'floor'});
+  if(!t.padlock.done)add('padlock',{title:'Buy a padlock before work starts',sub:idw('Do not give your house keys to the ID',p),date:addDays(p.renoStart,-1),kind:'task',link:'padlock'});
+  if(!t.floor.done)add('floor',{title:idw('Check the ID has laid floor protection',p),date:p.renoStart,kind:'task',link:'floor'});
   add('reno',{title:'Renovation starts',date:p.renoStart,kind:'appt'});}
  if(t.hoto.date&&!t.utilities.done)add('util',{title:'Turn on electricity, water and gas',sub:'Open your SP Services account. Turn-on can take about 7 working days',date:t.hoto.date,kind:'task',link:'utilities'});
  if(t.services.expected&&!t.services.done)add('svc',{title:'Electrical trunking & plumbing due',date:t.services.expected,kind:'task',link:'services'});
@@ -889,17 +893,23 @@ function tick(){if(!S.projects.length)return;const n=S.settings.notified||(S.set
 
 /* ---------- status ---------- */
 // Nothing past 'ID engaged' can be worked on until an interior designer is engaged.
+const noId=(p=P())=>!!(p&&p.tasks.engage.noId);
+// Homes without an ID: talk about "your contractor" instead of "your ID" (never touches "ID Directory").
+const idw=(x,p=P())=>noId(p)?String(x).replace(/\b(your|the) ID\b(?! Directory)/g,'$1 contractor').replace(/\bID starts\b/g,'work starts'):x;
+const NOID_T={engage:'No ID needed',inspection:'House inspection before work starts',floor:'Floor protection laid'};
+const stT=(s,p=P())=>noId(p)&&NOID_T[s.k]||s.t;
 const isLocked=(k,p=P())=>k!=='engage'&&!!p&&!p.tasks.engage.done;
 function stepStatus(k,t){if(t.done)return'done';
- if(k==='engage')return P()&&P().designerId?'progress':'idle';
+ if(k==='engage')return P()&&P().designerId?'progress':'idle';// (No ID = done)
  if(k==='inspection'){const L=t.records[t.records.length-1];if(L&&L.result==='Fail')return'fail';return t.records.length?'progress':'idle'}
  const has=Object.entries(t).some(([key,v])=>key!=='done'&&key!=='dual'&&(Array.isArray(v)?v.length:v&&typeof v==='object'?Object.values(v).some(Boolean):!!v));
  if(k==='carpentry'||k==='trunking'||k==='services'){if(t.expected&&t.expected<today())return'fail'}
  return has?'progress':'idle'}
 function stepLabel(k,t,st){
+ if(k==='engage'&&t.noId)return'Skipped — no interior designer for this home';
  if(st==='done')return'Completed'+(t.date?' · '+fmt(t.date):'');
- if(k==='engage'){const d=designerOf(P());return d?`${d.name} assigned — tick once engaged`:'Choose your interior designer first'}
- if(isLocked(k))return'Locked — engage your ID first';
+ if(k==='engage'){const d=designerOf(P());return d?`${d.name} assigned — tick once engaged`:'Using an ID? Choose one, or pick No ID'}
+ if(isLocked(k))return'Locked — finish Step 1 first';
  if(k==='inspection'){const L=t.records[t.records.length-1];if(!L)return'Not started';if(L.result==='Fail')return'Failed — follow-up '+(L.followTbc?'TBC':L.followDate?fmt(L.followDate):'not set');if(L.result==='Pass')return'Passed — tick to complete';return'Pending'+(L.date?' · '+fmt(L.date):'')}
  if(st==='fail')return'Overdue — expected '+fmt(t.expected);
  if(k==='painting'&&t.colours.length)return`In progress · ${t.colours.length} colour${t.colours.length>1?'s':''}`;
@@ -973,8 +983,11 @@ function idForm(d,after){const e=d||{};
    for(const p of S.projects)if(p.designerId===d.id)p.designerSnap={name:d.name,company:d.company,phone:d.phone}}
   else{rec={id:uid(),...f,quote:'',createdAt:Date.now(),updatedAt:Date.now()};S.designers.push(rec)}
   save();toast(d?'ID updated':'ID added to directory');after?after(rec):render()}})}
+function noIdSet(p,on){const t=p.tasks.engage;
+ if(on){t.noId=true;t.done=true;if(!t.date)t.date=today();save();toast('No ID for this home — Step 2 onwards unlocked')}
+ else{t.noId=false;if(!p.designerId){t.done=false;t.date=''}save();toast(p.designerId?'Using an ID':'Choose your interior designer to unlock the other steps')}}
 function engageDone(p){const t=p.tasks.engage;t.done=true;if(!t.date)t.date=today();const d=S.designers.find(x=>x.id===p.designerId);if(d&&d.status!=='Engaged'){d.status='Engaged';d.updatedAt=Date.now()}save();toast(`${d?d.name+' engaged':'ID engaged'} — all steps unlocked`)}
-function assignId(p,id){const d=S.designers.find(x=>x.id===id);
+function assignId(p,id){const d=S.designers.find(x=>x.id===id);if(d&&p.tasks.engage.noId){p.tasks.engage.noId=false}
  if(!d){p.designerId=null;p.designerSnap=null}else{p.designerId=d.id;p.designerSnap={name:d.name,company:d.company,phone:d.phone}}save()}
 function designerOf(p){if(!p)return null;const d=S.designers.find(x=>x.id===p.designerId);if(d)return{...d,live:true};if(p.designerSnap)return{...p.designerSnap,live:false};return null}
 function conForm(c,preset,after){const e=c||{category:preset||'Others'};
@@ -1032,12 +1045,12 @@ function remRow(r,full){const d=r.date?parse(r.date):null;const cls=r.overdue?'b
 const HINT={inspection:'Book an inspector before you hand the keys to your ID.',hoto:'Tick this once HDB has handed over your keys.',floor:'Check your ID protects the floor before any work starts.',padlock:"Don't give your house keys to the ID. Buy a padlock instead.",carpentry:'Track cabinets, wardrobes and other built-ins as they go in.',trunking:'Agree the aircon trunking routes with your ID before carpentry.',utilities:'Open your SP utilities account, then turn on electricity, water and gas.',services:'Fix power, light and water points before carpentry starts.',painting:"Record each room's paint brand, colour and code.",aircon:'Log the installer, each unit and the installation date.',wifi:'Save your ISP, router and Wi-Fi details securely.',lock:'Record the lock, installer and warranty.'};
 function nextUp(p){const t=p.tasks,d=designerOf(p);
  if(!t.engage.done){const n=S.designers.length;
-  return{n:1,title:d?`Confirm ${d.name} is engaged`:'Engage your interior designer',
-   sub:d?'Tick Step 1 once you have signed. The other steps unlock after this.':n?`Choose one of your ${n} saved ID${n>1?'s':''} to unlock the other steps.`:'Add the ID you are signing with to unlock the other steps.',
-   act:d?`data-act="goStep" data-k="engage"`:`data-act="assignPick"`,label:d?'Open Step 1':'Choose ID'}}
+  return{n:1,title:d?`Confirm ${d.name} is engaged`:'Are you using an interior designer?',
+   sub:d?'Tick Step 1 once you have signed. The other steps unlock after this.':'Choose your ID, or pick No ID to go straight to HOTO.',
+   act:`data-act="goStep" data-k="engage"`,label:'Open Step 1'}}
  const i=STEPS.findIndex(s=>!t[s.k].done);if(i<0)return null;
  const s=STEPS[i],st=stepStatus(s.k,t[s.k]);
- return{n:i+1,title:s.t,sub:st==='idle'?HINT[s.k]:stepLabel(s.k,t[s.k],st),act:`data-act="goStep" data-k="${s.k}"`,label:st==='idle'?'Start this step':'Continue'}}
+ return{n:i+1,title:stT(s,p),sub:st==='idle'?idw(HINT[s.k]||'',p):stepLabel(s.k,t[s.k],st),act:`data-act="goStep" data-k="${s.k}"`,label:st==='idle'?'Start this step':'Continue'}}
 function greet(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
 function vDash(){const p=P(),t=p.tasks,dn=doneCount(p),N=STEPS.length,pct=Math.round(dn/N*100),d=designerOf(p),nx=nextUp(p);
  const rs=reminders(p).filter(r=>r.active);
@@ -1047,7 +1060,7 @@ function vDash(){const p=P(),t=p.tasks,dn=doneCount(p),N=STEPS.length,pct=Math.r
  // greet the person signed in (a partner shares the home but has their own name); otherwise the home's owner
  const first=String((OFFLINE&&ME&&acc(ME)?acc(ME).name:'')||p.ownerName||'').trim().split(/\s+/)[0];
  const tl=[
-  ['ID engaged',t.engage.date,t.engage.done?'ok':p.designerId?'warn':''],
+  [t.engage.noId?'No ID needed':'ID engaged',t.engage.date,t.engage.done?'ok':p.designerId?'warn':''],
   ['HDB handover (HOTO)',t.hoto.date,t.hoto.done?'ok':''],
   ['Electricity, water & gas on',t.utilities.date,t.utilities.done?'ok':utilNeed(t.utilities).some(f=>t.utilities[f])?'warn':''],
   ['House inspection',L?L.date:'',t.inspection.done?'ok':L&&L.result==='Fail'?'bad':L?'warn':''],
@@ -1070,7 +1083,7 @@ function vDash(){const p=P(),t=p.tasks,dn=doneCount(p),N=STEPS.length,pct=Math.r
   <div class="ring" role="img" aria-label="${pct}% complete">${ring(pct)}<div class="lbl"><b>${pct}%</b><span>complete</span></div></div>
  </section>
  <section class="journey" aria-label="Milestone progress"><div class="jt"><b>Your journey</b><span>${dn} of ${N} done</span></div>
-  <div class="segs">${STEPS.map(s=>`<i class="sg-${stepStatus(s.k,t[s.k])}" title="${esc(s.t)}"></i>`).join('')}</div></section>
+  <div class="segs">${STEPS.map(s=>`<i class="sg-${stepStatus(s.k,t[s.k])}" title="${esc(stT(s,p))}"></i>`).join('')}</div></section>
  <div class="stats"><div class="stat ok"><b>${dn}</b><span>Completed tasks</span></div><div class="stat warn"><b>${N-dn}</b><span>Pending tasks</span></div><div class="stat ${fol.length||failed?'bad':''}"><b>${fol.length}</b><span>Follow-ups</span></div><div class="stat"><b>${appts.length}</b><span>Upcoming</span></div></div>
  <div class="qa" role="toolbar" aria-label="Quick actions">
   <button data-act="newId">${ic.idc}<span>Add new ID</span></button><button data-act="newCon">${ic.tool}<span>Add contractor</span></button><button data-act="quickInsp">${ic.check}<span>Add inspection</span></button><button data-act="go" data-r="checklist">${ic.list}<span>View checklist</span></button><button data-act="newRem">${ic.bell}<span>Add reminder</span></button><button data-act="go" data-r="photos">${ic.cam}<span>Photos</span></button></div>
@@ -1079,26 +1092,30 @@ function vDash(){const p=P(),t=p.tasks,dn=doneCount(p),N=STEPS.length,pct=Math.r
   <section><h2 class="sec-l">${ic.alert} Outstanding follow-ups ${fol.length?pill(fol.length,'bad'):''}</h2>${list(fol,'All caught up. No follow-ups.')}</section>
   <section><h2 class="sec-l">${ic.bell} Important reminders</h2>${list(imp,'No reminders. <a href="#reminders">Add one</a>.')}</section>
   <section><h2 class="sec-l">${ic.idc} Interior designer</h2><div class="group"><div class="idrow">${d?`<span class="av">${esc(initials(d.name))}</span><div class="who"><b>${esc(d.name)}</b><small>${esc(d.company||'No company')}${d.live?'':' · removed from directory'}</small></div>${d.phone?`<button class="ib sm" data-act="contactSheet" data-ph="${esc(d.phone)}" data-n="${esc(d.name)}" data-type="id" data-id="${d.live?d.id:''}" aria-label="Contact ${esc(d.name)}">${ic.phone}</button>`:''}<button class="btn ghost sm" data-act="assignPick">Change</button>`
-   :`<span class="av">${ic.idc}</span><div class="who"><b>No interior designer yet</b><small>Pick one from your ID Directory</small></div><button class="btn sm" data-act="assignPick">Assign ID</button>`}</div></div></section>
+   :noId(p)?`<span class="av">${ic.idc}</span><div class="who"><b>No interior designer</b><small>You're doing this home without an ID</small></div><button class="btn ghost sm" data-act="goStep" data-k="engage">Change</button>`
+   :`<span class="av">${ic.idc}</span><div class="who"><b>No interior designer yet</b><small>Pick one from your ID Directory, or choose No ID in Step 1</small></div><button class="btn sm" data-act="assignPick">Assign ID</button>`}</div></div></section>
   <section class="dspan"><h2 class="sec-l">${ic.wallet} Budget</h2><div class="group">${(()=>{const b=bsum(p);return`<button class="mrow" data-act="go" data-r="budget"><span class="bc-ic">${ic.wallet}</span><span>${b.L.length?`<b>${money(b.total)} estimated · ${money(b.left)} still to pay</b>${b.saved?`<small class="gold">You save ${money(b.saved)} with promotions</small>`:''}<small>${b.paying?`${money(b.perMonth)} a month across ${b.paying} instalment plan${b.paying>1?'s':''}`:'No active instalments'}</small>`:`<b>Estimate your appliance costs</b><small>Add aircon, fridge, washer and more, and track instalments</small>`}</span>${ic.chev}</button>`})()}</div></section>
  </div>
  <h2 class="sec-l">${ic.list} Milestones <span class="mut" style="margin-left:auto;font-weight:600">${dn}/${N}</span></h2>
  <div class="group mlist">${STEPS.map((s,i)=>{const st=stepStatus(s.k,t[s.k]),lk=isLocked(s.k,p);
-  return`<button class="mrow ${lk?'is-lock':''}" data-act="goStep" data-k="${s.k}" aria-label="Open ${esc(s.t)}"><span class="gl gl-${st} ${lk?'gl-lock':''}">${st==='done'?ic.check:lk?ic.lock:i+1}</span><span><b>${esc(s.t)}</b><small>${esc(stepLabel(s.k,t[s.k],st))}</small></span>${ic.chev}</button>`}).join('')}</div>
+  return`<button class="mrow ${lk?'is-lock':''}" data-act="goStep" data-k="${s.k}" aria-label="Open ${esc(stT(s,p))}"><span class="gl gl-${st} ${lk?'gl-lock':''}">${st==='done'?ic.check:lk?ic.lock:i+1}</span><span><b>${esc(stT(s,p))}</b><small>${esc(stepLabel(s.k,t[s.k],st))}</small></span>${ic.chev}</button>`}).join('')}</div>
  <section class="card tlcard"><h2>${ic.cal} Renovation timeline</h2><ol class="tl">${tl.map(([n,dt,c])=>`<li class="${c}"><span class="dot"></span><b>${n}</b><small>${dt?fmt(dt)+' · '+rel(dt).replace(' overdue',' ago'):'Date not set'}</small></li>`).join('')}</ol></section>`}
 
 /* checklist step bodies */
 const B={
- engage(t){const d=designerOf(P());return`<p class="hint">Tick this once you have signed with your interior designer. The other steps unlock after this, because work can't start without an ID.</p>
+ engage(t){const d=designerOf(P()),ch=`<p class="f-l">Do you need an interior designer (ID)?</p><div class="seg idq" role="radiogroup" aria-label="Do you need an interior designer?"><button type="button" role="radio" aria-checked="${!t.noId}" data-act="idChoice" data-v="yes">Yes, using an ID</button><button type="button" role="radio" aria-checked="${!!t.noId}" data-act="idChoice" data-v="no">No ID</button></div>`;
+  if(t.noId)return`${ch}<div class="sub ok-soft mt"><b>No ID for this home</b><p class="hint" style="margin:4px 0 0">You can go straight to Step 2, HOTO from HDB. Keep your contractors in the Contractor Directory and link them in each step. Change this any time.</p></div>
+  <div class="g2 mt">${fld('Date decided',"tasks.engage.date",t.date,{type:'date'})}<div></div></div>${area('Notes','tasks.engage.notes',t.notes,'e.g. doing it ourselves, using a main contractor')}`;
+  return`${ch}<p class="hint mt">Tick this once you have signed with your interior designer. The other steps unlock after this. No ID? Choose No ID above to go straight to HOTO.</p>
   ${d?`<div class="sub ok-soft"><div class="sub-h"><span class="av">${esc(initials(d.name))}</span><div style="flex:1;min-width:0"><b>${esc(d.name)}</b><small class="mut" style="display:block">${esc(d.company||'No company')}${d.live?'':' · removed from directory'}</small></div>${d.phone?telBtn(d.phone,d.name,'id',d.live?d.id:''):''}</div>
    <div class="row"><button type="button" class="btn ghost sm" data-act="assignPick">${ic.idc} Change ID</button></div></div>`
   :`<div class="empty">No interior designer chosen yet.<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn sm" data-act="assignPick">${ic.idc} Choose from ID Directory</button><button type="button" class="btn ghost sm" data-act="newIdAssign">${ic.plus} Add new ID</button></div></div>`}
   <div class="g2 mt">${fld('Date engaged',"tasks.engage.date",t.date,{type:'date'})}<div></div></div>${area('Notes','tasks.engage.notes',t.notes,'e.g. contract signed, deposit paid, quotation amount')}`},
- inspection(t){const R=t.records;return`<p class="hint">Arrange an inspection before you hand the property to your ID. Add a new record for every re-inspection until everything passes.</p>
+ inspection(t){const R=t.records;return`<p class="hint">${idw('Arrange an inspection before you hand the property to your ID.')} Add a new record for every re-inspection until everything passes.</p>
   ${R.length?R.map((r,i)=>inspCard(r,i,R.length)).join(''):'<div class="empty">No inspection recorded yet.</div>'}
   <button class="btn ghost sm mt" data-act="addInsp">${ic.plus} Add inspection record</button>`},
  hoto(t){return`<p class="hint">Tick the box above once HDB has handed over the keys (Handing Over / Taking Over).</p><div class="g2">${fld('Date of handover','tasks.hoto.date',t.date,{type:'date'})}</div>${area('Notes (optional)','tasks.hoto.notes',t.notes)}`},
- utilities(t){const b='tasks.utilities',row=(f,label,extra='')=>`<div class="sub ut-row ${t[f]?'ok':''}"><label class="chk"><input type="checkbox" data-bind="${b}.${f}" data-rr ${t[f]?'checked':''}> ${label} turned on</label>${extra}<div class="g2">${fld('Date turned on',b+'.'+f+'Date',t[f+'Date'],{type:'date'})}</div></div>`;
+ utilities(t){const UT_PH={elec:'e.g. meter number, appointment time, issues found',water:'e.g. meter reading, leak checked, PUB reference',gas:'e.g. City Energy appointment, gas meter number'},b='tasks.utilities',row=(f,label,extra='')=>`<div class="sub ut-row ${t[f]?'ok':''}"><label class="chk"><input type="checkbox" data-bind="${b}.${f}" data-rr ${t[f]?'checked':''}> ${label} turned on</label>${extra}<div class="g2">${fld('Date turned on',b+'.'+f+'Date',t[f+'Date'],{type:'date'})}</div>${area('Comments',b+'.'+f+'Note',t[f+'Note'],UT_PH[f])}</div>`;
   return`<p class="hint">Open your SP Services utilities account (online, in the SP Utilities app, or at HDB Hub after key collection). It covers electricity and water; a security deposit is needed and turn-on can take about 7 working days, so do it early. You need power and water for the house inspection.</p>
   <div class="g2">${fld('SP account opened on',b+'.spDate',t.spDate,{type:'date'})}${fld('SP utilities account number (optional)',b+'.spAcct',t.spAcct,{attrs:'inputmode="numeric" autocomplete="off"'})}</div>
   ${row('elec','Electricity')}${row('water','Water')}
@@ -1114,8 +1131,8 @@ const B={
   ${t.items.map(it=>{const q=b+'.items.'+it.id;return`<div class="sub"><div class="sub-h"><b>${esc(it.type)}</b>${it.done?pill('Done','ok'):''}${delBtn(b+'.items',it.id,'point')}</div><div class="g2">${sel('Type',q+'.type',it.type,SVC,true)}${fld('Location',q+'.where',it.where,{ph:'e.g. Kitchen, beside the fridge'})}</div><label class="chk"><input type="checkbox" data-bind="${q}.done" data-rr ${it.done?'checked':''}> Done</label></div>`}).join('')}
   <button class="btn ghost sm" data-act="addItem" data-arr="${b}.items" data-tpl="svc">${ic.plus} Add point or pipe</button>
   <div class="mt">${area('Notes',b+'.notes',t.notes)}</div>`},
- floor(t){return`<p class="hint">Make sure your ID protects the floor before any hacking or carpentry starts.</p><div class="g2">${fld('Date completed','tasks.floor.date',t.date,{type:'date'})}</div>${area('Notes (optional)','tasks.floor.notes',t.notes)}`},
- padlock(t){return`<div class="warnbox">${ic.alert}<span>Do not give your house keys to the ID. Purchase a padlock and secure your property.</span></div><div class="g2">${fld('Date purchased','tasks.padlock.date',t.date,{type:'date'})}</div>${area('Notes (optional)','tasks.padlock.notes',t.notes,'e.g. Gave ID the spare padlock key only')}`},
+ floor(t){return`<p class="hint">${idw('Make sure your ID protects the floor before any hacking or carpentry starts.')}</p><div class="g2">${fld('Date completed','tasks.floor.date',t.date,{type:'date'})}</div>${area('Notes (optional)','tasks.floor.notes',t.notes)}`},
+ padlock(t){return`<div class="warnbox">${ic.alert}<span>${idw('Do not give your house keys to the ID.')} Purchase a padlock and secure your property.</span></div><div class="g2">${fld('Date purchased','tasks.padlock.date',t.date,{type:'date'})}</div>${area('Notes (optional)','tasks.padlock.notes',t.notes,'e.g. Gave ID the spare padlock key only')}`},
  carpentry(t){const b='tasks.carpentry';return`<div class="g2">${fld('Expected completion date',b+'.expected',t.expected,{type:'date'})}${fld('Actual completion date',b+'.date',t.date,{type:'date'})}</div>
   <h4>Carpentry items</h4>${t.items.length?'':'<p class="hint">Add kitchen cabinets, wardrobes, TV console, shoe cabinets and any other custom carpentry.</p>'}
   ${t.items.map(it=>{const q=b+'.items.'+it.id;return`<div class="sub"><div class="sub-h"><b>${esc(it.type)}</b>${it.done?pill('Installed','ok'):''}${delBtn(b+'.items',it.id,'item')}</div><div class="g2">${sel('Item',q+'.type',it.type,CARP,true)}${fld('Description',q+'.desc',it.desc,{ph:'e.g. 3-door wardrobe, oak laminate'})}</div><label class="chk"><input type="checkbox" data-bind="${q}.done" data-rr ${it.done?'checked':''}> Installed</label></div>`}).join('')}
@@ -1173,9 +1190,9 @@ function vChecklist(){const p=P(),dn=doneCount(p);
  return`<div class="page-h"><div><h1>Renovation checklist</h1><p>${dn} of ${STEPS.length} milestones complete — tap the arrow on a step to fill in details.</p><div class="pbar"><i style="width:${Math.round(dn/STEPS.length*100)}%"></i></div></div><div class="row"><button class="btn ghost sm" data-act="expand">${Object.values(ui.open).some(Boolean)?'Collapse all':'Expand all'}</button></div></div>
  ${STEPS.map((s,i)=>{const t=p.tasks[s.k],st=stepStatus(s.k,t),open=!!ui.open[s.k];
   const lk=isLocked(s.k,p);
-  return`<article class="step st-${st} ${open?'open':''} ${lk?'locked':''}" id="step-${s.k}"><div class="step-h"><label class="cb" title="${lk?'Locked until your ID is engaged':'Mark as completed'}"><input type="checkbox" data-bind="tasks.${s.k}.done" data-rr ${t.done?'checked':''} ${lk?'disabled':''} aria-label="Mark ${s.t} completed"><span></span></label>
-  <div class="step-t"><span class="num">Step ${i+1}</span><b>${s.t}</b><small>${esc(stepLabel(s.k,t,st))}</small></div><button class="chevb" data-act="toggle" data-k="${s.k}" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} details for ${s.t}">${ic.chev}</button></div>
-  ${open?`<div class="step-b ${ui.justOpened===s.k?'enter':''}">${lk?`<div class="lockbox">${ic.lock}<div><b>Engage your interior designer first</b><span>This step unlocks once Step 1 is ticked. Anything you entered before is kept.</span></div></div><button type="button" class="btn sm" data-act="goStep" data-k="engage">Go to Step 1</button>`:B[s.k](t)}</div>`:''}</article>`}).join('')}`}
+  return`<article class="step st-${st} ${open?'open':''} ${lk?'locked':''}" id="step-${s.k}"><div class="step-h"><label class="cb" title="${lk?'Locked until Step 1 is done':'Mark as completed'}"><input type="checkbox" data-bind="tasks.${s.k}.done" data-rr ${t.done?'checked':''} ${lk?'disabled':''} aria-label="Mark ${esc(stT(s,p))} completed"><span></span></label>
+  <div class="step-t"><span class="num">Step ${i+1}</span><b>${esc(stT(s,p))}</b><small>${esc(stepLabel(s.k,t,st))}</small></div><button class="chevb" data-act="toggle" data-k="${s.k}" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} details for ${esc(stT(s,p))}">${ic.chev}</button></div>
+  ${open?`<div class="step-b ${ui.justOpened===s.k?'enter':''}">${lk?`<div class="lockbox">${ic.lock}<div><b>Finish Step 1 first</b><span>Engage your interior designer, or choose No ID if you aren't using one. Anything you entered before is kept.</span></div></div><button type="button" class="btn sm" data-act="goStep" data-k="engage">Go to Step 1</button>`:B[s.k](t)}</div>`:''}</article>`}).join('')}`}
 
 function idCard(d){const p=P(),assigned=p&&p.designerId===d.id;
  return`<article class="card dc"><div class="dc-h"><div class="av">${esc(initials(d.name))}</div><div><b>${esc(d.name)}</b><small>${esc(d.company||'No company')}</small></div>${pill(d.status||'Shortlisted',STCOL[d.status])}</div>
@@ -1255,7 +1272,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.12.1 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.13 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1301,11 +1318,12 @@ window.addEventListener('hashchange',()=>{if(takeInvite()){pendingInvite();retur
 function afterSet(path,val){const p=P();if(!p)return;const t=p.tasks;
  const bm=path.match(/^budget\.items\.(\w+)\.paid$/);if(bm){const it=p.budget.items.find(x=>x.id===bm[1]);if(it&&val&&it.pay!=='inst'&&!it.paidDate)it.paidDate=today();toast(val?'Marked as fully paid':'Marked as still paying');return}
  let m=path.match(/^tasks\.(\w+)\.done$/);
- if(m&&isLocked(m[1])){t[m[1]].done=false;toast('Engage your interior designer first (Step 1)');return}
+ if(m&&isLocked(m[1])){t[m[1]].done=false;toast('Finish Step 1 first: engage your ID or choose No ID');return}
  if(path==='tasks.engage.done'){
+  if(!val&&t.engage.noId)t.engage.noId=false;
   if(val&&!p.designerId){t.engage.done=false;ui.engageAfter=true;toast('Choose your interior designer first');pickIdDlg();return}
   if(val){engageDone(p);return}
-  toast('Steps 2 to '+STEPS.length+' are locked again until an ID is engaged');return}
+  toast('Steps 2 to '+STEPS.length+' are locked again until Step 1 is done');return}
  if(m&&val){const k=m[1];if(k==='inspection'){const L=t.inspection.records[t.inspection.records.length-1];if(!t.inspection.date)t.inspection.date=(L&&L.date)||today()}else if(!t[k].date)t[k].date=today();toast(`Step ${STEPS.findIndex(s=>s.k===k)+1} completed`)}
  m=path.match(/^tasks\.utilities\.(elec|water|gas|noGas)$/);
  if(m){const u=t.utilities;if(val&&m[1]!=='noGas'&&!u[m[1]+'Date'])u[m[1]+'Date']=today();
@@ -1389,12 +1407,15 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'toggle':ui.open[a.dataset.k]=!ui.open[a.dataset.k];ui.justOpened=ui.open[a.dataset.k]?a.dataset.k:null;rerender();ui.justOpened=null;break;
  case'expand':{const any=Object.values(ui.open).some(Boolean);STEPS.forEach(s=>ui.open[s.k]=!any);rerender();break}
  case'goStep':if(modalClose)modalClose();openStep(a.dataset.k);break;
+ case'idChoice':{const no=a.dataset.v==='no',e=p.tasks.engage;if(no===!!e.noId)break;
+  if(no&&p.designerId){const d=designerOf(p);if(!await confirmDlg(`Remove ${d?d.name:'your ID'} from this home? Their contact stays in your ID Directory.`,'Remove',false))break;assignId(p,'')}
+  noIdSet(p,no);render();break}
  case'copy':copy(a.dataset.v,a.dataset.l||'Number copied');break;
  case'addItem':{const arr=getPath(p,a.dataset.arr);arr.push(TPL[a.dataset.tpl]());save();rerender();break}
  case'delItem':{if(!await confirmDlg('Remove this entry? This cannot be undone.','Remove'))return;const arr=getPath(p,a.dataset.arr);const i=arr.findIndex(x=>x.id===a.dataset.id);if(i>-1)arr.splice(i,1);
   for(const f of FILES.filter(f=>f.ref===a.dataset.id)){await fDel(f.id).catch(()=>{});}FILES=FILES.filter(f=>f.ref!==a.dataset.id);save();rerender();toast('Removed');break}
  case'addInsp':{const R=p.tasks.inspection.records,L=R[R.length-1];R.push(newInsp(L?{inspector:L.inspector,phone:L.phone,noContact:L.noContact,contractorId:L.contractorId}:{}));save();rerender();break}
- case'quickInsp':{if(isLocked('inspection')){toast('Engage your interior designer first');openStep('engage');break}const R=p.tasks.inspection.records,L=R[R.length-1];R.push(newInsp(L?{inspector:L.inspector,phone:L.phone,noContact:L.noContact,contractorId:L.contractorId}:{}));save();openStep('inspection');toast('New inspection record added');break}
+ case'quickInsp':{if(isLocked('inspection')){toast('Finish Step 1 first: engage your ID or choose No ID');openStep('engage');break}const R=p.tasks.inspection.records,L=R[R.length-1];R.push(newInsp(L?{inspector:L.inspector,phone:L.phone,noContact:L.noContact,contractorId:L.contractorId}:{}));save();openStep('inspection');toast('New inspection record added');break}
  case'followInsp':{const R=p.tasks.inspection.records,L=R.find(r=>r.id===a.dataset.id);R.push(newInsp({inspector:L.inspector,phone:L.phone,noContact:L.noContact,contractorId:L.contractorId,date:L.followTbc?'':L.followDate}));save();rerender();toast('Follow-up inspection added');break}
  case'saveCon':{const o=getPath(p,a.dataset.t);if(!o)return;const nm=(o[a.dataset.n]||'').trim();if(!nm){toast('Enter a name first');return}
   let c=S.contractors.find(x=>x.name.toLowerCase()===nm.toLowerCase()&&(x.phone||'')===(o[a.dataset.p]||''));
@@ -2027,10 +2048,10 @@ async function restoreFrom(txt){let j;try{j=JSON.parse(txt)}catch(e){toast('That
  try{const newIds=new Set(S.projects.map(x=>x.id));for(const f of FILES.filter(f=>oldIds.has(f.projectId)||newIds.has(f.projectId)))await fDel(f.id).catch(()=>{});FILES=FILES.filter(f=>!oldIds.has(f.projectId)&&!newIds.has(f.projectId));for(const f of j.files||[]){const b=dataURLtoBlob(f.data);const rec={...f,blob:b};delete rec.data;await fPut(rec);FILES.push(rec)}}catch(e){toast('Photos could not all be restored')}
  save();location.hash='dashboard';render();toast('Backup restored')}
 function reportSections(){const out=[];for(const p of S.projects){const t=p.tasks,d=designerOf(p);
- out.push({h:`${p.address} ${p.unit||''}`.trim(),rows:[['Owner',p.ownerName],['Property type',p.propertyType],['Renovation start',fmt(p.renoStart)],['Move-in',fmt(p.moveIn)],['Interior designer',d?`${d.name}${d.company?' ('+d.company+')':''} ${d.phone||''}`:'Not assigned'],['Progress',`${doneCount(p)}/${STEPS.length} milestones complete`]]});
- out.push({h:'Checklist',rows:STEPS.map((s,i)=>[`${i+1}. ${s.t}`,`${t[s.k].done?'Completed':'Not completed'}${t[s.k].date?' — '+fmt(t[s.k].date):''}`])});
+ out.push({h:`${p.address} ${p.unit||''}`.trim(),rows:[['Owner',p.ownerName],['Property type',p.propertyType],['Renovation start',fmt(p.renoStart)],['Move-in',fmt(p.moveIn)],['Interior designer',d?`${d.name}${d.company?' ('+d.company+')':''} ${d.phone||''}`:t.engage.noId?'No ID (doing it without one)':'Not assigned'],['Progress',`${doneCount(p)}/${STEPS.length} milestones complete`]]});
+ out.push({h:'Checklist',rows:STEPS.map((s,i)=>[`${i+1}. ${stT(s,p)}`,`${t[s.k].done?'Completed':'Not completed'}${t[s.k].date?' — '+fmt(t[s.k].date):''}`])});
  t.inspection.records.forEach((r,i)=>out.push({h:`Inspection ${i+1}`,rows:[['Inspector',`${r.inspector||''} ${r.noContact?'(no contact)':r.phone||''}`],['Date',fmt(r.date)],['Result',r.result],['Reason',r.reason],['Defects',r.defects],['Notes',r.notes],['Follow-up',r.result==='Fail'?(r.followTbc?'TBC':fmt(r.followDate)):'']].filter(x=>x[1])}));
- {const u=t.utilities,on=f=>u[f]?'On'+(u[f+'Date']?' — '+fmt(u[f+'Date']):''):'Not yet';out.push({h:'Electricity, water & gas',rows:[['SP account opened',fmt(u.spDate)],['Electricity',on('elec')],['Water',on('water')],['Gas',u.noGas?'No gas supply':on('gas')]].filter(x=>x[1])})}
+ {const u=t.utilities,on=f=>u[f]?'On'+(u[f+'Date']?' — '+fmt(u[f+'Date']):''):'Not yet';out.push({h:'Electricity, water & gas',rows:[['SP account opened',fmt(u.spDate)],['Electricity',on('elec')],['Electricity comments',u.elecNote],['Water',on('water')],['Water comments',u.waterNote],['Gas',u.noGas?'No gas supply':on('gas')],['Gas comments',u.noGas?'':u.gasNote]].filter(x=>x[1])})}
  {const v=t.services;const rows=[['Electrician',`${v.elec.name} ${v.elec.phone}`],['Plumber',`${v.plumb.name} ${v.plumb.phone}`],...v.items.map(x=>[x.type,`${x.where||''}${x.done?' — done':''}`])].filter(x=>x[1].trim());if(rows.length)out.push({h:'Electrical trunking & plumbing',rows})}
  if(t.carpentry.items.length)out.push({h:'Carpentry',rows:t.carpentry.items.map(x=>[x.type,`${x.desc||''}${x.done?' — installed':''}`])});
  if(t.trunking.items.length)out.push({h:'Aircon trunking',rows:t.trunking.items.map(x=>[x.location||'Arrangement',x.notes])});

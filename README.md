@@ -4,7 +4,7 @@
 
 HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners first) manage everything from key collection to move-in:
 
-- **Renovation checklist:** 13 steps, from engaging your interior designer to the digital lock: HOTO, turning on electricity, water and gas, inspections, electrical trunking and plumbing, aircon trunking, carpentry, painting colours, aircon, Wi-Fi and more.
+- **Renovation checklist:** 13 steps, from engaging your interior designer (or choosing No ID and going straight to HOTO) to the digital lock: HOTO, turning on electricity, water and gas, inspections, electrical trunking and plumbing, aircon trunking, carpentry, painting colours, aircon, Wi-Fi and more.
 - **ID Directory and Contractor Directory:** tap to call or WhatsApp.
 - **Budget:** estimate what your appliances cost, track instalments, and keep the receipts.
 - **Reminders:** inspections, follow-ups, warranty expiry and last instalments.
@@ -35,4 +35,4 @@ HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners 
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 2.12.1 · built from `HABITIQ.html` with `build-site.py`.
+Version 2.13 · built from `HABITIQ.html` with `build-site.py`.
