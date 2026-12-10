@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="HABITIQ">
 
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M73 36V21' stroke='%23c44f31' stroke-width='8.5'/%3E%3Cpath d='M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50' stroke='%23faecd9' stroke-width='11.5'/%3E%3Cpath d='M40 88V70a10 10 0 0 1 20 0v18z' fill='%23f6b452'/%3E%3Ccircle cx='55.5' cy='80' r='1.7' fill='%232a1b18'/%3E%3Ccircle cx='50' cy='38.5' r='4.6' fill='%23f6b85a'/%3E%3Cpath d='M8 52 50 17.5 92 52' stroke='%23dd6a3c' stroke-width='8.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -577,13 +578,79 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .lg-mark{position:relative;width:46px;height:46px;border-radius:14px;flex:none}
 .lg-mark svg{width:24px;height:24px}
 .login{grid-template-rows:1fr auto}
+/* ---------- v2.14: house logo + opening screen ---------- */
+.logo{background:none!important;border-radius:0!important;overflow:visible}
+.logo>svg.hq{width:100%;height:100%;display:block}
+.acct-load .logo{width:56px;height:56px}
+#intro{position:fixed;inset:0;z-index:10000;background:#fff;display:grid;place-items:center;transition:opacity 320ms var(--ease-out)}
+#intro.out{opacity:0;pointer-events:none}
+#intro svg{width:min(44vw,190px);height:auto;overflow:visible;margin-bottom:6vh}
+#intro .ic{position:absolute;left:16px;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;font:500 13px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8b8580;letter-spacing:.01em;opacity:0;animation:ifade 450ms ease .9s forwards}
+#intro .ic b{font-weight:500}
+#intro .iw,#intro .irf,#intro .ich{stroke-dasharray:1 1;stroke-dashoffset:1}
+#intro .iw{animation:idraw 450ms var(--ease-in-out) .15s forwards}
+#intro .irf{animation:idraw 450ms var(--ease-in-out) .58s forwards}
+#intro .ich{animation:idraw 220ms var(--ease-out) .98s forwards}
+#intro .idr{transform-box:fill-box;transform-origin:50% 100%;opacity:0;transform:scaleY(.6);animation:igrow 380ms var(--ease-out) 1.1s forwards}
+#intro .iwn{transform-box:fill-box;transform-origin:50% 50%;opacity:0;transform:scale(.6);animation:igrow 300ms var(--ease-out) 1.38s forwards}
+#intro .ig{opacity:0;animation:ifade 650ms ease 1.15s forwards}
+@keyframes idraw{to{stroke-dashoffset:0}}
+@keyframes igrow{to{opacity:1;transform:none}}
+@keyframes ifade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ #intro .iw,#intro .irf,#intro .ich{stroke-dashoffset:0;animation:none}
+ #intro .idr,#intro .iwn{transform:none;opacity:1;animation:none}
+ #intro .ig{opacity:1;animation:none}
+ #intro svg{opacity:0;animation:ifade 400ms ease forwards}
+ #intro .ic{animation-delay:.2s}}
 .lg-copy{margin:18px 0 4px;text-align:center;font-size:12.5px;color:var(--mut);letter-spacing:.01em}
 </style>
 </head>
 <body>
+<div id="intro" role="img" aria-label="HABITIQ">
+ <svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs><radialGradient id="hqGlow"><stop offset="0" stop-color="#ffc35c" stop-opacity=".55"/><stop offset="1" stop-color="#ffc35c" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hqRoof" x1="0" x2="1"><stop offset="0" stop-color="#e8804a"/><stop offset="1" stop-color="#c84f2f"/></linearGradient>
+  <linearGradient id="hqDoor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f2a445"/></linearGradient></defs>
+  <circle class="ig" cx="50" cy="76" r="30" fill="url(#hqGlow)"/>
+  <path class="ich" d="M73 36V21" pathLength="1" stroke="#c44f31" stroke-width="8.5"/>
+  <path class="iw" d="M37 86h-6q-7 0-7-7V50" pathLength="1" stroke="#2a1b18" stroke-width="11.5"/>
+  <path class="iw" d="M63 86h6q7 0 7-7V50" pathLength="1" stroke="#2a1b18" stroke-width="11.5"/>
+  <g class="idr"><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="url(#hqDoor)"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/></g>
+  <circle class="iwn" cx="50" cy="38.5" r="4.6" fill="#f6b85a"/>
+  <path class="irf" d="M8 52 50 17.5 92 52" pathLength="1" stroke="url(#hqRoof)" stroke-width="8.5"/>
+ </svg>
+ <p class="ic">© <b>2026</b> HABITIQ. All rights reserved.</p>
+</div>
+<script>
+/* Opening screen (v2.14): the house draws itself on white with the copyright line, and a short chime plays.
+   Browsers only allow sound after someone has tapped the page, so on a fresh launch (always on iPhone) the chime
+   waits for the first tap during the intro, or stays silent. Automated test browsers skip it (add ?intro to see it). */
+(function(){var el=document.getElementById('intro');if(!el)return;
+ if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
+ el.querySelector('.ic b').textContent=new Date().getFullYear();
+ var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now(),done=false,ac=null,started=false;
+ function bye(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){el.remove()},360);setTimeout(function(){try{ac&&ac.close()}catch(e){}},2600)}
+ setTimeout(bye,rm?1700:2600);
+ var on=true;try{on=localStorage.getItem('habitiq.introSound')!=='0'}catch(e){}
+ var AC=window.AudioContext||window.webkitAudioContext;if(!on||!AC)return;try{ac=new AC()}catch(e){return}
+ function bell(t,f,g,d){var o=ac.createOscillator(),o2=ac.createOscillator(),v=ac.createGain(),v2=ac.createGain();
+  o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.003;v2.gain.value=.16;
+  o.connect(v);o2.connect(v2);v2.connect(v);v.connect(ac.destination);
+  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+ function play(){if(started||done)return;started=true;var now=ac.currentTime,base=now-(performance.now()-t0)/1000,n=0;
+  var seq=rm?[[.15,1046.5,.11,1.3],[.15,1318.5,.08,1.4],[.15,1568,.07,1.6]]
+            :[[.2,783.99,.07,.5],[.6,1046.5,.09,.8],[1.12,1318.5,.1,1.6],[1.12,1568,.08,1.8],[1.3,2093,.045,1.6]];
+  seq.forEach(function(x){var t=base+x[0];if(t>=now-.03){bell(Math.max(t,now+.01),x[1],x[2],x[3]);n++}});
+  if(!n){bell(now+.01,1318.5,.1,1.4);bell(now+.01,1568,.08,1.6)}}
+ function unlock(){if(done)return;try{ac.resume().then(play,function(){})}catch(e){}}
+ if(ac.state==='running')play();else{unlock();addEventListener('pointerdown',unlock,{once:true,capture:true});addEventListener('keydown',unlock,{once:true,capture:true})}
+})();
+</script>
 <header class="top">
   <a class="brand" href="#dashboard" aria-label="HABITIQ home">
-    <span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span>
+    <span class="logo"><svg class="hq" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M73 36V21" stroke="#c44f31" stroke-width="8.5"/><path d="M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50" stroke="#faecd9" stroke-width="11.5"/><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="#f6b452"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/><circle cx="50" cy="38.5" r="4.6" fill="#f6b85a"/><path d="M8 52 50 17.5 92 52" stroke="#dd6a3c" stroke-width="8.5"/></svg></span>
     <span><b>HABITIQ</b><small>Smarter Homes. Simpler Living.</small></span>
   </a>
   <div class="topr">
@@ -893,6 +960,7 @@ function tick(){if(!S.projects.length)return;const n=S.settings.notified||(S.set
 
 /* ---------- status ---------- */
 // Nothing past 'ID engaged' can be worked on until an interior designer is engaged.
+const introSoundOn=()=>{try{return localStorage.getItem('habitiq.introSound')!=='0'}catch(e){return true}};
 const noId=(p=P())=>!!(p&&p.tasks.engage.noId);
 // Homes without an ID: talk about "your contractor" instead of "your ID" (never touches "ID Directory").
 const idw=(x,p=P())=>noId(p)?String(x).replace(/\b(your|the) ID\b(?! Directory)/g,'$1 contractor').replace(/\bID starts\b/g,'work starts'):x;
@@ -1272,7 +1340,9 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.13 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>Opening screen</h2><p class="hint">The house logo plays each time HABITIQ opens. Phones and browsers only allow sound after you tap the app, so the chime may stay silent on a fresh launch (always on iPhone). If you tap while the logo plays, it chimes. On iPhone, the ring/silent switch also mutes it.</p>
+  <label class="chk"><input type="checkbox" data-act="introSound" ${introSoundOn()?'checked':''}> Play a chime with the opening logo on this device</label></section>
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.14 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1305,7 +1375,7 @@ function renderNav(){const r=route();$('#tabs').innerHTML=NAV.map(([k,full,short
 function render(){const v=$('#view');renderNav();
  {const ac=$('#acct');if(ac){ac.hidden=!(OFFLINE&&ME);if(ME)ac.textContent=acc(ME).name[0];const n=ME&&!partnerOf(ME)?inReqs().length:0;ac.classList.toggle('has-req',n>0);ac.setAttribute('aria-label',n?`Account, ${n} partner invite${n>1?'s':''}`:'Account')}}
  {const bell=$('.topr a[href="#reminders"]');if(bell)bell.hidden=OFFLINE&&!ME}
- if(OFFLINE&&ME&&ui.acctLoading&&!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=`<div class="acct-load" role="status"><span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span><b>Loading your homes…</b><small>Getting the latest from your account</small></div>`;updateBadge();return}
+ if(OFFLINE&&ME&&ui.acctLoading&&!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=`<div class="acct-load" role="status"><span class="logo" aria-hidden="true"><svg class="hq" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M73 36V21" stroke="#c44f31" stroke-width="8.5"/><path d="M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50" stroke="#faecd9" stroke-width="11.5"/><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="#f6b452"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/><circle cx="50" cy="38.5" r="4.6" fill="#f6b85a"/><path d="M8 52 50 17.5 92 52" stroke="#dd6a3c" stroke-width="8.5"/></svg></span><b>Loading your homes…</b><small>Getting the latest from your account</small></div>`;updateBadge();return}
  if(OFFLINE&&!ME){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=ui.auth==='signup'?vSignup():vLogin();updateBadge();return}
  if(!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=vOnboard();updateBadge();return}
  $('#tabs').style.display='';document.querySelector('.shell').classList.remove('nonav');
@@ -1407,6 +1477,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'toggle':ui.open[a.dataset.k]=!ui.open[a.dataset.k];ui.justOpened=ui.open[a.dataset.k]?a.dataset.k:null;rerender();ui.justOpened=null;break;
  case'expand':{const any=Object.values(ui.open).some(Boolean);STEPS.forEach(s=>ui.open[s.k]=!any);rerender();break}
  case'goStep':if(modalClose)modalClose();openStep(a.dataset.k);break;
+ case'introSound':try{localStorage.setItem('habitiq.introSound',a.checked?'1':'0')}catch(e){}toast(a.checked?'Opening chime on':'Opening chime off');break;
  case'idChoice':{const no=a.dataset.v==='no',e=p.tasks.engage;if(no===!!e.noId)break;
   if(no&&p.designerId){const d=designerOf(p);if(!await confirmDlg(`Remove ${d?d.name:'your ID'} from this home? Their contact stays in your ID Directory.`,'Remove',false))break;assignId(p,'')}
   noIdSet(p,no);render();break}
@@ -1738,7 +1809,7 @@ async function delFilesFor(ref){for(const f of FILES.filter(f=>f.ref===ref))awai
 /* ---------- sign-in views and account actions ---------- */
 const lgHead=t=>`<h1 class="lg-title">${t}</h1>`;
 // The standard HABITIQ logo beside the main button (still, no animation: the user found the walk-in odd).
-const lgGo=label=>`<div class="lg-go"><span class="logo lg-mark" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span><button class="btn">${label}</button></div>`;
+const lgGo=label=>`<div class="lg-go"><span class="logo lg-mark" aria-hidden="true"><svg class="hq" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M73 36V21" stroke="#c44f31" stroke-width="8.5"/><path d="M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50" stroke="#faecd9" stroke-width="11.5"/><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="#f6b452"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/><circle cx="50" cy="38.5" r="4.6" fill="#f6b85a"/><path d="M8 52 50 17.5 92 52" stroke="#dd6a3c" stroke-width="8.5"/></svg></span><button class="btn">${label}</button></div>`;
 const lgCopy=()=>`<p class="lg-copy">© ${new Date().getFullYear()} HABITIQ. All rights reserved.</p>`;
 function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Sign in')}<p class="hint" style="margin:0 0 18px">Welcome to HABITIQ. Smarter Homes. Simpler Living.</p>
  ${oldStores().length?`<div class="infobox lg-old">${ic.sync}<span>HABITIQ now saves your homes online, so they're the same on every device. Create an account or sign in, then bring over the homes already on this device.</span></div>`:''}
