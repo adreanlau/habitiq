@@ -630,35 +630,47 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
    habitiqSound(ctx, start, reduced) is the sound itself, made with Web Audio (no file). Automated browsers skip the
    intro (add ?intro to see it). */
 (function(){
- function sfx(c,base,rm){var now=c.currentTime,out=c.createGain(),cmp=c.createDynamicsCompressor();out.gain.value=.9;
-  cmp.threshold.value=-20;cmp.knee.value=12;cmp.ratio.value=3;out.connect(cmp);cmp.connect(c.destination);
-  function buf(sec,fn){var n=Math.ceil(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(var ch=0;ch<2;ch++){var d=b.getChannelData(ch);for(var i=0;i<n;i++)d[i]=fn(i/n)}return b}
-  var rv=c.createConvolver(),rg=c.createGain();rv.buffer=buf(2.2,function(x){return(Math.random()*2-1)*Math.pow(1-x,3.2)});rg.gain.value=.32;rv.connect(rg);rg.connect(out);
-  function to(n){n.connect(out);n.connect(rv)}
-  function T(t){return Math.max(base+t,now+.005)}function live(t){return base+t>=now-.03}
-  function env(v,t,g,a,d){v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0001,t+d)}
-  // soft wooden knock (walls, roof notes, chimney): sine with a small pitch drop and a short bright overtone
-  function knock(t,f,g,d){if(!live(t))return;t=T(t);var o=c.createOscillator(),h=c.createOscillator(),v=c.createGain(),hv=c.createGain();
-   o.type='sine';o.frequency.setValueAtTime(f*1.015,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);h.type='sine';h.frequency.value=f*3.98;
-   env(v,t,g,.005,d);env(hv,t,g*.4,.002,.08);o.connect(v);h.connect(hv);hv.connect(v);to(v);o.start(t);h.start(t);o.stop(t+d+.05);h.stop(t+.12)}
-  // airy sweep as the roof goes over
-  function sweep(t,dur,g){if(!live(t+dur*.6))return;t=T(t);var n=c.createBufferSource(),bp=c.createBiquadFilter(),v=c.createGain();
-   n.buffer=buf(dur+.4,function(){return Math.random()*2-1});bp.type='bandpass';bp.Q.value=1.4;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(5200,t+dur);
-   v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+dur*.65);v.gain.exponentialRampToValueAtTime(.0001,t+dur+.3);n.connect(bp);bp.connect(v);to(v);n.start(t);n.stop(t+dur+.4)}
-  // warm chord that swells as the door lights up (always plays, even after a late tap)
-  function bloom(t,fs,g,d){t=T(t);fs.forEach(function(f){[-5,5].forEach(function(dt){var o=c.createOscillator(),lp=c.createBiquadFilter(),v=c.createGain();
-   o.type='triangle';o.frequency.value=f;o.detune.value=dt;lp.type='lowpass';lp.frequency.setValueAtTime(700,t);lp.frequency.exponentialRampToValueAtTime(2400,t+.4);lp.frequency.exponentialRampToValueAtTime(900,t+d);
-   env(v,t,g/fs.length,.16,d);o.connect(lp);lp.connect(v);to(v);o.start(t);o.stop(t+d+.05)})})}
-  // little bell sparkle (window)
-  function bell(t,f,g,d){if(!live(t))return;t=T(t);[[1,1,1],[2.76,.32,.5],[5.4,.1,.25]].forEach(function(p){var o=c.createOscillator(),v=c.createGain();
-   o.type='sine';o.frequency.value=f*p[0];env(v,t,g*p[1],.004,d*p[2]);o.connect(v);to(v);o.start(t);o.stop(t+d*p[2]+.05)})}
-  var G=[196,293.66,392,493.88,587.33];
-  if(rm){bloom(.12,G,.6,2.4);bell(.3,1567.98,.1,1.6);return}
-  knock(.17,392,.2,.45);knock(.29,493.88,.18,.45);            // two dots become the walls
-  sweep(.58,.45,.04);knock(.64,587.33,.14,.5);knock(.84,783.99,.13,.55); // roof goes over
-  knock(1.0,1174.66,.07,.3);                                   // chimney
-  bloom(1.1,G,.6,2.4);                                         // door glows
-  bell(1.38,1567.98,.1,1.6);bell(1.5,2349.32,.05,1.2)}         // window
+ // The opening sound (v2.16): peaceful, and you hear the house being drawn. A pencil (or brush) moves on paper for
+ // each stroke (walls left and right, the roof sweeping across), soft notes follow the pen up to the roof's peak, a calm
+ // chord swells underneath, and wind chimes ring as the door lights up. Style 'pencil' (soft piano) or 'brush' (music box).
+ function sfx(c,base,rm,style){var B=style==='brush',SR=c.sampleRate,now=c.currentTime;
+  var out=c.createGain(),cmp=c.createDynamicsCompressor();out.gain.value=1;cmp.threshold.value=-18;cmp.knee.value=14;cmp.ratio.value=2.5;out.connect(cmp);cmp.connect(c.destination);
+  function mk(sec,ch,fn){var n=Math.ceil(SR*sec),b=c.createBuffer(ch,n,SR);for(var k=0;k<ch;k++)fn(b.getChannelData(k),n);return b}
+  // a soft, wide room
+  var rv=c.createConvolver(),rg=c.createGain();rv.buffer=mk(3.4,2,function(d,n){for(var i=0;i<n;i++){var x=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-x,2.4)*Math.min(1,i/(SR*.012))}});
+  rg.gain.value=.55;rv.connect(rg);rg.connect(out);
+  function bus(p){var g=c.createGain();if(c.createStereoPanner){var sp=c.createStereoPanner();sp.pan.value=p||0;g.connect(sp);sp.connect(out);sp.connect(rv);g.pan=sp.pan}else{g.connect(out);g.connect(rv)}return g}
+  function S(t){return Math.max(base+t,now+.005)}function live(t){return base+t>=now-.03}
+  // paper texture: noise whose grip changes like a pencil (or brush) catching the paper's grain
+  function paper(sec){return mk(sec,1,function(d,n){var g=.6,tg=.6,step=Math.floor(SR/(B?28:70));for(var i=0;i<n;i++){if(i%step===0)tg=(B?.55:.3)+Math.random()*(B?.45:.7);g+=(tg-g)*(B?.0015:.004);
+   d[i]=(Math.random()*2-1)*g+(!B&&Math.random()<.0007?(Math.random()*2-1)*1.6:0)}})}
+  function stroke(t,dur,g,p0,p1,f0,f1){var end=base+t+dur;if(end<now+.08)return;var s=S(t),d=end-s;
+   var src=c.createBufferSource(),hp=c.createBiquadFilter(),bp=c.createBiquadFilter(),v=bus(p0);src.buffer=paper(d+.25);
+   hp.type='highpass';hp.frequency.value=B?500:1400;bp.type='bandpass';bp.Q.value=B?.55:.85;
+   bp.frequency.setValueAtTime(B?f0*.42:f0,s);bp.frequency.linearRampToValueAtTime(B?f1*.42:f1,s+d);
+   if(v.pan){v.pan.setValueAtTime(p0,s);v.pan.linearRampToValueAtTime(p1,s+d)}
+   v.gain.setValueAtTime(.0001,s);v.gain.linearRampToValueAtTime(g,s+Math.min(.07,d*.3));v.gain.setValueAtTime(g,s+d*.75);v.gain.linearRampToValueAtTime(g*.5,s+d);v.gain.exponentialRampToValueAtTime(.0001,s+d+.12);
+   src.connect(hp);hp.connect(bp);bp.connect(v);src.start(s);src.stop(s+d+.2)}
+  // soft piano-like note (pencil) or music-box note (brush)
+  function note(t,f,g,d,p){if(!live(t))return;var s=S(t),v=bus(p);
+   (B?[[1,1,1],[4,.18,.25],[2,.12,.4]]:[[1,1,1],[2,.22,.45],[3.01,.07,.25]]).forEach(function(q){var o=c.createOscillator(),e=c.createGain();o.type='sine';o.frequency.value=f*q[0];
+    e.gain.setValueAtTime(.0001,s);e.gain.exponentialRampToValueAtTime(g*q[1],s+(B?.004:.014));e.gain.exponentialRampToValueAtTime(.0001,s+d*q[2]);o.connect(e);e.connect(v);o.start(s);o.stop(s+d*q[2]+.05)})}
+  // calm chord underneath that swells to the door and fades away
+  function bed(t,fs,g,swell,hold,rel){var s=S(t),n=fs.length*2;fs.forEach(function(f,i){[-7,7].forEach(function(dt){var o=c.createOscillator(),lp=c.createBiquadFilter(),v=bus(dt<0?-.3:.3);
+   o.type=i<2?'triangle':'sine';o.frequency.value=f;o.detune.value=dt;lp.type='lowpass';lp.frequency.setValueAtTime(500,s);lp.frequency.linearRampToValueAtTime(1800,s+swell);lp.frequency.linearRampToValueAtTime(700,s+swell+hold+rel);
+   v.gain.setValueAtTime(.0001,s);v.gain.linearRampToValueAtTime(g/n,s+swell);v.gain.setValueAtTime(g/n,s+swell+hold);v.gain.exponentialRampToValueAtTime(.0001,s+swell+hold+rel);
+   o.connect(lp);lp.connect(v);o.start(s);o.stop(s+swell+hold+rel+.05)})})}
+  var C=[130.81,196,329.63,493.88,587.33];                 // C major 9: calm and open
+  var chimes=[[1.16,1174.66,-.5],[1.27,1567.98,.35],[1.37,1318.51,-.15],[1.5,1760,.55],[1.64,2093,-.35],[1.82,1567.98,.2]];
+  if(rm){bed(0,C,.5,.5,1.2,1.6);chimes.forEach(function(x,i){note(.3+i*.14,x[1],.05,2.2,x[2])});return}
+  bed(base+0<now?(now-base):0,C,.42,Math.max(.4,1.1-Math.max(0,now-base)),1,1.8);   // swells until the door
+  stroke(.15,.45,.36,-.55,-.5,3400,2800);stroke(.15,.45,.33,.55,.5,3100,2600);     // the two walls
+  note(.17,659.25,.1,2,-.45);note(.3,783.99,.09,2,.45);
+  stroke(.58,.45,.4,-.75,.75,2600,3600);                                          // roof, left to right
+  note(.62,659.25,.08,1.8,-.6);note(.8,880,.1,2.2,0);note(.98,783.99,.07,1.8,.6); // up to the peak and down
+  stroke(.98,.22,.22,.45,.45,3800,3800);                                           // chimney
+  note(1.1,261.63,.1,2.6,0);note(1.1,392,.06,2.4,0);                                // door glows
+  chimes.forEach(function(x){note(x[0],x[1],.055,2.4,x[2])})}                     // wind chimes + window
  window.habitiqSound=sfx;
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
@@ -1372,7 +1384,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
  <section class="card"><h2>Opening screen</h2><p class="hint">The house logo plays by itself each time HABITIQ opens. Phones and browsers only allow sound after a tap, so on iPhone tap the screen while the house is drawing to hear it. The ring/silent switch also mutes it. On a Mac in Safari you can let it play every time: Safari › Settings › Websites › Auto-Play › Allow All Auto-Play for this site.</p>
   <label class="chk"><input type="checkbox" data-act="introSound" ${introSoundOn()?'checked':''}> Play a chime with the opening logo on this device</label></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.15 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.16 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
