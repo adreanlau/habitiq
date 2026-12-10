@@ -582,12 +582,12 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .logo{background:none!important;border-radius:0!important;overflow:visible}
 .logo>svg.hq{width:100%;height:100%;display:block}
 .acct-load .logo{width:56px;height:56px}
-#intro{position:fixed;inset:0;z-index:10000;background:#fff;display:grid;place-items:center;transition:opacity 320ms var(--ease-out)}
+#intro{position:fixed;inset:0;z-index:10000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:6vh;transition:opacity 320ms var(--ease-out);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #intro.out{opacity:0;pointer-events:none}
-#intro svg{width:min(44vw,190px);height:auto;overflow:visible;margin-bottom:6vh}
+#intro svg{width:min(44vw,190px);height:auto;overflow:visible}
 #intro .ic{position:absolute;left:16px;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;font:500 13px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8b8580;letter-spacing:.01em;opacity:0;animation:ifade 450ms ease .9s forwards}
 #intro .ic b{font-weight:500}
-#intro .iw,#intro .irf,#intro .ich{stroke-dasharray:1 1;stroke-dashoffset:1}
+#intro .iw,#intro .irf,#intro .ich{stroke-dasharray:1 2;stroke-dashoffset:1}
 #intro .iw{animation:idraw 450ms var(--ease-in-out) .15s forwards}
 #intro .irf{animation:idraw 450ms var(--ease-in-out) .58s forwards}
 #intro .ich{animation:idraw 220ms var(--ease-out) .98s forwards}
@@ -614,6 +614,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
   <linearGradient id="hqDoor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f2a445"/></linearGradient></defs>
   <circle class="ig" cx="50" cy="76" r="30" fill="url(#hqGlow)"/>
   <path class="ich" d="M73 36V21" pathLength="1" stroke="#c44f31" stroke-width="8.5"/>
+  <circle cx="37" cy="86" r="5.75" fill="#2a1b18"/><circle cx="63" cy="86" r="5.75" fill="#2a1b18"/>
   <path class="iw" d="M37 86h-6q-7 0-7-7V50" pathLength="1" stroke="#2a1b18" stroke-width="11.5"/>
   <path class="iw" d="M63 86h6q7 0 7-7V50" pathLength="1" stroke="#2a1b18" stroke-width="11.5"/>
   <g class="idr"><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="url(#hqDoor)"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/></g>
@@ -623,33 +624,58 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
  <p class="ic">© <b>2026</b> HABITIQ. All rights reserved.</p>
 </div>
 <script>
-/* Opening screen (v2.14): the house draws itself on white with the copyright line, and a short chime plays.
-   Browsers only allow sound after someone has tapped the page, so on a fresh launch (always on iPhone) the chime
-   waits for the first tap during the intro, or stays silent. Automated test browsers skip it (add ?intro to see it). */
-(function(){var el=document.getElementById('intro');if(!el)return;
+/* Opening screen (v2.15): the house draws itself on white with the copyright line, every launch, no "tap to start"
+   (user's rule). Sound: phones and browsers only allow it after a tap, so where it's blocked (always on iPhone) a tap
+   during the intro brings the sound in, in time with the drawing; where it's allowed it plays straight away.
+   habitiqSound(ctx, start, reduced) is the sound itself, made with Web Audio (no file). Automated browsers skip the
+   intro (add ?intro to see it). */
+(function(){
+ function sfx(c,base,rm){var now=c.currentTime,out=c.createGain(),cmp=c.createDynamicsCompressor();out.gain.value=.9;
+  cmp.threshold.value=-20;cmp.knee.value=12;cmp.ratio.value=3;out.connect(cmp);cmp.connect(c.destination);
+  function buf(sec,fn){var n=Math.ceil(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(var ch=0;ch<2;ch++){var d=b.getChannelData(ch);for(var i=0;i<n;i++)d[i]=fn(i/n)}return b}
+  var rv=c.createConvolver(),rg=c.createGain();rv.buffer=buf(2.2,function(x){return(Math.random()*2-1)*Math.pow(1-x,3.2)});rg.gain.value=.32;rv.connect(rg);rg.connect(out);
+  function to(n){n.connect(out);n.connect(rv)}
+  function T(t){return Math.max(base+t,now+.005)}function live(t){return base+t>=now-.03}
+  function env(v,t,g,a,d){v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0001,t+d)}
+  // soft wooden knock (walls, roof notes, chimney): sine with a small pitch drop and a short bright overtone
+  function knock(t,f,g,d){if(!live(t))return;t=T(t);var o=c.createOscillator(),h=c.createOscillator(),v=c.createGain(),hv=c.createGain();
+   o.type='sine';o.frequency.setValueAtTime(f*1.015,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);h.type='sine';h.frequency.value=f*3.98;
+   env(v,t,g,.005,d);env(hv,t,g*.4,.002,.08);o.connect(v);h.connect(hv);hv.connect(v);to(v);o.start(t);h.start(t);o.stop(t+d+.05);h.stop(t+.12)}
+  // airy sweep as the roof goes over
+  function sweep(t,dur,g){if(!live(t+dur*.6))return;t=T(t);var n=c.createBufferSource(),bp=c.createBiquadFilter(),v=c.createGain();
+   n.buffer=buf(dur+.4,function(){return Math.random()*2-1});bp.type='bandpass';bp.Q.value=1.4;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(5200,t+dur);
+   v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+dur*.65);v.gain.exponentialRampToValueAtTime(.0001,t+dur+.3);n.connect(bp);bp.connect(v);to(v);n.start(t);n.stop(t+dur+.4)}
+  // warm chord that swells as the door lights up (always plays, even after a late tap)
+  function bloom(t,fs,g,d){t=T(t);fs.forEach(function(f){[-5,5].forEach(function(dt){var o=c.createOscillator(),lp=c.createBiquadFilter(),v=c.createGain();
+   o.type='triangle';o.frequency.value=f;o.detune.value=dt;lp.type='lowpass';lp.frequency.setValueAtTime(700,t);lp.frequency.exponentialRampToValueAtTime(2400,t+.4);lp.frequency.exponentialRampToValueAtTime(900,t+d);
+   env(v,t,g/fs.length,.16,d);o.connect(lp);lp.connect(v);to(v);o.start(t);o.stop(t+d+.05)})})}
+  // little bell sparkle (window)
+  function bell(t,f,g,d){if(!live(t))return;t=T(t);[[1,1,1],[2.76,.32,.5],[5.4,.1,.25]].forEach(function(p){var o=c.createOscillator(),v=c.createGain();
+   o.type='sine';o.frequency.value=f*p[0];env(v,t,g*p[1],.004,d*p[2]);o.connect(v);to(v);o.start(t);o.stop(t+d*p[2]+.05)})}
+  var G=[196,293.66,392,493.88,587.33];
+  if(rm){bloom(.12,G,.6,2.4);bell(.3,1567.98,.1,1.6);return}
+  knock(.17,392,.2,.45);knock(.29,493.88,.18,.45);            // two dots become the walls
+  sweep(.58,.45,.04);knock(.64,587.33,.14,.5);knock(.84,783.99,.13,.55); // roof goes over
+  knock(1.0,1174.66,.07,.3);                                   // chimney
+  bloom(1.1,G,.6,2.4);                                         // door glows
+  bell(1.38,1567.98,.1,1.6);bell(1.5,2349.32,.05,1.2)}         // window
+ window.habitiqSound=sfx;
+ var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
  el.querySelector('.ic b').textContent=new Date().getFullYear();
  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now(),done=false,ac=null,started=false;
- function bye(){if(done)return;done=true;try{EV&&stop()}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},360);setTimeout(function(){try{ac&&ac.close()}catch(e){}},2600)}
+ var EV=['pointerdown','pointerup','touchend','mousedown','click','keydown'];
+ function stop(){EV.forEach(function(n){removeEventListener(n,onTap,true)})}
+ function bye(){if(done)return;done=true;stop();el.classList.add('out');setTimeout(function(){el.remove()},360);setTimeout(function(){try{ac&&ac.close()}catch(e){}},4500)}
  setTimeout(bye,rm?1700:2600);
  var on=true;try{on=localStorage.getItem('habitiq.introSound')!=='0'}catch(e){}
  var AC=window.AudioContext||window.webkitAudioContext;if(!on||!AC)return;try{ac=new AC()}catch(e){return}
- function bell(t,f,g,d){var o=ac.createOscillator(),o2=ac.createOscillator(),v=ac.createGain(),v2=ac.createGain();
-  o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.003;v2.gain.value=.16;
-  o.connect(v);o2.connect(v2);v2.connect(v);v.connect(ac.destination);
-  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
- function play(){if(started||done)return;started=true;var now=ac.currentTime,base=now-(performance.now()-t0)/1000,n=0;
-  var seq=rm?[[.15,1046.5,.11,1.3],[.15,1318.5,.08,1.4],[.15,1568,.07,1.6]]
-            :[[.2,783.99,.07,.5],[.6,1046.5,.09,.8],[1.12,1318.5,.1,1.6],[1.12,1568,.08,1.8],[1.3,2093,.045,1.6]];
-  seq.forEach(function(x){var t=base+x[0];if(t>=now-.03){bell(Math.max(t,now+.01),x[1],x[2],x[3]);n++}});
-  if(!n){bell(now+.01,1318.5,.1,1.4);bell(now+.01,1568,.08,1.6)}}
- // iPhone Safari only counts a tap once the finger lifts (touchend/click), so listen to every kind of tap and keep
- // trying until one is allowed; stop listening once the chime has played or the intro has gone.
- var EV=['pointerdown','pointerup','touchend','mousedown','click','keydown'];
- function stop(){EV.forEach(function(n){removeEventListener(n,unlock,true)})}
- function unlock(){if(done||started){stop();return}try{var r=ac.resume();if(ac.state==='running')play();if(r&&r.then)r.then(function(){if(ac.state==='running')play()},function(){})}catch(e){}if(started)stop()}
- if(ac.state==='running')play();else{unlock();EV.forEach(function(n){addEventListener(n,unlock,true)})}
+ function play(){if(started||done)return;started=true;stop();try{sfx(ac,ac.currentTime-(performance.now()-t0)/1000,rm)}catch(e){}}
+ function ready(){if(ac.state==='running'&&!done){play();return true}return false}
+ function tryUnlock(){try{var r=ac.resume();ready();if(r&&r.then)r.then(ready,function(){})}catch(e){}}
+ // iPhone Safari only counts a tap once the finger lifts (touchend/click), so every kind of tap keeps trying.
+ function onTap(){if(done){stop();return}tryUnlock()}
+ if(!ready()){tryUnlock();EV.forEach(function(n){addEventListener(n,onTap,true)})}
 })();
 </script>
 <header class="top">
@@ -1344,9 +1370,9 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
  <section class="card"><h2>${ic.down} Backup, restore & export</h2>
   <p class="hint">A backup includes all homes, directories, reminders and photos. Encrypted passwords stay encrypted inside it.</p>
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
- <section class="card"><h2>Opening screen</h2><p class="hint">The house logo plays each time HABITIQ opens. Phones and browsers only allow sound after you tap the app, so the chime may stay silent on a fresh launch (always on iPhone). If you tap while the logo plays, it chimes. On a Mac in Safari you can allow it every time: Safari › Settings › Websites › Auto-Play › Allow All Auto-Play for this site. On iPhone, the ring/silent switch also mutes it.</p>
+ <section class="card"><h2>Opening screen</h2><p class="hint">The house logo plays by itself each time HABITIQ opens. Phones and browsers only allow sound after a tap, so on iPhone tap the screen while the house is drawing to hear it. The ring/silent switch also mutes it. On a Mac in Safari you can let it play every time: Safari › Settings › Websites › Auto-Play › Allow All Auto-Play for this site.</p>
   <label class="chk"><input type="checkbox" data-act="introSound" ${introSoundOn()?'checked':''}> Play a chime with the opening logo on this device</label></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.14.1 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.15 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
