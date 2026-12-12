@@ -587,6 +587,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 #intro svg{width:min(44vw,190px);height:auto;overflow:visible}
 #intro .ic{position:absolute;left:16px;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;font:500 13px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8b8580;letter-spacing:.01em;opacity:0;animation:ifade 450ms ease .9s forwards}
 #intro .ic b{font-weight:500}
+#intro .ic .iv{display:block;margin-top:2px;font-size:12px;color:#a9a39e}
 #intro .iw,#intro .irf,#intro .ich{stroke-dasharray:1 2;stroke-dashoffset:1}
 #intro .iw{animation:idraw 450ms var(--ease-in-out) .15s forwards}
 #intro .irf{animation:idraw 450ms var(--ease-in-out) .58s forwards}
@@ -604,6 +605,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
  #intro svg{opacity:0;animation:ifade 400ms ease forwards}
  #intro .ic{animation-delay:.2s}}
 .lg-copy{margin:18px 0 4px;text-align:center;font-size:12.5px;color:var(--mut);letter-spacing:.01em}
+.lg-ver{display:block;margin-top:2px;font-size:12px;opacity:.75}
 </style>
 </head>
 <body>
@@ -621,7 +623,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
   <circle class="iwn" cx="50" cy="38.5" r="4.6" fill="#f6b85a"/>
   <path class="irf" d="M8 52 50 17.5 92 52" pathLength="1" stroke="url(#hqRoof)" stroke-width="8.5"/>
  </svg>
- <p class="ic">© <b>2026</b> HABITIQ. All rights reserved.</p>
+ <p class="ic">© <b class="iy">2026</b> HABITIQ. All rights reserved.<span class="iv">Version <span class="ivn">2.17</span></span></p>
 </div>
 <script>
 /* Opening screen (v2.15): the house draws itself on white with the copyright line, every launch, no "tap to start"
@@ -672,9 +674,10 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
   note(1.1,261.63,.1,2.6,0);note(1.1,392,.06,2.4,0);                                // door glows
   chimes.forEach(function(x){note(x[0],x[1],.055,2.4,x[2])})}                     // wind chimes + window
  window.habitiqSound=sfx;
+ window.HABITIQ_VER='2.17'; // the one place the version number lives (opening screen, sign-in, About)
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
- el.querySelector('.ic b').textContent=new Date().getFullYear();
+ el.querySelector('.iy').textContent=new Date().getFullYear();el.querySelector('.ivn').textContent=window.HABITIQ_VER;
  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now(),done=false,ac=null,started=false;
  var EV=['pointerdown','pointerup','touchend','mousedown','click','keydown'];
  function stop(){EV.forEach(function(n){removeEventListener(n,onTap,true)})}
@@ -1384,7 +1387,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
  <section class="card"><h2>Opening screen</h2><p class="hint">The house logo plays by itself each time HABITIQ opens. Phones and browsers only allow sound after a tap, so on iPhone tap the screen while the house is drawing to hear it. The ring/silent switch also mutes it. On a Mac in Safari you can let it play every time: Safari › Settings › Websites › Auto-Play › Allow All Auto-Play for this site.</p>
   <label class="chk"><input type="checkbox" data-act="introSound" ${introSoundOn()?'checked':''}> Play a chime with the opening logo on this device</label></section>
- <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version 2.16 — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About HABITIQ</h2><p><b>Smarter Homes. Simpler Living.</b> Version ${window.HABITIQ_VER} — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -1852,7 +1855,7 @@ async function delFilesFor(ref){for(const f of FILES.filter(f=>f.ref===ref))awai
 const lgHead=t=>`<h1 class="lg-title">${t}</h1>`;
 // The standard HABITIQ logo beside the main button (still, no animation: the user found the walk-in odd).
 const lgGo=label=>`<div class="lg-go"><span class="logo lg-mark" aria-hidden="true"><svg class="hq" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M73 36V21" stroke="#c44f31" stroke-width="8.5"/><path d="M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50" stroke="#faecd9" stroke-width="11.5"/><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="#f6b452"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/><circle cx="50" cy="38.5" r="4.6" fill="#f6b85a"/><path d="M8 52 50 17.5 92 52" stroke="#dd6a3c" stroke-width="8.5"/></svg></span><button class="btn">${label}</button></div>`;
-const lgCopy=()=>`<p class="lg-copy">© ${new Date().getFullYear()} HABITIQ. All rights reserved.</p>`;
+const lgCopy=()=>`<p class="lg-copy">© ${new Date().getFullYear()} HABITIQ. All rights reserved.<span class="lg-ver">Version ${window.HABITIQ_VER}</span></p>`;
 function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Sign in')}<p class="hint" style="margin:0 0 18px">Welcome to HABITIQ. Smarter Homes. Simpler Living.</p>
  ${oldStores().length?`<div class="infobox lg-old">${ic.sync}<span>HABITIQ now saves your homes online, so they're the same on every device. Create an account or sign in, then bring over the homes already on this device.</span></div>`:''}
  <form id="loginForm" novalidate>${mf('u','Email address','',{type:'email',attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'})}${lgGo('Sign in')}</form>
