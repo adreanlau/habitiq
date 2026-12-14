@@ -1,10 +1,10 @@
-# HABITIQ
+# KEYVORA
 
 **Smarter Homes. Simpler Living.**
 
-HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners first) manage everything from key collection to move-in:
+KEYVORA helps new homeowners in Singapore (first-time HDB BTO and resale owners first) manage everything from key collection to move-in:
 
-- **Opening screen:** the HABITIQ house draws itself on white with a short chime and the copyright line (the chime can be switched off in Home Settings).
+- **Opening screen:** the house draws itself on white, then the KEYVORA name and tagline appear, with a soft drawing sound and the copyright line (the sound can be switched off in Home Settings).
 - **Renovation checklist:** 13 steps, from engaging your interior designer (or choosing No ID and going straight to HOTO) to the digital lock: HOTO, turning on electricity, water and gas, inspections, electrical trunking and plumbing, aircon trunking, carpentry, painting colours, aircon, Wi-Fi and more.
 - **ID Directory and Contractor Directory:** tap to call or WhatsApp.
 - **Budget:** estimate what your appliances cost, track instalments, and keep the receipts.
@@ -36,4 +36,4 @@ HABITIQ helps new homeowners in Singapore (first-time HDB BTO and resale owners 
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 2.17 · built from `HABITIQ.html` with `build-site.py`.
+Version 3.0 · built from `HABITIQ.html` with `build-site.py`.
