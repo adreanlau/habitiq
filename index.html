@@ -621,7 +621,23 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .lg-eye:active{transform:scale(.94)}
 @media(hover:hover) and (pointer:fine){.lg-eye:hover{color:var(--ink)}}
 .lg-go{margin-top:8px}
-.lg-go .btn,.lg-2nd{width:100%;min-height:52px;border-radius:14px;font-size:16px}
+/* v3.2.1 sign-in buttons (user: "make it more nicer and style"): the main one is a lit pink pill with an arrow chip;
+   the second is a slim pink outline with an icon. Press = small scale only (no animation on this screen). */
+.lg-go .btn.lg-main{position:relative;width:100%;min-height:54px;border-radius:16px;font-size:16px;font-weight:750;letter-spacing:.01em;color:#0a0a0b;
+ background:linear-gradient(180deg,#f8a9c6 0%,#ef86ab 52%,#e2739b 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.14),0 12px 26px -12px rgba(239,134,171,.75),0 2px 6px -2px rgba(0,0,0,.5);
+ transition:transform 160ms var(--ease-out),box-shadow 160ms ease}
+.lg-main .lg-arr{position:absolute;right:9px;top:50%;width:36px;height:36px;margin-top:-18px;display:grid;place-items:center;border-radius:12px;background:rgba(10,10,11,.13);font-style:normal}
+.lg-main .lg-arr svg{width:18px;height:18px}
+.lg-go .btn.lg-main:active{transform:scale(.97);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.14),0 6px 14px -8px rgba(239,134,171,.7)}
+.lg-go .btn.lg-main:disabled{opacity:.6}
+.btn.ghost.lg-2nd{width:100%;min-height:54px;border-radius:16px;font-size:15.5px;font-weight:700;gap:10px;color:var(--br);
+ background:linear-gradient(180deg,rgba(239,134,171,.07),rgba(239,134,171,.02));box-shadow:inset 0 0 0 1px rgba(239,134,171,.42),inset 0 1px 0 rgba(255,255,255,.05);
+ transition:transform 160ms var(--ease-out),background-color 150ms ease}
+.lg-2nd svg{width:19px;height:19px}
+.btn.ghost.lg-2nd:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.lg-go .btn.lg-main:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.14),0 14px 30px -12px rgba(239,134,171,.9),0 2px 6px -2px rgba(0,0,0,.5)}
+ .btn.ghost.lg-2nd:hover{background:rgba(239,134,171,.1)}}
 .lg-or{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-size:13px;color:var(--mut)}
 .lg-or::before,.lg-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .lg-card .un-prev,.lg-card .lg-note{font-size:13px}
@@ -818,7 +834,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
    tag.style.opacity=P(t,T.word+.55,.45);copy.style.opacity=P(t,.9,.45)}
   render.end=T.end;return render}
  window.habitiqSound=sfx;window.qervynDoorSound=doorSound;
- window.HABITIQ_VER='3.2'; // the one place the version number lives (opening screen, sign-in, About)
+ window.HABITIQ_VER='3.2.1'; // the one place the version number lives (opening screen, sign-in, About)
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
  el.querySelector('.iy').textContent=new Date().getFullYear();el.querySelector('.ivn').textContent=window.HABITIQ_VER;
@@ -2004,7 +2020,7 @@ async function delFilesFor(ref){for(const f of FILES.filter(f=>f.ref===ref))awai
 const lgHead=t=>`<h1 class="lg-title">${t}</h1>`;
 // v3.2 (user: "The home beside the sign in remove and make the sign in look nicer"): no logo beside the button; the
 // header above already shows the logo and name. Still no animation on this screen (user's rule since v2.7).
-const lgGo=label=>`<div class="lg-go"><button class="btn">${label}</button></div>`;
+const lgGo=label=>`<div class="lg-go"><button class="btn lg-main"><span>${label}</span><i class="lg-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></i></button></div>`;
 // a password field with a show/hide button
 const lgPw=html=>`<div class="lg-pw">${html}<button type="button" class="lg-eye" data-act="pwEye" aria-label="Show password" aria-pressed="false">${ic.eye}</button></div>`;
 const lgCopy=()=>`<p class="lg-copy">© ${new Date().getFullYear()} QERVYN. All rights reserved.<span class="lg-ver">Version ${window.HABITIQ_VER}</span></p>`;
@@ -2012,13 +2028,13 @@ function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Welco
  ${oldStores().length?`<div class="infobox lg-old">${ic.sync}<span>QERVYN now saves your homes online, so they're the same on every device. Create an account or sign in, then bring over the homes already on this device.</span></div>`:''}
  <form id="loginForm" novalidate>${mf('u','Email address','',{type:'email',attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${lgPw(mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'}))}${lgGo('Sign in')}</form>
  <div class="lg-or"><span>New to QERVYN?</span></div>
- <button type="button" class="btn ghost lg-2nd" data-act="authMode" data-m="signup">Create an account</button></div>${lgCopy()}</div>`}
+ <button type="button" class="btn ghost lg-2nd" data-act="authMode" data-m="signup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8.5" r="3.8"/><path d="M3.5 20c1-3.6 3.6-5.3 6.5-5.3 1.4 0 2.7.4 3.8 1.2M18.5 13v6M15.5 16h6"/></svg>Create an account</button></div>${lgCopy()}</div>`}
 function vSignup(){return`<div class="login"><div class="lg-card">${lgHead('Create your account')}<p class="hint lg-sub">Set up your QERVYN account. Your homes are saved to it, so you can use any device.</p>
  <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('email','Email address','',{type:'email',ph:'you@example.com',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}<p class="hint un-prev">Your username will be <b id="unPrev">@${esc(nameSlug('')+'-'+(ui.tag||(ui.tag=newTag())))}</b>. Your partner can use it to invite you to share a home. You can change it later.</p>
  ${lgPw(mf('pw','Password','',{type:'password',ph:'At least 8 characters',attrs:'autocomplete="new-password" maxlength="72"'}))}${pwList()}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password" maxlength="72"'})}
  ${lgGo('Create account')}</form>
  <div class="lg-or"><span>Already with QERVYN?</span></div>
- <button type="button" class="btn ghost lg-2nd" data-act="authMode" data-m="login">Sign in instead</button>
+ <button type="button" class="btn ghost lg-2nd" data-act="authMode" data-m="login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14M10 16.5 14.5 12 10 7.5M14.5 12H4"/></svg>Sign in instead</button>
  <p class="hint lg-note">This is a test version. Use a password you don't use anywhere else.</p></div>${lgCopy()}</div>`}
 const lastSync=()=>sbLast?new Date(sbLast).toLocaleTimeString('en-SG',{hour:'numeric',minute:'2-digit'}):'';
 function vAccount(){const a=acc(ME),pt=partnerOf(ME),t=lastSync();return`<section class="card"><h2>${ic.user} Account</h2>
