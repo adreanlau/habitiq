@@ -584,62 +584,85 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .acct-load .logo{width:56px;height:56px}
 #intro{position:fixed;inset:0;z-index:10000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:6vh;transition:opacity 320ms var(--ease-out);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #intro.out{opacity:0;pointer-events:none}
-#intro svg{width:min(44vw,190px);height:auto;overflow:visible}
-#intro .ic{position:absolute;left:16px;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;font:500 13px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8b8580;letter-spacing:.01em;opacity:0;animation:ifade 450ms ease .9s forwards}
+#intro svg{width:min(92vw,360px);height:auto;overflow:visible}
+#intro .ic{position:absolute;left:16px;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;font:500 13px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8b8580;letter-spacing:.01em;opacity:0}
 #intro .ic b{font-weight:500}
 #intro .ic .iv{display:block;margin-top:2px;font-size:12px;color:#a9a39e}
+/* v3.2: the door story is driven frame by frame by the intro script; these are the starting states for the first paint */
 #intro .iw,#intro .irf,#intro .ich{stroke-dasharray:1 2;stroke-dashoffset:1}
-#intro .iw{animation:idraw 450ms var(--ease-in-out) .15s forwards}
-#intro .irf{animation:idraw 450ms var(--ease-in-out) .58s forwards}
-#intro .ich{animation:idraw 220ms var(--ease-out) .98s forwards}
-#intro .idr{transform-box:fill-box;transform-origin:50% 100%;opacity:0;transform:scaleY(.6);animation:igrow 380ms var(--ease-out) 1.1s forwards}
-#intro .iwn{transform-box:fill-box;transform-origin:50% 50%;opacity:0;transform:scale(.6);animation:igrow 300ms var(--ease-out) 1.38s forwards}
-#intro .ig{opacity:0;animation:ifade 650ms ease 1.15s forwards}
-@keyframes idraw{to{stroke-dashoffset:0}}
-@keyframes igrow{to{opacity:1;transform:none}}
+#intro .idoor,#intro .iwn,#intro .ig,#intro .ig2,#intro .ispill,#intro .iwg,#intro .ispark,#intro .iroom{opacity:0}
 @keyframes ifade{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){
- #intro .iw,#intro .irf,#intro .ich{stroke-dashoffset:0;animation:none}
- #intro .idr,#intro .iwn{transform:none;opacity:1;animation:none}
- #intro .ig{opacity:1;animation:none}
- #intro svg{opacity:0;animation:ifade 400ms ease forwards}
- #intro .ic{animation-delay:.2s}}
+@media (prefers-reduced-motion:reduce){#intro svg,#intro .iname,#intro .itag,#intro .ic{opacity:0;animation:ifade 400ms ease .2s forwards}}
 /* QERVYN wordmark (v3.1): the Q is the logo's orange roof colour with a small gold keyhole in its bowl; the tail reads as the key's bit */
 .kvw{white-space:nowrap}
 .kvw .ko{position:relative;display:inline-block;color:#dd6a3c;background:linear-gradient(135deg,#e8804a,#c84f2f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .kvw .ko::after{content:"";position:absolute;left:calc(46% - var(--kvls,0em)/2);top:.25em;width:.16em;height:.27em;margin-left:-.08em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Ccircle cx='12' cy='11' r='9' fill='%23f6b452'/%3E%3Cpath d='M8 15 5 38h14l-3-23z' fill='%23f6b452'/%3E%3C/svg%3E") center/contain no-repeat}
-#intro .iname{--kvls:.2em;margin:24px 0 0;padding-left:.2em;font:800 clamp(26px,8vw,36px)/1 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;letter-spacing:.2em;color:#2a1b18}
-#intro .iname>span{display:inline-block;opacity:0;transform:translateY(.3em);animation:iup 460ms var(--ease-out) forwards}
-#intro .iname>span:nth-child(1){animation-delay:1.5s}#intro .iname>span:nth-child(2){animation-delay:1.54s}#intro .iname>span:nth-child(3){animation-delay:1.58s}#intro .iname>span:nth-child(4){animation-delay:1.62s}#intro .iname>span:nth-child(5){animation-delay:1.66s}#intro .iname>span:nth-child(6){animation-delay:1.7s}#intro .iname>span:nth-child(7){animation-delay:1.74s}
-#intro .iname .ko::after{opacity:0;transform:scale(.6);animation:igrow 320ms var(--ease-out) 2s forwards}
-#intro .itag{margin:12px 0 0;font:500 13px/1.3 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8b8580;letter-spacing:.02em;opacity:0;animation:ifade 450ms ease 2.05s forwards}
-@keyframes iup{to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#intro .iname>span,#intro .iname .ko::after{transform:none;animation:ifade 400ms ease .2s forwards}#intro .itag{animation-delay:.3s}}
+#intro .iname{--kvls:.2em;margin:6px 0 0;padding-left:.2em;font:800 clamp(26px,8vw,36px)/1 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;letter-spacing:.2em;color:#2a1b18}
+#intro .iname>span{display:inline-block;opacity:0}
+#intro .iname .ko::after{opacity:var(--kh,0);transform:scale(var(--khs,.6))}
+#intro .itag{margin:12px 0 0;font:500 13px/1.3 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8b8580;letter-spacing:.02em;opacity:0}
 .lg-copy{margin:18px 0 4px;text-align:center;font-size:12.5px;color:var(--mut);letter-spacing:.01em}
 .lg-ver{display:block;margin-top:2px;font-size:12px;opacity:.75}
+/* v3.2 sign-in: a softly lit card, icons in the fields, full-width button, no logo beside it, no motion */
+.login{align-content:center;gap:0;background:radial-gradient(55% 32% at 50% 36%,rgba(217,179,108,.08),transparent 75%)}
+.lg-card{border-radius:28px;padding:30px 24px 26px;background:linear-gradient(180deg,#18171b,#121214);box-shadow:0 0 0 1px rgba(255,255,255,.06),inset 0 1px 0 rgba(217,179,108,.18),0 30px 60px -30px rgba(0,0,0,.9)}
+.lg-card h1.lg-title{font-size:30px;letter-spacing:-.025em;margin:0 0 6px}
+.lg-sub{margin:0 0 22px;font-size:15px;line-height:1.45}
+.lg-card .f{margin-bottom:14px}
+.lg-card .f>span{font-size:13px;font-weight:600;color:var(--mut)}
+.lg-card input[type=email],.lg-card input[type=password],.lg-card input[type=text]{min-height:52px;border-radius:14px;padding-left:46px;background-repeat:no-repeat;background-position:15px 50%;background-size:19px}
+.lg-card input[type=email]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23857f7a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m4 7 8 6 8-6'/%3E%3C/svg%3E")}
+.lg-card input[autocomplete$=password]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23857f7a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");padding-right:50px}
+.lg-card input[name=name]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23857f7a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5'/%3E%3C/svg%3E")}
+.lg-pw{position:relative}
+.lg-eye{position:absolute;right:6px;bottom:6px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:11px;background:none;color:var(--mut);transition:transform 160ms var(--ease-out),color 150ms ease}
+.lg-eye svg{width:19px;height:19px}
+.lg-eye[aria-pressed=true]{color:var(--br)}
+.lg-eye:active{transform:scale(.94)}
+@media(hover:hover) and (pointer:fine){.lg-eye:hover{color:var(--ink)}}
+.lg-go{margin-top:8px}
+.lg-go .btn,.lg-2nd{width:100%;min-height:52px;border-radius:14px;font-size:16px}
+.lg-or{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-size:13px;color:var(--mut)}
+.lg-or::before,.lg-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.lg-card .un-prev,.lg-card .lg-note{font-size:13px}
+.lg-copy{margin-top:22px}
 </style>
 </head>
 <body>
 <div id="intro" role="img" aria-label="QERVYN">
- <svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <svg viewBox="-40 14 180 92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <defs><radialGradient id="hqGlow"><stop offset="0" stop-color="#ffc35c" stop-opacity=".55"/><stop offset="1" stop-color="#ffc35c" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hqGlow2"><stop offset="0" stop-color="#ffcf6e" stop-opacity=".75"/><stop offset=".55" stop-color="#ffc35c" stop-opacity=".25"/><stop offset="1" stop-color="#ffc35c" stop-opacity="0"/></radialGradient>
   <linearGradient id="hqRoof" x1="0" x2="1"><stop offset="0" stop-color="#e8804a"/><stop offset="1" stop-color="#c84f2f"/></linearGradient>
-  <linearGradient id="hqDoor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f2a445"/></linearGradient></defs>
+  <linearGradient id="hqDoor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f2a445"/></linearGradient>
+  <linearGradient id="hqDoorIn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9822f"/><stop offset="1" stop-color="#e59a3e"/></linearGradient>
+  <radialGradient id="hqRoom" cx=".5" cy=".62" r=".75"><stop offset="0" stop-color="#fff8dc"/><stop offset=".45" stop-color="#ffe09a"/><stop offset="1" stop-color="#f7b24f"/></radialGradient>
+  <linearGradient id="hqSpill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf6e" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf6e" stop-opacity="0"/></linearGradient>
+  <radialGradient id="hqWin"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+  <clipPath id="hqDoorClip"><path d="M40 88V70a10 10 0 0 1 20 0v18z"/></clipPath></defs>
   <circle class="ig" cx="50" cy="76" r="30" fill="url(#hqGlow)"/>
+  <circle class="ig2" cx="50" cy="78" r="40" fill="url(#hqGlow2)"/>
+  <path class="ispill" d="M50 88h0l0 14H50z" fill="url(#hqSpill)"/>
   <path class="ich" d="M73 36V21" pathLength="1" stroke="#c44f31" stroke-width="8.5"/>
   <circle cx="37" cy="86" r="5.75" fill="#2a1b18"/><circle cx="63" cy="86" r="5.75" fill="#2a1b18"/>
   <path class="iw" d="M37 86h-6q-7 0-7-7V50" pathLength="1" stroke="#2a1b18" stroke-width="11.5"/>
   <path class="iw" d="M63 86h6q7 0 7-7V50" pathLength="1" stroke="#2a1b18" stroke-width="11.5"/>
-  <g class="idr"><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="url(#hqDoor)"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/></g>
+  <path class="iroom" d="M40 88V70a10 10 0 0 1 20 0v18z" fill="url(#hqRoom)"/>
+  <g class="iinside" clip-path="url(#hqDoorClip)"></g>
+  <g class="idoor"><path class="ileaf" d="M40 88V70a10 10 0 0 1 20 0v18z" fill="url(#hqDoor)"/><circle class="iknob" cx="55.5" cy="80" r="1.7" fill="#2a1b18"/></g>
+  <circle class="iwg" cx="50" cy="38.5" r="11" fill="url(#hqWin)"/>
   <circle class="iwn" cx="50" cy="38.5" r="4.6" fill="#f6b85a"/>
   <path class="irf" d="M8 52 50 17.5 92 52" pathLength="1" stroke="url(#hqRoof)" stroke-width="8.5"/>
+  <g class="ispark" stroke="#f6b452" stroke-width=".8"></g>
+  <g class="ioutside"></g>
  </svg>
  <p class="kvw iname" aria-hidden="true"><span class="ko">Q</span><span>E</span><span>R</span><span>V</span><span>Y</span><span>N</span></p>
  <p class="itag">Smarter Homes. Simpler Living.</p>
  <p class="ic">© <b class="iy">2026</b> QERVYN. All rights reserved.<span class="iv">Version <span class="ivn">3.1</span></span></p>
 </div>
 <script>
-/* Opening screen (v2.15): the house draws itself on white with the copyright line, every launch, no "tap to start"
+/* Opening screen (v3.2 door story; house since v2.15): the house draws itself on white, a figure with a gold key
+   walks in through the door, then the name; every launch, no "tap to start"
    (user's rule). Sound: phones and browsers only allow it after a tap, so where it's blocked (always on iPhone) a tap
    during the intro brings the sound in, in time with the drawing; where it's allowed it plays straight away.
    habitiqSound(ctx, start, reduced) is the sound itself, made with Web Audio (no file). Automated browsers skip the
@@ -686,19 +709,130 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
   stroke(.98,.22,.22,.45,.45,3800,3800);                                           // chimney
   note(1.1,261.63,.1,2.6,0);note(1.1,392,.06,2.4,0);                                // door glows
   chimes.forEach(function(x){note(x[0],x[1],.055,2.4,x[2])})}                     // wind chimes + window
- window.habitiqSound=sfx;
- window.HABITIQ_VER='3.1'; // the one place the version number lives (opening screen, sign-in, About)
+ // The door story (v3.2) sounds, after the drawing: footsteps, the key, the lock, the door opening with warm light,
+ // softer steps inside, the door closing, the window light and the keyhole. Late taps play only what's still to come.
+ function doorSound(c,base){const SR=c.sampleRate,now=c.currentTime,live=t=>base+t>=now-.03;
+  const out=c.createGain(),cmp=c.createDynamicsCompressor();out.gain.value=2.4;cmp.threshold.value=-20;cmp.knee.value=12;cmp.ratio.value=2.5;out.connect(cmp);cmp.connect(c.destination);
+  const buf=(sec,ch,fn)=>{const n=Math.ceil(SR*sec),b=c.createBuffer(ch,n,SR);for(let k=0;k<ch;k++)fn(b.getChannelData(k),n);return b};
+  const rv=c.createConvolver(),rg=c.createGain();rv.buffer=buf(3,2,(d,n)=>{for(let i=0;i<n;i++){const x=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-x,2.6)*Math.min(1,i/(SR*.01))}});rg.gain.value=.5;rv.connect(rg);rg.connect(out);
+  const noise=buf(1,1,(d,n)=>{for(let i=0;i<n;i++)d[i]=Math.random()*2-1});
+  const bus=(pan,wet)=>{const g=c.createGain();let o=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan||0;g.connect(p);o=p}o.connect(out);const w=c.createGain();w.gain.value=wet==null?.6:wet;o.connect(w);w.connect(rv);return g};
+  const nz=(t,dur,type,f,q,gain,pan,wet,f2)=>{if(!live(t))return;const s=c.createBufferSource();s.buffer=noise;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,base+t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,base+t+dur);fl.Q.value=q;const g=c.createGain();
+   g.gain.setValueAtTime(0,base+t);g.gain.linearRampToValueAtTime(gain,base+t+Math.min(.006,dur/4));g.gain.exponentialRampToValueAtTime(.0001,base+t+dur);s.connect(fl);fl.connect(g);g.connect(bus(pan,wet));s.start(base+t,Math.random()*.5);s.stop(base+t+dur+.05)};
+  const tone=(t,f,gain,dur,pan,wet,type,f2)=>{if(!live(t))return;const o=c.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f,base+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,base+t+dur);const g=c.createGain();g.gain.setValueAtTime(0,base+t);g.gain.linearRampToValueAtTime(gain,base+t+.005);g.gain.exponentialRampToValueAtTime(.0001,base+t+dur);o.connect(g);g.connect(bus(pan,wet));o.start(base+t);o.stop(base+t+dur+.05)};
+  const bell=(t,f,gain,dur,pan)=>{tone(t,f,gain,dur,pan,.8);tone(t,f*2.01,gain*.28,dur*.55,pan,.8);tone(t,f*3.98,gain*.08,dur*.3,pan,.8)};
+  const pad=(t,f,gain,att,dur,pan)=>{if(!live(t))return;const o=c.createOscillator(),o2=c.createOscillator();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*1.003;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;const g=c.createGain();
+   g.gain.setValueAtTime(0,base+t);g.gain.linearRampToValueAtTime(gain,base+t+att);g.gain.setTargetAtTime(0,base+t+att+.1,dur/4);o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(bus(pan,.9));o.start(base+t);o2.start(base+t);o.stop(base+t+att+dur+.5);o2.stop(base+t+att+dur+.5)};
+  const px=x=>Math.max(-.6,Math.min(.6,(x-50)/90));
+  [[1.444,-38.7],[1.638,-27.3],[1.832,-16],[2.026,-4.7],[2.218,6.6],[2.412,17.9],[2.606,29.2],[2.742,40.5],[3.0,45]].forEach(([t,x],i)=>{const v=i===8?.6:1;
+   nz(t,.05,'lowpass',1100,.7,.16*v,px(x),.25);tone(t,150+(i%2)*14,.13*v,.08,px(x),.15,'sine',90)});            // footsteps
+  [[3.1,2650],[3.15,3180],[3.21,2890],[3.27,3420]].forEach(([t,f])=>bell(t,f,.04,.4,.12));                     // keys jingle
+  nz(3.43,.012,'highpass',5000,.7,.2,.1,.3);nz(3.47,.035,'bandpass',1300,2.5,.26,.1,.35);tone(3.47,330,.08,.06,.1,.3,'triangle',220); // the lock
+  nz(3.58,.7,'bandpass',350,1.2,.05,0,.6,1500);                                                                // the door opens: a breath of air
+  [[261.63,0],[329.63,-.2],[392,.2],[493.88,-.3],[587.33,.3]].forEach(([f,p])=>pad(3.6,f,.032,.35,2.2,p));     // warm light (C major 9)
+  [784,1046.5,1318.5,1568,2093].forEach((f,i)=>bell(3.64+i*.075,f,.045-i*.004,1.6,-.3+i*.15));                 // rising sparkles
+  [4.31,4.56,4.81].forEach((t,i)=>{nz(t,.05,'lowpass',700,.7,.07-i*.015,0,.7);tone(t,140,.06-i*.012,.07,0,.6,'sine',90)}); // steps inside
+  tone(5.3,98,.2,.22,0,.4,'sine',58);nz(5.3,.03,'lowpass',420,.8,.12,0,.4);nz(5.35,.01,'highpass',4200,.7,.05,0,.4); // the door closes
+  bell(5.34,1318.5,.05,1.8,0);pad(5.34,130.81,.04,.25,1.6,0);pad(5.34,196,.025,.25,1.6,0);                     // the window lights up
+  bell(5.94,2093,.035,1.4,.15);bell(6.0,1568,.025,1.4,-.15)}                                                    // the keyhole in the Q
+ // The door story (v3.2, user: "Ok is nice change my intro"): the house draws itself as before, then a small figure with
+ // a gold key walks up, unlocks the door, warm light spills out, they walk in, the door closes, the window lights up,
+ // then the name. Driven frame by frame (render(t)) so the picture and the sound share one clock.
+ function story(el){
+  const NS='http://www.w3.org/2000/svg',q=s=>el.querySelector(s);
+  const mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e};
+  const cl=x=>x<0?0:x>1?1:x,P=(t,s,d)=>cl((t-s)/d),lerp=(a,b,x)=>a+(b-a)*x;
+  const eOut=x=>1-Math.pow(1-x,4),eIO=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2;   // ≈ --ease-out, --ease-in-out
+  const C={skin:'#f3caa7',hair:'#2a1b18',top:'#ef86ab',arm:'#e2779f',pants:'#3a2723',key:'#e9a93f'};
+  function person(par){                       // feet at 0,0, about 22 units tall
+   const g=mk('g',{},par),R={g};R.side=mk('g',{},g);R.back=mk('g',{},g);
+   mk('ellipse',{cx:.3,cy:.6,rx:4.6,ry:1,fill:'#2a1b18',opacity:.13},g);
+   const s=R.side,arm=p=>{const a=mk('g',{},p);mk('path',{d:'M0 0v6.2',stroke:C.arm,'stroke-width':2.2},a);mk('circle',{cx:0,cy:6.6,r:1.15,fill:C.skin},a);return a};
+   R.legB=mk('polyline',{stroke:C.pants,'stroke-width':2.7,fill:'none'},s);R.armB=arm(s);
+   R.body=mk('rect',{x:-3.3,y:-16.4,width:6.6,height:9.2,rx:3,fill:C.top},s);
+   R.legF=mk('polyline',{stroke:C.pants,'stroke-width':2.7,fill:'none'},s);
+   R.head=mk('g',{},s);
+   mk('circle',{cx:-.4,cy:-21,r:4.95,fill:C.hair},R.head);mk('circle',{cx:1.2,cy:-19.8,r:4.25,fill:C.skin},R.head);
+   mk('path',{d:'M-2.4 -23.4q3.4-3.2 7.2-.6q-1.6.2-3.4 1.4q-2 1.3-3.8 1z',fill:C.hair},R.head);
+   mk('circle',{cx:3.9,cy:-20.1,r:.52,fill:'#2a1b18'},R.head);mk('circle',{cx:3.1,cy:-18.4,r:.85,fill:'#ef86ab',opacity:.5},R.head);
+   mk('path',{d:'M4.1 -18.2q.6.5 1.3 0',stroke:'#2a1b18','stroke-width':.45},R.head);
+   R.armF=arm(s);R.key=mk('g',{},R.armF);R.keyIn=mk('g',{},R.key);   // the gold key in the front hand
+   mk('circle',{cx:0,cy:0,r:1.15,stroke:C.key,'stroke-width':.75},R.keyIn);mk('path',{d:'M1.1 0h3.6M3.4 0v1.1M4.5 0v.8',stroke:C.key,'stroke-width':.75},R.keyIn);
+   const b=R.back;                             // seen from behind, walking in
+   R.bLegL=mk('path',{stroke:C.pants,'stroke-width':2.7},b);R.bLegR=mk('path',{stroke:C.pants,'stroke-width':2.7},b);
+   R.bArmL=mk('path',{stroke:C.arm,'stroke-width':2.2},b);R.bArmR=mk('path',{stroke:C.arm,'stroke-width':2.2},b);
+   mk('rect',{x:-3.6,y:-16.4,width:7.2,height:9.2,rx:3,fill:C.top},b);
+   mk('circle',{cx:-4.4,cy:-20.2,r:.9,fill:C.skin},b);mk('circle',{cx:4.4,cy:-20.2,r:.9,fill:C.skin},b);mk('circle',{cx:0,cy:-20.6,r:4.95,fill:C.hair},b);
+   return R}
+  const leg=(a,hx)=>{const hip=-8.2,L=8.2,fx=hx+Math.sin(a)*L,fy=hip+Math.cos(a)*L;return `${hx},${hip} ${fx.toFixed(2)},${fy.toFixed(2)} ${(fx+1.5).toFixed(2)},${fy.toFixed(2)}`};
+  function draw(R,o){
+   R.g.setAttribute('transform',`translate(${o.x.toFixed(2)} ${o.y.toFixed(2)}) scale(${o.s.toFixed(3)} ${(o.s*o.sy).toFixed(3)})`);R.g.setAttribute('opacity',o.op);
+   const side=o.view==='side';R.side.style.display=side?'':'none';R.back.style.display=side?'none':'';
+   const ph=o.ph,sw=o.sw,bob=-Math.abs(Math.sin(ph))*.9*sw/.55,up=`translate(0 ${bob.toFixed(2)})`;
+   if(side){const a=Math.sin(ph)*sw,still=1-Math.min(1,sw/.2);
+    R.legF.setAttribute('points',leg(a,1.5*still));R.legB.setAttribute('points',leg(-a,-1.5*still));
+    [R.legF,R.legB,R.head,R.body].forEach(n=>n.setAttribute('transform',up));
+    R.armB.setAttribute('transform',`${up} translate(.2 -14.4) rotate(${(a*51.6).toFixed(1)})`);
+    R.armF.setAttribute('transform',`${up} translate(.4 -14.4) rotate(${(o.armF!=null?o.armF:-a*51.6).toFixed(1)})`);
+    R.key.setAttribute('transform',`translate(0 6.6) rotate(${o.keyRot.toFixed(1)})`);R.keyIn.setAttribute('transform',`scale(1 ${o.keyFlip.toFixed(3)})`);R.key.style.display=o.key?'':'none'}
+   else{const l=Math.sin(ph)*1.3*sw/.55,r=-l;
+    R.bLegL.setAttribute('d',`M-1.7 -8.2V${(-Math.max(0,l)).toFixed(2)}`);R.bLegR.setAttribute('d',`M1.7 -8.2V${(-Math.max(0,r)).toFixed(2)}`);
+    R.bArmL.setAttribute('d',`M-3.6 -14.2l-.6 ${(6.2-Math.max(0,r)*.6).toFixed(2)}`);R.bArmR.setAttribute('d',`M3.6 -14.2l.6 ${(6.2-Math.max(0,l)*.6).toFixed(2)}`);
+    R.back.setAttribute('transform',`translate(0 ${(-Math.abs(Math.sin(ph))*.5).toFixed(2)})`)}}
+  const out=person(q('.ioutside')),ins=person(q('.iinside'));
+  const sparks=[0,1,2,3,4,5].map(i=>({a:i/6*Math.PI*2-.3,e:mk('path',{},q('.ispark'))}));
+  const T={walk0:1.25,walk1:3.05,raise:3.1,twist:3.32,click:3.46,lower:3.56,open:3.6,turn:3.98,in0:4.06,in1:4.86,close:4.92,win:5.3,word:5.42,end:7.4};
+  const X0=-50,XS=45.4,GY=94,knobAng=-Math.atan2(55.5-(XS+.4),80-(GY-14.4))*57.3;
+  const walkX=t=>{const p=P(t,T.walk0,T.walk1-T.walk0),k=.78;return lerp(X0,XS,p<k?p/k*.86:.86+eOut((p-k)/(1-k))*.14)};   // even pace, then ease into the stop
+  const iw=el.querySelectorAll('.iw'),irf=q('.irf'),ich=q('.ich'),ig=q('.ig'),ig2=q('.ig2'),iwn=q('.iwn'),door=q('.idoor'),leaf=q('.ileaf'),knob=q('.iknob'),room=q('.iroom'),
+   spill=q('.ispill'),wgl=q('.iwg'),spk=q('.ispark'),letters=el.querySelectorAll('.iname>span'),ko=q('.iname .ko'),tag=q('.itag'),copy=q('.ic');
+  function render(t){
+   const dash=(n,s,d,e)=>{n.style.strokeDashoffset=(1-e(P(t,s,d))).toFixed(4)};
+   iw.forEach(n=>dash(n,.15,.45,eIO));dash(irf,.58,.45,eIO);dash(ich,.98,.22,eOut);          // the house draws itself, as before
+   const dg=eOut(P(t,1.1,.38)),wn=eOut(P(t,1.38,.3));
+   ig.style.opacity=P(t,1.15,.65).toFixed(3);iwn.style.opacity=wn;iwn.setAttribute('transform',`translate(50 38.5) scale(${lerp(.6,1,wn).toFixed(3)}) translate(-50 -38.5)`);
+   // the door grows in, swings open on its left hinge, then closes
+   const open=eOut(P(t,T.open,.54))*(1-eIO(P(t,T.close,.4))),k=1-open*.86;
+   door.style.opacity=dg;room.style.opacity=dg>.99?1:0;
+   door.setAttribute('transform',t<1.48?`translate(0 88) scale(1 ${lerp(.6,1,dg).toFixed(3)}) translate(0 -88)`:`translate(40 0) scale(${k.toFixed(4)} 1) translate(-40 0)`);
+   leaf.setAttribute('fill',open>.18?'url(#hqDoorIn)':'url(#hqDoor)');knob.style.opacity=open>.18?0:1;
+   ig2.style.opacity=(open*.95).toFixed(3);ig2.setAttribute('r',(34+open*10).toFixed(2));spill.style.opacity=(open*.85).toFixed(3);
+   spill.setAttribute('d',`M${(40+(1-open)*10).toFixed(2)} 88h${(20*open).toFixed(2)}l${(13*open).toFixed(2)} 14H${(50-22*open).toFixed(2)}z`);
+   const w=P(t,T.win,.9);wgl.style.opacity=(t<T.win?0:w<.25?eOut(w/.25):1-(w-.25)/.75*.45).toFixed(3);        // the window lights up
+   const sp=P(t,T.click,.34);spk.style.opacity=sp>0&&sp<1?(1-sp).toFixed(3):0;                                  // the click sparkle
+   sparks.forEach(({a,e})=>{const r0=2.4+eOut(sp)*1.6,r1=r0+1.6*(1-sp)+.3;e.setAttribute('d',`M${(55.5+Math.cos(a)*r0).toFixed(2)} ${(80+Math.sin(a)*r0).toFixed(2)}L${(55.5+Math.cos(a)*r1).toFixed(2)} ${(80+Math.sin(a)*r1).toFixed(2)}`)});
+   // the figure walks up, lifts the key, turns it, then walks in
+   const xw=walkX(t),phase=(xw-X0)/3.6;
+   let sw=t<T.walk1?.55*(1-eOut(P(t,T.walk1-.22,.22))*.9):.055*(1-P(t,T.walk1,.12));
+   const ra=eOut(P(t,T.raise,.22)),lo=eIO(P(t,T.lower,.2));
+   const armF=t>=T.walk1-.15?lerp(lerp(-Math.sin(phase)*sw*51.6,knobAng,ra),-8,lo):null;
+   const inP=P(t,T.in0,T.in1-T.in0),turned=t>=T.turn+.05;
+   const o={x:xw,y:GY,s:1,sy:t>=T.turn&&t<T.turn+.1?1-.12*Math.sin(P(t,T.turn,.1)*Math.PI):1,view:'side',ph:phase,sw,armF,
+    key:t<T.lower+.12,keyRot:lerp(0,90,ra)*(1-lo),keyFlip:Math.cos(P(t,T.twist,.16)*Math.PI),op:1};
+   if(turned){const e=eIO(inP)*.4+inP*.6;Object.assign(o,{view:'back',x:lerp(XS,50,e),y:lerp(GY,85.4,e),s:lerp(1,.66,e),ph:inP*Math.PI*3.2,sw:inP>0&&inP<1?.55:0,op:1-cl((inP-.62)/.38)})}
+   const crossed=turned&&o.y<=88.2;                   // past the doorway: only seen through the door
+   draw(out,o);draw(ins,o);out.g.style.display=crossed||t<T.walk0?'none':'';ins.g.style.display=crossed?'':'none';
+   // the name, the keyhole, the tagline and the copyright
+   letters.forEach((n,i)=>{const e=eOut(P(t,T.word+i*.04,.46));n.style.opacity=e;n.style.transform=`translateY(${((1-e)*.3).toFixed(3)}em)`});
+   const kh=eOut(P(t,T.word+.5,.32));ko.style.setProperty('--kh',kh);ko.style.setProperty('--khs',lerp(.6,1,kh));
+   tag.style.opacity=P(t,T.word+.55,.45);copy.style.opacity=P(t,.9,.45)}
+  render.end=T.end;return render}
+ window.habitiqSound=sfx;window.qervynDoorSound=doorSound;
+ window.HABITIQ_VER='3.2'; // the one place the version number lives (opening screen, sign-in, About)
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
  el.querySelector('.iy').textContent=new Date().getFullYear();el.querySelector('.ivn').textContent=window.HABITIQ_VER;
  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now(),done=false,ac=null,started=false;
+ // reduced motion: the finished picture (door shut, window lit, name) fades in, no walking
+ var draw=story(el),END=draw.end;
+ if(rm)draw(END);else{draw(0);(function f(){if(done)return;var t=(performance.now()-t0)/1000;draw(Math.min(t,END));if(t<END)requestAnimationFrame(f)})()}
  var EV=['pointerdown','pointerup','touchend','mousedown','click','keydown'];
  function stop(){EV.forEach(function(n){removeEventListener(n,onTap,true)})}
  function bye(){if(done)return;done=true;stop();el.classList.add('out');setTimeout(function(){el.remove()},360);setTimeout(function(){try{ac&&ac.close()}catch(e){}},4500)}
- setTimeout(bye,rm?2200:3200);
+ setTimeout(bye,rm?2200:END*1000);
  var on=true;try{on=localStorage.getItem('habitiq.introSound')!=='0'}catch(e){}
  var AC=window.AudioContext||window.webkitAudioContext;if(!on||!AC)return;try{ac=new AC()}catch(e){return}
- function play(){if(started||done)return;started=true;stop();try{sfx(ac,ac.currentTime-(performance.now()-t0)/1000,rm)}catch(e){}}
+ function play(){if(started||done)return;started=true;stop();var base=ac.currentTime-(performance.now()-t0)/1000;try{sfx(ac,base,rm)}catch(e){}if(!rm)try{doorSound(ac,base)}catch(e){}}
  function ready(){if(ac.state==='running'&&!done){play();return true}return false}
  function tryUnlock(){try{var r=ac.resume();ready();if(r&&r.then)r.then(ready,function(){})}catch(e){}}
  // iPhone Safari only counts a tap once the finger lifts (touchend/click), so every kind of tap keeps trying.
@@ -778,6 +912,7 @@ const ic={
  cam:P_('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'),
  lock:P_('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
  eye:P_('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'),
+ eyeOff:P_('<path d="M1 12s4-8 11-8c2.2 0 4.1.8 5.7 1.9M23 12s-4 8-11 8c-2.2 0-4.1-.8-5.7-1.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>'),
  chev:P_('<path d="M9 18l6-6-6-6"/>'),
  x:P_('<path d="M18 6L6 18M6 6l12 12"/>'),
  search:P_('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>'),
@@ -1622,6 +1757,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'reqAccept':close2();if($('#qrShow')&&modalClose)modalClose();acceptReq(a.dataset.u);break;
  case'reqDecline':{const u=a.dataset.u;close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${u}&to_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>!(r.from===u&&r.to===ME));render();if($('#qrReq')&&ui.qrTick)ui.qrTick();toast(`Declined ${acc(u)?acc(u).name+"'s":'the'} invite`);sbRun(true);break}
  case'reqCancel':{close2();try{await sbReq('DELETE',`link_requests?from_user=eq.${ME}`)}catch(e){toast(msgOf(e));break}LINK.reqs=(LINK.reqs||[]).filter(r=>r.from!==ME);render();toast('Invite cancelled');sbRun(true);break}
+ case'pwEye':{const i=a.parentElement.querySelector('input');if(!i)break;const show=i.type==='password';i.type=show?'text':'password';a.setAttribute('aria-pressed',show);a.setAttribute('aria-label',show?'Hide password':'Show password');a.innerHTML=show?ic.eyeOff:ic.eye;break}
  case'signinAs':{const em=a.dataset.e;ui.auth='';render();const i=$('#loginForm [name=u]');if(i){i.value=em;const pw=$('#loginForm [name=pw]');if(pw)pw.focus()}toast('Enter your password to sign in');break}
  case'authMode':ui.auth=a.dataset.m==='signup'?'signup':'';render();{const i=$('#view input');if(i&&matchMedia('(min-width:700px)').matches)i.focus()}break;
  case'delAcct':{const me=acc(ME),pt=partnerOf(ME);
@@ -1866,19 +2002,23 @@ async function delFilesFor(ref){for(const f of FILES.filter(f=>f.ref===ref))awai
 
 /* ---------- sign-in views and account actions ---------- */
 const lgHead=t=>`<h1 class="lg-title">${t}</h1>`;
-// The standard QERVYN logo beside the main button (still, no animation: the user found the walk-in odd).
-const lgGo=label=>`<div class="lg-go"><span class="logo lg-mark" aria-hidden="true"><svg class="hq" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M73 36V21" stroke="#c44f31" stroke-width="8.5"/><path d="M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50" stroke="#faecd9" stroke-width="11.5"/><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="#f6b452"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/><circle cx="50" cy="38.5" r="4.6" fill="#f6b85a"/><path d="M8 52 50 17.5 92 52" stroke="#dd6a3c" stroke-width="8.5"/></svg></span><button class="btn">${label}</button></div>`;
+// v3.2 (user: "The home beside the sign in remove and make the sign in look nicer"): no logo beside the button; the
+// header above already shows the logo and name. Still no animation on this screen (user's rule since v2.7).
+const lgGo=label=>`<div class="lg-go"><button class="btn">${label}</button></div>`;
+// a password field with a show/hide button
+const lgPw=html=>`<div class="lg-pw">${html}<button type="button" class="lg-eye" data-act="pwEye" aria-label="Show password" aria-pressed="false">${ic.eye}</button></div>`;
 const lgCopy=()=>`<p class="lg-copy">© ${new Date().getFullYear()} QERVYN. All rights reserved.<span class="lg-ver">Version ${window.HABITIQ_VER}</span></p>`;
-function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Sign in')}<p class="hint" style="margin:0 0 18px">Welcome to QERVYN. Smarter Homes. Simpler Living.</p>
+function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Welcome back')}<p class="hint lg-sub">Sign in to see your homes on any phone or computer.</p>
  ${oldStores().length?`<div class="infobox lg-old">${ic.sync}<span>QERVYN now saves your homes online, so they're the same on every device. Create an account or sign in, then bring over the homes already on this device.</span></div>`:''}
- <form id="loginForm" novalidate>${mf('u','Email address','',{type:'email',attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'})}${lgGo('Sign in')}</form>
- <div class="lg-alt"><span>New to QERVYN?</span><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="signup">Create an account</button></div>
- <p class="hint lg-note">Sign in on any phone or computer to see the same homes.</p></div>${lgCopy()}</div>`}
-function vSignup(){return`<div class="login"><div class="lg-card">${lgHead('Create account')}<p class="hint" style="margin:0 0 18px">Set up your QERVYN account. Your homes are saved to it, so you can use any device.</p>
+ <form id="loginForm" novalidate>${mf('u','Email address','',{type:'email',attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${lgPw(mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'}))}${lgGo('Sign in')}</form>
+ <div class="lg-or"><span>New to QERVYN?</span></div>
+ <button type="button" class="btn ghost lg-2nd" data-act="authMode" data-m="signup">Create an account</button></div>${lgCopy()}</div>`}
+function vSignup(){return`<div class="login"><div class="lg-card">${lgHead('Create your account')}<p class="hint lg-sub">Set up your QERVYN account. Your homes are saved to it, so you can use any device.</p>
  <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('email','Email address','',{type:'email',ph:'you@example.com',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}<p class="hint un-prev">Your username will be <b id="unPrev">@${esc(nameSlug('')+'-'+(ui.tag||(ui.tag=newTag())))}</b>. Your partner can use it to invite you to share a home. You can change it later.</p>
- ${mf('pw','Password','',{type:'password',ph:'At least 8 characters',attrs:'autocomplete="new-password" maxlength="72"'})}${pwList()}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password" maxlength="72"'})}
+ ${lgPw(mf('pw','Password','',{type:'password',ph:'At least 8 characters',attrs:'autocomplete="new-password" maxlength="72"'}))}${pwList()}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password" maxlength="72"'})}
  ${lgGo('Create account')}</form>
- <div class="lg-alt"><button type="button" class="btn ghost" style="width:100%" data-act="authMode" data-m="login">I already have an account</button></div>
+ <div class="lg-or"><span>Already with QERVYN?</span></div>
+ <button type="button" class="btn ghost lg-2nd" data-act="authMode" data-m="login">Sign in instead</button>
  <p class="hint lg-note">This is a test version. Use a password you don't use anywhere else.</p></div>${lgCopy()}</div>`}
 const lastSync=()=>sbLast?new Date(sbLast).toLocaleTimeString('en-SG',{hour:'numeric',minute:'2-digit'}):'';
 function vAccount(){const a=acc(ME),pt=partnerOf(ME),t=lastSync();return`<section class="card"><h2>${ic.user} Account</h2>
