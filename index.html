@@ -642,6 +642,9 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .lg-or::before,.lg-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .lg-card .un-prev,.lg-card .lg-note{font-size:13px}
 .lg-copy{margin-top:22px}
+/* ---------- v3.4.1 page stays still behind sheets ---------- */
+html.mlock,html.mlock body{overflow:hidden}
+.ov,.sheet,.ta-big,.sheet textarea{overscroll-behavior:contain}
 /* ---------- v3.4 notes: grow + expand ---------- */
 .ta-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
 .ta-h label{font-size:13.5px;color:var(--mut)}
@@ -912,7 +915,7 @@ textarea.grow{resize:none;overflow-y:hidden;line-height:1.5}
    tag.style.opacity=P(t,T.word+.55,.45);copy.style.opacity=P(t,.9,.45)}
   render.end=T.end;return render}
  window.habitiqSound=sfx;window.qervynDoorSound=doorSound;
- window.HABITIQ_VER='3.4'; // the one place the version number lives (opening screen, sign-in, About)
+ window.HABITIQ_VER='3.4.1'; // the one place the version number lives (opening screen, sign-in, About)
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
  el.querySelector('.iy').textContent=new Date().getFullYear();el.querySelector('.ivn').textContent=window.HABITIQ_VER;
@@ -1314,6 +1317,13 @@ const linkedTag=id=>id&&S.contractors.find(c=>c.id===id)?`<span class="tag">Link
 
 /* ---------- modal ---------- */
 let modalClose=null;
+// v3.4.1: while a sheet is open the page behind must not scroll (iPhone chained the scroll to it)
+function mlockSync(){const on=!!document.querySelector('#modal .ov:not(.closing),#modal2 .ov:not(.closing)'),h=document.documentElement;
+ if(on===h.classList.contains('mlock'))return;
+ if(on){const g=innerWidth-h.clientWidth;document.body.style.paddingRight=g>0?g+'px':'';h.classList.add('mlock')}
+ else{h.classList.remove('mlock');document.body.style.paddingRight=''}}
+new MutationObserver(mlockSync).observe(document.getElementById('modal'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(mlockSync).observe(document.getElementById('modal2'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 function modal(title,body,{submit,label='Save',danger=false,wide=false,onClose,extra='',noCancel=false}={}){
  const root=$('#modal');root.innerHTML=`<div class="ov" data-ov><form class="sheet${wide?' wide':''}" novalidate><div class="sheet-h"><h2>${esc(title)}</h2><button type="button" class="ib sm" data-close aria-label="Close">${ic.x}</button></div><div class="sheet-b">${body}</div>${submit?`<div class="sheet-f">${extra}${noCancel?'':'<button type="button" class="btn ghost" data-close>Cancel</button>'}<button class="btn ${danger?'danger':''}">${esc(label)}</button></div>`:''}</form></div>`;
  const form=$('form',root);const close=()=>{const ov=root.firstElementChild;if(ov){ov.classList.add('closing');setTimeout(()=>{if(root.firstElementChild===ov)root.innerHTML=''},200)}modalClose=null;document.removeEventListener('keydown',esck);onClose&&onClose()};

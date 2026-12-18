@@ -36,4 +36,4 @@ QERVYN helps new homeowners in Singapore (first-time HDB BTO and resale owners f
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 3.4 · built from `HABITIQ.html` with `build-site.py`.
+Version 3.4.1 · built from `HABITIQ.html` with `build-site.py`.
