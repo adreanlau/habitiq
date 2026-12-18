@@ -649,6 +649,16 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 @media(max-width:520px){.next-art{display:block}}
 .empty:not(.group>.empty)::before{content:"";display:block;width:40px;height:40px;margin:0 auto 10px;opacity:.55;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23d9b36c' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M73 36V21' stroke-width='6'/%3E%3Cpath d='M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50' stroke-width='6'/%3E%3Cpath d='M40 88V70a10 10 0 0 1 20 0v18' stroke-width='5'/%3E%3Cpath d='M8 52 50 17.5 92 52' stroke-width='6'/%3E%3C/svg%3E")}
 @media(max-width:480px){.idrow{flex-wrap:wrap}.idrow .who{flex:1 1 calc(100% - 64px)}.idrow>.btn{margin-left:58px}}
+.pay-trial{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--golds)}
+.pay-trial>div{flex:1;min-width:0}.pay-trial b{display:block;font-size:15px}.pay-trial small{color:var(--mut);font-size:13.5px}
+.pay-ic,.pw-ic{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:rgba(217,179,108,.12);color:var(--gold)}.pay-ic svg{width:20px;height:20px}
+.paywall{max-width:520px;margin:8px auto 0;text-align:center;padding:30px 22px 26px;border-radius:24px;background:radial-gradient(120% 140% at 100% 0%,#3a1c2a 0%,#1d1016 45%,#110c0f 100%);box-shadow:inset 0 0 0 1px var(--golds)}
+.pw-ic{width:56px;height:56px;border-radius:18px;margin:0 auto 14px}.pw-ic svg{width:28px;height:28px}
+.paywall h2{margin:0 0 8px;font-size:22px}.paywall>p{color:#d8cfc8;margin:0 auto 16px;max-width:40ch}
+.pw-list{list-style:none;padding:0;margin:0 auto 20px;text-align:left;max-width:330px}.pw-list li{padding:6px 0 6px 28px;position:relative;color:var(--ink);font-size:15px}
+.pw-list li:before{content:"";position:absolute;left:4px;top:11px;width:12px;height:7px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+.pay-go{width:100%;max-width:330px;min-height:50px;font-size:16px}.pw-fine{color:var(--mut);font-size:13px;margin:14px auto 0;max-width:40ch}
+@media(max-width:360px){.pay-trial{flex-wrap:wrap}.pay-trial .btn{width:100%}}
 /* ---------- v3.4.1 page stays still behind sheets ---------- */
 html.mlock,html.mlock body{overflow:hidden}
 .ov,.sheet,.ta-big,.sheet textarea{overscroll-behavior:contain}
@@ -922,7 +932,7 @@ textarea.grow{resize:none;overflow-y:hidden;line-height:1.5}
    tag.style.opacity=P(t,T.word+.55,.45);copy.style.opacity=P(t,.9,.45)}
   render.end=T.end;return render}
  window.habitiqSound=sfx;window.qervynDoorSound=doorSound;
- window.HABITIQ_VER='3.5'; // the one place the version number lives (opening screen, sign-in, About)
+ window.HABITIQ_VER='3.6'; // the one place the version number lives (opening screen, sign-in, About)
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
  el.querySelector('.iy').textContent=new Date().getFullYear();el.querySelector('.ivn').textContent=window.HABITIQ_VER;
@@ -1690,7 +1700,7 @@ function vOnboard(){return`${obSync()}<div class="welcome">
 /* ---------- render ---------- */
 function renderNav(){const r=route();$('#tabs').innerHTML=NAV.map(([k,full,short,icon])=>`<a href="#${k}" class="${r===k||(r==='compare'&&k==='ids')||(r==='photos'&&k==='home-settings')?'on':''}" ${r===k?'aria-current="page"':''}>${icon}<span class="short">${short}</span><span class="full">${full}</span></a>`).join('');
  const hs=$('#homesel');if(S.projects.length>1){hs.hidden=false;hs.innerHTML=S.projects.map(p=>`<option value="${p.id}" ${p.id===S.activeId?'selected':''}>${esc(p.address||'Home')}</option>`).join('')}else hs.hidden=true}
-function render(){const v=$('#view');renderNav();dealsSync();
+function render(){const v=$('#view');renderNav();dealsSync();if(payOn()){if(route()==='budget'&&P())payLoad();payReturn()}
  {const ac=$('#acct');if(ac){ac.hidden=!(OFFLINE&&ME);if(ME)ac.textContent=acc(ME).name[0];const n=ME&&!partnerOf(ME)?inReqs().length:0;ac.classList.toggle('has-req',n>0);ac.setAttribute('aria-label',n?`Account, ${n} partner invite${n>1?'s':''}`:'Account')}}
  {const bell=$('.topr a[href="#reminders"]');if(bell)bell.hidden=OFFLINE&&!ME}
  if(OFFLINE&&ME&&ui.acctLoading&&!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=`<div class="acct-load" role="status"><span class="logo" aria-hidden="true"><svg class="hq" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M73 36V21" stroke="#c44f31" stroke-width="8.5"/><path d="M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50" stroke="#faecd9" stroke-width="11.5"/><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="#f6b452"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/><circle cx="50" cy="38.5" r="4.6" fill="#f6b85a"/><path d="M8 52 50 17.5 92 52" stroke="#dd6a3c" stroke-width="8.5"/></svg></span><b>Loading your homes…</b><small>Getting the latest from your account</small></div>`;updateBadge();return}
@@ -1793,6 +1803,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  switch(act){
  case'go':location.hash=a.dataset.r;break;
  case'taExpand':taExpand(a.dataset.for);break;
+ case'payStart':payStart();break;
  case'toggle':ui.open[a.dataset.k]=!ui.open[a.dataset.k];ui.justOpened=ui.open[a.dataset.k]?a.dataset.k:null;rerender();ui.justOpened=null;break;
  case'expand':{const any=Object.values(ui.open).some(Boolean);STEPS.forEach(s=>ui.open[s.k]=!any);rerender();break}
  case'goStep':if(modalClose)modalClose();openStep(a.dataset.k);break;
@@ -2052,12 +2063,56 @@ function bStatus(it,c){
  if(!c.months)return{cls:'warn',t:'Instalment · add the number of months'};
  if(!it.start)return{cls:'warn',t:`${money(c.monthly)}/month × ${c.months} · add the first payment date`};
  return{cls:'warn',t:`${c.made} of ${c.months} paid · ${money(c.left)} left · ends ${fmtMon(c.end)}`}}
-function vBudget(){const p=P(),s=bsum(p),f=ui.bf||'';
+// ---------- Budget free trial + S$2 unlock (v3.6) ----------
+// Public build only. The server (rpc budget_status) starts the 3-day trial the first time Budget opens and says
+// whether this account (or their partner) has paid. If payments aren't set up yet, Budget simply stays free.
+const PAY_FN=SB_URL+'/functions/v1/pay';const PAYK=()=>'habitiq.pay:'+ME;
+const PAY=ui.pay={st:null,at:0,busy:false,who:null};
+const payOn=()=>OFFLINE&&!!ME;
+function payState(){if(PAY.who!==ME){PAY.who=ME;PAY.at=0;try{PAY.st=JSON.parse(localStorage.getItem(PAYK())||'null')}catch(e){PAY.st=null}}return PAY.st}
+function payGate(){if(!payOn())return{s:'open'};const st=payState();if(!st||st.free||st.paid)return{s:st?'open':'unknown'};
+ const left=st.end-(Date.now()+(st.skew||0));if(left<=0)return{s:'locked'};return{s:'trial',days:Math.max(1,Math.ceil(left/864e5)),left}}
+async function payLoad(force){if(!payOn()||PAY.loading)return;if(!force&&Date.now()-PAY.at<60e3)return;PAY.loading=true;const who=ME;const before=JSON.stringify(payGate());
+ try{const j=await rpc('budget_status');if(who!==ME)return;const end=Date.parse(j.trial_end),now=Date.parse(j.now);
+  PAY.st={paid:!!j.paid,end,skew:isNaN(now)?0:now-Date.now()};PAY.at=Date.now();try{localStorage.setItem(PAYK(),JSON.stringify(PAY.st))}catch(e){}}
+ catch(e){if(who!==ME)return;const st=e&&e.status;
+  // function not created yet (setup not done) -> Budget stays free; network trouble -> keep what we knew
+  if(st===404||(e&&/PGRST202/.test(String(e.code||'')))){PAY.st={free:true};PAY.at=Date.now()}}
+ finally{PAY.loading=false}
+ if(JSON.stringify(payGate())!==before&&route()==='budget'&&!$('#modal .ov'))render()}
+async function payCall(body){if(!navigator.onLine)throw{code:'offline'};if(!SESS)throw{code:'signin'};await sbFresh().catch(()=>{});
+ const go=()=>fetch(PAY_FN,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SESS.at,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let r;try{r=await go();if(r.status===401){await sbRefresh();r=await go()}}catch(e){throw{code:navigator.onLine?'pay':'offline'}}
+ if(r.status===404||r.status===503)throw{code:'setup'};const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:'pay',status:r.status};return j}
+const payMsg=e=>({offline:"You're offline. Connect to the internet to pay.",setup:"Payments aren't switched on yet.",signin:'Please sign in again.'}[e&&e.code]||"Couldn't open the payment page. Please try again.");
+async function payStart(){if(PAY.busy)return;PAY.busy=true;render();
+ try{const j=await payCall({action:'start'});if(j.url&&/^https:\/\/checkout\.stripe\.com\//.test(j.url)){location.href=j.url;return}throw{code:'pay'}}
+ catch(e){toast(payMsg(e))}PAY.busy=false;render()}
+// coming back from Stripe: ?paid=cs_... (kept until we're signed in, then confirmed with the server)
+{const m=location.search.match(/[?&]paid=(cs_[A-Za-z0-9_]+)/);if(m){try{sessionStorage.setItem('habitiq.paySession',m[1])}catch(e){}
+ history.replaceState(null,'',location.pathname+(location.hash||'#budget'))}}
+async function payReturn(){let id;try{id=sessionStorage.getItem('habitiq.paySession')}catch(e){}if(!id||!payOn()||PAY.confirming)return;PAY.confirming=true;
+ try{const j=await payCall({action:'confirm',session_id:id});try{sessionStorage.removeItem('habitiq.paySession')}catch(e){}
+  if(j.paid){toast('Budget unlocked. Thank you!');await payLoad(true)}
+  else{toast("Payment is processing. Budget unlocks as soon as it's confirmed.");let n=0;const t=setInterval(async()=>{await payLoad(true);if(payGate().s==='open'||++n>=24)clearInterval(t)},5000)}}
+ catch(e){if(e&&e.code!=='offline'){try{sessionStorage.removeItem('habitiq.paySession')}catch(x){}}toast(payMsg(e))}
+ PAY.confirming=false;render()}
+const payBtn=label=>`<button class="btn pay-go" data-act="payStart" ${PAY.busy?'disabled aria-busy="true"':''}>${PAY.busy?'Opening secure checkout…':label}</button>`;
+function payBanner(){const g=payGate();if(g.s!=='trial')return'';
+ return`<div class="pay-trial" role="status"><span class="pay-ic">${ic.wallet}</span><div><b>Free trial · ${g.days} day${g.days>1?'s':''} left</b><small>Keep Budget for good with a one-time S$2.</small></div><button class="btn sm" data-act="payStart" ${PAY.busy?'disabled':''}>Unlock S$2</button></div>`}
+function payWall(){const p=P(),n=p&&p.budget&&p.budget.items?Object.keys(p.budget.items).length:0;
+ return`<div class="page-h"><div><h1>Budget</h1><p>Estimate what your appliances and furnishings cost, and keep track of every instalment.</p></div></div>
+ <section class="paywall"><span class="pw-ic">${ic.wallet}</span><h2>Your free trial has ended</h2>
+ <p>Unlock Budget for a one-time <b>S$2</b>. No subscription.${n?` Your ${n} item${n>1?'s are':' is'} safe and waiting for you.`:''}</p>
+ <ul class="pw-list"><li>Total spend, what's paid and what's left</li><li>Instalment tracking with end-date reminders</li><li>Promotion savings and countdowns</li><li>Receipts kept with every item</li></ul>
+ ${payBtn('Unlock Budget for S$2')}
+ <p class="pw-fine">Pay with PayNow, card, Apple Pay or Google Pay. Secure checkout by Stripe.<br>Sharing with your partner? One payment unlocks Budget for both of you.</p></section>`}
+function vBudget(){if(payGate().s==='locked')return payWall();const p=P(),s=bsum(p),f=ui.bf||'';
  const pct=s.total?Math.round(s.paid/s.total*100):0;
  const show=s.L.filter(x=>!f||(f==='norcpt'?!filesFor(x.it.id).length:f==='promo'?!!(x.c.save||x.it.promoEnd):f==='paying'?x.c.state==='paying'||x.c.state==='due':f==='paid'?x.c.state==='paid':x.c.state==='todo')).sort((a,b)=>(a.c.state==='paid')-(b.c.state==='paid'));
  const cats=Object.entries(s.byCat).sort((a,b)=>b[1]-a[1]);const top=cats.length?cats[0][1]:1;
  const quick=['Aircon','Refrigerator','Washing machine','Router / Wi-Fi','TV','Water heater'];
- return`<div class="page-h"><div><h1>Budget</h1><p>Estimate what your appliances and furnishings cost, and keep track of every instalment.</p></div><button class="btn" data-act="newBud">${ic.plus} Add item</button></div>
+ return`<div class="page-h"><div><h1>Budget</h1><p>Estimate what your appliances and furnishings cost, and keep track of every instalment.</p></div><button class="btn" data-act="newBud">${ic.plus} Add item</button></div>${payBanner()}
  ${s.L.length?`<section class="bsum" aria-label="Budget summary">
   <div class="bs-main"><span class="bs-k">Estimated spend</span><b class="bs-big">${money(s.total)}</b>
    <div class="bs-bar" role="img" aria-label="${pct}% paid"><i style="width:${pct}%"></i></div><span class="bs-sub">${pct}% paid · ${s.L.length} item${s.L.length>1?'s':''} · ${s.L.filter(x=>filesFor(x.it.id).length).length} with receipts</span></div>
@@ -2112,7 +2167,7 @@ const dTime=s=>{const d=new Date(s);return isNaN(d)?'':(d.toDateString()===new D
 function dLabel(it){if(!it.original_price||it.original_price<=it.price)return['','No promotion'];const pct=Math.round((1-it.price/it.original_price)*100);
  return pct>=15?['good',`Good deal · ${pct}% off`]:['',`Not much discount · ${pct}% off`]}
 function dealsSync(){const r=$('#deals');if(!r)return;
- const show=!!P()&&route()==='budget'&&!(OFFLINE&&!ME);
+ const show=!!P()&&route()==='budget'&&!(OFFLINE&&!ME)&&payGate().s!=='locked';
  if(!r.firstChild)r.innerHTML=`<button class="dl-fab" data-act="dealsOpen" aria-label="Find deals" aria-expanded="false" aria-controls="dlPanel">${ic.tag}<span>Deals</span></button>
  <section class="dl-panel" id="dlPanel" role="dialog" aria-labelledby="dlTitle" inert>
   <header class="dl-h"><div><h2 id="dlTitle" tabindex="-1">Deals</h2><p>Prices and fairs in Singapore, found online</p></div><button class="dl-x" data-act="dealsClose" aria-label="Close deals">${ic.x}</button></header>
