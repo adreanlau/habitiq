@@ -642,6 +642,73 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .lg-or::before,.lg-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .lg-card .un-prev,.lg-card .lg-note{font-size:13px}
 .lg-copy{margin-top:22px}
+/* ---------- v3.3 Deals bubble ---------- */
+#deals[hidden]{display:none}
+.dl-fab{position:fixed;z-index:30;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:8px;
+ width:56px;height:56px;border-radius:999px;border:0;color:#0a0a0b;font:700 15px/1 inherit;font-family:inherit;cursor:pointer;
+ background:linear-gradient(180deg,#f8a9c6,#ef86ab 52%,#e2739b);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 26px -8px rgba(239,134,171,.75),0 2px 6px rgba(0,0,0,.4);
+ transform-origin:center;transition:transform 160ms var(--ease-out),opacity 150ms var(--ease-out),visibility 0s linear 0s}
+.dl-fab svg{width:24px;height:24px;stroke-width:2}
+.dl-fab span{display:none}
+.dl-fab:active{transform:scale(.95)}
+.dl-fab.has-new::after{content:"";position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+.dl-on .dl-fab{opacity:0;transform:scale(.9);pointer-events:none;visibility:hidden;transition:transform 150ms var(--ease-out),opacity 120ms var(--ease-out),visibility 0s linear 150ms}
+.dl-panel{position:fixed;z-index:31;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));max-height:min(560px,62dvh,calc(100dvh - 190px));display:flex;flex-direction:column;
+ border-radius:24px;background:linear-gradient(180deg,#18171b,#121214);box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 rgba(217,179,108,.16),0 24px 60px -18px rgba(0,0,0,.85),0 4px 14px rgba(0,0,0,.45);
+ transform-origin:calc(100% - 38px) calc(100% - 22px);opacity:0;transform:translateY(10px) scale(.94);visibility:hidden;pointer-events:none;
+ transition:opacity 170ms var(--ease-out),transform 190ms var(--ease-out),visibility 0s linear 190ms}
+.dl-on .dl-panel{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity 220ms var(--ease-out),transform 300ms var(--ease-out),visibility 0s}
+.dl-h{display:flex;align-items:flex-start;gap:10px;padding:14px 12px 10px 18px;border-bottom:1px solid transparent}
+.dl-h>div{flex:1;min-width:0}.dl-h h2{margin:0;font-size:19px;letter-spacing:-.01em;outline:none}.dl-h p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.dl-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--fill);color:var(--ink);cursor:pointer;transition:transform 160ms var(--ease-out),background-color 150ms ease}
+.dl-x svg{width:18px;height:18px}.dl-x:active{transform:scale(.92)}
+.dl-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 10px;padding:4px;border-radius:14px;background:var(--fill)}
+.dl-seg button{min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background-color 150ms ease,color 150ms ease}
+.dl-seg button[aria-selected=true]{background:#2a2a2f;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.dl-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 16px 12px;-webkit-overflow-scrolling:touch}
+.dl-f{padding:10px 18px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);line-height:1.45}
+.dl-f b{color:var(--ink);font-weight:600}
+.dl-form{display:flex;gap:8px;margin-bottom:10px}
+.dl-form input{min-width:0;height:46px;border-radius:13px;border:0;background:var(--fill);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.dl-form .dl-q{flex:1;padding-left:38px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a39d98' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") no-repeat 12px 50%/17px}
+.dl-form .dl-max{width:88px;flex:none;padding:0 10px;font-size:15px}
+@media(max-width:360px){.dl-form{flex-wrap:wrap}.dl-form .dl-q{flex:1 1 100%}.dl-form .dl-max{flex:1;width:auto}}
+.dl-form .btn{height:46px;flex:none;padding:0 16px}
+.dl-form input:focus-visible{outline:2px solid var(--br);outline-offset:1px}
+.dl-quick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.dl-quick button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--fill);color:var(--ink);font:600 13.5px/1 inherit;font-family:inherit;cursor:pointer;transition:transform 160ms var(--ease-out)}
+.dl-quick button svg{width:16px;height:16px;color:var(--gold)}.dl-quick button:active{transform:scale(.96)}
+.dl-hint{font-size:13.5px;color:var(--mut);margin:12px 2px 4px;line-height:1.5}
+.dl-meta{font-size:12.5px;color:var(--mut);margin:4px 2px 8px}
+.dl-cmp{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;margin-bottom:10px;border-radius:14px;background:rgba(217,179,108,.08);box-shadow:inset 0 0 0 1px rgba(217,179,108,.22);font-size:13.5px;line-height:1.45}
+.dl-cmp svg{flex:none;width:18px;height:18px;color:var(--gold);margin-top:1px}.dl-cmp b{color:var(--gold)}
+.dl-card{padding:13px 14px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);margin-bottom:10px}
+.dl-top{display:flex;gap:12px;align-items:flex-start}
+.dl-n{flex:1;min-width:0}.dl-n b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.dl-n small{display:block;margin-top:2px;font-size:13px;color:var(--mut)}
+.dl-p{text-align:right;flex:none}.dl-p b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.dl-p s{display:block;font-size:12.5px;color:var(--mut)}
+.dl-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.dl-lab{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--idles);color:var(--mut)}
+.dl-lab.good{background:rgba(217,179,108,.16);color:var(--gold)}.dl-lab.ok{background:var(--oks);color:var(--ok)}.dl-lab.warn{background:var(--warns);color:var(--warn)}
+.dl-why{margin:8px 0 0;font-size:13.5px;color:#d6d0cb;line-height:1.45}
+.dl-acts{display:flex;gap:8px;margin-top:11px}
+.dl-acts .btn{flex:1;min-width:0;min-height:40px;font-size:14px;padding:0 10px;white-space:nowrap;gap:6px}
+.dl-acts .btn svg{width:16px;height:16px}
+.dl-add{color:var(--br)}
+.dl-sk{height:118px;border-radius:16px;margin-bottom:10px;background:linear-gradient(100deg,var(--card) 30%,#1d1d21 50%,var(--card) 70%);background-size:300% 100%;animation:dlsk 1.3s linear infinite}
+@keyframes dlsk{from{background-position:100% 0}to{background-position:0 0}}
+.dl-msg{padding:16px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);font-size:14px;line-height:1.5;margin:6px 0 10px}
+.dl-msg b{display:block;font-size:15px;margin-bottom:4px}.dl-msg .btn{margin-top:10px}
+.dl-ff{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}
+.dl-ff button{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 13px/1 inherit;font-family:inherit;cursor:pointer;transition:transform 160ms var(--ease-out),background-color 150ms ease}
+.dl-ff button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dl-ff button:active{transform:scale(.96)}
+.dl-space{height:76px}
+@media(min-width:900px){
+ .dl-fab{right:28px;bottom:28px;width:auto;height:52px;padding:0 20px 0 16px}
+ .dl-fab span{display:inline}
+ .dl-panel{left:auto;right:28px;bottom:28px;width:400px;max-height:min(680px,calc(100vh - 110px));transform-origin:calc(100% - 50px) calc(100% - 26px)}
+ .dl-space{height:40px}}
+@media(hover:hover) and (pointer:fine){.dl-fab:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 32px -8px rgba(239,134,171,.9),0 2px 6px rgba(0,0,0,.4)}.dl-x:hover{background:#26262a}.dl-quick button:hover{background:#26262a}}
+@media(prefers-reduced-motion:reduce){.dl-panel,.dl-on .dl-panel{transform:none}.dl-on .dl-fab{transform:none}.dl-sk{animation:none}}
 </style>
 </head>
 <body>
@@ -834,7 +901,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
    tag.style.opacity=P(t,T.word+.55,.45);copy.style.opacity=P(t,.9,.45)}
   render.end=T.end;return render}
  window.habitiqSound=sfx;window.qervynDoorSound=doorSound;
- window.HABITIQ_VER='3.2.2'; // the one place the version number lives (opening screen, sign-in, About)
+ window.HABITIQ_VER='3.3'; // the one place the version number lives (opening screen, sign-in, About)
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
  el.querySelector('.iy').textContent=new Date().getFullYear();el.querySelector('.ivn').textContent=window.HABITIQ_VER;
@@ -875,6 +942,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 <div id="modal"></div>
 <div id="modal2"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="deals" hidden></div>
 <input type="file" id="fileIn" accept="image/*,application/pdf" multiple hidden>
 <input type="file" id="restoreIn" accept="application/json,.json" hidden>
 
@@ -932,6 +1000,7 @@ const ic={
  chev:P_('<path d="M9 18l6-6-6-6"/>'),
  x:P_('<path d="M18 6L6 18M6 6l12 12"/>'),
  search:P_('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>'),
+ tag:P_('<path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.4"/>'),
  alert:P_('<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>'),
  cal:P_('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
  down:P_('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'),
@@ -1277,7 +1346,7 @@ function conForm(c,preset,after){const e=c||{category:preset||'Others'};
   if(!f.name.trim()){toast('Please enter a name');return false}
   let rec;if(c){Object.assign(c,f);rec=c}else{rec={id:uid(),...f,createdAt:Date.now()};S.contractors.push(rec)}
   save();toast(c?'Contractor updated':'Contractor added');after?after(rec):render()}})}
-function reminderForm(r){const e=r||{date:addDays(today(),1),repeat:0};
+function reminderForm(r,preset){const e=r||{date:addDays(today(),1),repeat:0,...(preset||{})};
  modal(r?'Edit reminder':'Add reminder',`${mf('title','What do you need to do?',e.title,{req:1,ph:'e.g. Call ID about kitchen tiles'})}
  <div class="g2">${mf('date','Date',e.date,{type:'date',req:1})}${mf('repeat','Repeat',String(e.repeat||0),{list:[['0','Does not repeat'],['7','Every 7 days']]})}</div>
  ${mf('notes','Notes (optional)',e.notes,{area:1})}`,
@@ -1430,10 +1499,11 @@ const B={
   <div class="row" style="margin-bottom:8px">${linkedTag(t.contractorId)}${t.company&&!linkedTag(t.contractorId)?saveConBtn(b,'Aircon Contractor','company','phone'):''}</div>
   <h4>Aircon units</h4>
   ${t.units.map((u,i)=>{const q=b+'.units.'+u.id;return`<div class="sub"><div class="sub-h"><b>Unit ${i+1}${u.room?' · '+esc(u.room):''}</b>${delBtn(b+'.units',u.id,'unit')}</div><div class="g2">${fld('Room',q+'.room',u.room,{ph:'e.g. Living room'})}${fld('Brand / model',q+'.brand',u.brand,{ph:'e.g. Daikin iSmile FTKM25'})}</div></div>`}).join('')}
-  <button class="btn ghost sm" data-act="addItem" data-arr="${b}.units" data-tpl="ac">${ic.plus} Add aircon unit</button><div class="mt">${area('Notes',b+'.notes',t.notes)}</div>`},
+  <div class="row"><button class="btn ghost sm" data-act="addItem" data-arr="${b}.units" data-tpl="ac">${ic.plus} Add aircon unit</button>${dealBtn('Aircon','Find aircon deals')}</div><div class="mt">${area('Notes',b+'.notes',t.notes)}</div>`},
  wifi(t){const b='tasks.wifi';return`<div class="infobox">${ic.shield}<span>Passwords and your ISP account reference are encrypted with your vault PIN before they are saved, and are never shown until you unlock.</span></div>
   <div class="g2">${fld('Internet Service Provider (ISP)',b+'.isp',t.isp,{ph:'e.g. Singtel, StarHub, M1, MyRepublic'})}${fld('Internet plan',b+'.plan',t.plan,{ph:'e.g. 2.5 Gbps fibre'})}</div>
   <div class="g2">${fld('Router brand',b+'.routerBrand',t.routerBrand,{ph:'e.g. ASUS'})}${fld('Router model',b+'.routerModel',t.routerModel,{ph:'e.g. RT-AX88U Pro'})}</div>
+  <div class="row" style="margin-bottom:12px">${dealBtn('Router','Find router deals')}</div>
   <label class="chk"><input type="checkbox" data-bind="${b}.dual" data-rr ${t.dual?'checked':''}> Separate 2.4 GHz and 5 GHz networks</label>
   <div class="g2">${fld(t.dual?'2.4 GHz network name (SSID)':'Wi-Fi network name (SSID)',b+'.ssid24',t.ssid24,{attrs:'autocomplete="off"'})}${secretF(t.dual?'2.4 GHz password':'Wi-Fi password','pass24')}</div>
   ${t.dual?`<div class="g2">${fld('5 GHz network name (SSID)',b+'.ssid5',t.ssid5,{attrs:'autocomplete="off"'})}${secretF('5 GHz password','pass5')}</div>`:''}
@@ -1441,6 +1511,7 @@ const B={
  lock(t){const b='tasks.lock';return`<div class="warnbox">${ic.lock}<span>Never record master PINs or access codes here. Keep them only in the lock itself.</span></div>
   <div class="g2">${fld('Installation date',b+'.date',t.date,{type:'date'})}${fld('Digital lock brand',b+'.brand',t.brand,{ph:'e.g. Samsung, Philips, Igloohome'})}</div>
   <div class="g2">${fld('Digital lock model',b+'.model',t.model)}${fld('Installer / company name',b+'.installer',t.installer)}</div>
+  <div class="row" style="margin-bottom:12px">${dealBtn('Digital lock','Find digital lock deals')}</div>
   <div class="g2">${phoneF('Contact number',b+'.phone',t.phone,'installer')}${picker(b,'Digital Lock Installer','installer','phone')}</div>
   <div class="row" style="margin-bottom:8px">${linkedTag(t.contractorId)}${t.installer&&!linkedTag(t.contractorId)?saveConBtn(b,'Digital Lock Installer','installer','phone'):''}</div>
   <div class="g2">${fld('Warranty information',b+'.warranty',t.warranty,{ph:'e.g. 2 years parts & labour'})}${fld('Warranty expiry date',b+'.warrantyExpiry',t.warrantyExpiry,{type:'date'})}</div>${area('Notes',b+'.notes',t.notes)}`}};
@@ -1581,7 +1652,7 @@ function vOnboard(){return`${obSync()}<div class="welcome">
 /* ---------- render ---------- */
 function renderNav(){const r=route();$('#tabs').innerHTML=NAV.map(([k,full,short,icon])=>`<a href="#${k}" class="${r===k||(r==='compare'&&k==='ids')||(r==='photos'&&k==='home-settings')?'on':''}" ${r===k?'aria-current="page"':''}>${icon}<span class="short">${short}</span><span class="full">${full}</span></a>`).join('');
  const hs=$('#homesel');if(S.projects.length>1){hs.hidden=false;hs.innerHTML=S.projects.map(p=>`<option value="${p.id}" ${p.id===S.activeId?'selected':''}>${esc(p.address||'Home')}</option>`).join('')}else hs.hidden=true}
-function render(){const v=$('#view');renderNav();
+function render(){const v=$('#view');renderNav();dealsSync();
  {const ac=$('#acct');if(ac){ac.hidden=!(OFFLINE&&ME);if(ME)ac.textContent=acc(ME).name[0];const n=ME&&!partnerOf(ME)?inReqs().length:0;ac.classList.toggle('has-req',n>0);ac.setAttribute('aria-label',n?`Account, ${n} partner invite${n>1?'s':''}`:'Account')}}
  {const bell=$('.topr a[href="#reminders"]');if(bell)bell.hidden=OFFLINE&&!ME}
  if(OFFLINE&&ME&&ui.acctLoading&&!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=`<div class="acct-load" role="status"><span class="logo" aria-hidden="true"><svg class="hq" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M73 36V21" stroke="#c44f31" stroke-width="8.5"/><path d="M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50" stroke="#faecd9" stroke-width="11.5"/><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="#f6b452"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/><circle cx="50" cy="38.5" r="4.6" fill="#f6b85a"/><path d="M8 52 50 17.5 92 52" stroke="#dd6a3c" stroke-width="8.5"/></svg></span><b>Loading your homes…</b><small>Getting the latest from your account</small></div>`;updateBadge();return}
@@ -1679,7 +1750,7 @@ const TPL={carp:()=>({id:uid(),type:'Kitchen cabinets',desc:'',done:false}),trun
 const newInsp=o=>({id:uid(),inspector:'',phone:'',noContact:false,contractorId:'',date:'',result:'Pending',reason:'',defects:'',notes:'',followDate:'',followTbc:false,tbcSince:'',...o});
 function openStep(k){ui.open[k]=true;ui.justOpened=k;location.hash='checklist';lastRoute='checklist';render();ui.justOpened=null;requestAnimationFrame(()=>{const el=$('#step-'+k);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})})}
 
-document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,p=P();
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,p=P();if((act.startsWith('deal')||act.startsWith('fair'))&&dealAct(act,a))return;
  const rerender=()=>{const y=scrollY;render();scrollTo(0,y)};
  switch(act){
  case'go':location.hash=a.dataset.r;break;
@@ -1961,8 +2032,8 @@ function vBudget(){const p=P(),s=bsum(p),f=ui.bf||'';
    <button class="br-main" data-act="editBud" data-id="${it.id}"><span class="bc-ic">${ic[cd[1]]}</span><span class="br-t"><b>${esc(it.cat||'Item')}</b><small>${esc([it.name,it.cat==='Aircon'&&it.system?it.system:'',c.qty>1?c.qty+' units':'',it.spec].filter(Boolean).join(' · '))}</small><small class="st ${st.cls}">${esc(st.t)}</small>${c.save||pr?`<span class="bpromo">${c.save?`<em>${c.pct}% off · save ${money(c.save)}</em>`:''}${pr?`<small class="st ${pr.cls}">${esc(pr.t)}</small>`:''}</span>`:''}</span>
    <span class="br-amt">${c.save?`<s>${money(c.orig)}</s>`:''}<b>${money(c.total)}</b><small>${it.pay==='inst'?money(c.monthly)+'/mo':'Full payment'}</small></span></button>${(()=>{const n=filesFor(it.id).length;return`<button class="rc ${n?'':'none'}" data-act="rcpts" data-id="${it.id}" aria-label="${n?n+' receipt'+(n>1?'s':''):'Add a receipt'} for ${esc(it.name||it.cat)}" title="${n?'View receipts':'No receipt yet'}">${ic.rcpt}<span>${n||'+'}</span></button>`})()}</div>`}).join(''):'<div class="empty">Nothing here with this filter.</div>'}</div>`
  :`<section class="bempty"><h2>Plan your home spending</h2><p>Add the appliances you're buying. QERVYN adds up the total, and for anything on instalment it tracks what you've paid, what's left and when it ends.</p>
-  <div class="bq">${quick.map(c=>`<button data-act="newBud" data-c="${esc(c)}"><span class="bc-ic">${ic[bcat(c)[1]]}</span>${esc(c)}</button>`).join('')}</div></section>`}`}
-function budgetForm(it,preset){const e=it||{cat:preset||'Aircon',qty:1,pay:'cash',paid:false},cd=bcat(e.cat),rid=it?it.id:uid();let saved=false;
+  <div class="bq">${quick.map(c=>`<button data-act="newBud" data-c="${esc(c)}"><span class="bc-ic">${ic[bcat(c)[1]]}</span>${esc(c)}</button>`).join('')}</div></section>`}<div class="dl-space" aria-hidden="true"></div>`}
+function budgetForm(it,preset){const e=it||(preset&&typeof preset==='object'?{cat:'Others',qty:1,pay:'cash',paid:false,...preset}:{cat:preset||'Aircon',qty:1,pay:'cash',paid:false}),cd=bcat(e.cat),rid=it?it.id:uid();let saved=false;
  const f=modal(it?'Edit item':'Add item',`<div id="bForm">
  <div class="g2">${mf('cat','Category',e.cat,{list:BCATS.map(x=>x[0])})}${mf('name','Brand and model',e.name,{ph:'e.g. Mitsubishi Starmex System 3'})}</div>
  <div class="g2 bac" ${e.cat==='Aircon'?'':'hidden'}>${mf('system','Aircon system',e.system||'System 3',{list:ACSYS})}<div></div></div>
@@ -1989,6 +2060,108 @@ function budgetForm(it,preset){const e=it||{cat:preset||'Aircon',qty:1,pay:'cash
   const items=P().budget.items;if(it)Object.assign(it,o);else{items.push({id:rid,...o,createdAt:Date.now()});saved=true}
   save();render();toast(it?'Item updated':'Item added to your budget')}});
  bPreview();return f}
+/* ---------- Deals (v3.3): live prices + fairs, in a bubble on the Budget page ---------- */
+const DEAL_FN=SB_URL+'/functions/v1/deals';
+const DQUICK=[['Aircon','snow'],['Router','wifi'],['Refrigerator','fridge'],['Washing machine','washer'],['TV','tv'],['Digital lock','lock']];
+const DFAIRF=[['','All'],['IT','IT'],['Home & ID','Home & ID'],['Furniture','Furniture'],['Appliances','Appliances']];
+const D=ui.deals={open:false,tab:'item',q:'',max:'',busy:'',res:null,fair:null,err:null,ff:'',left:null,pending:null,req:0,fresh:false};
+const dKey=b=>b.kind==='fair'?'fair':'item:'+b.q.toLowerCase()+':'+(b.max||'');
+const dCache={get(k){const c=jget('habitiq.deals',{})[k];return c&&Date.now()-c.t<12*36e5?c.d:null},
+ put(k,d){const c=jget('habitiq.deals',{});c[k]={t:Date.now(),d};const ks=Object.keys(c).sort((a,b)=>c[b].t-c[a].t);for(const x of ks.slice(20))delete c[x];jset('habitiq.deals',c)}};
+const dUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const dTime=s=>{const d=new Date(s);return isNaN(d)?'':(d.toDateString()===new Date().toDateString()?'today, ':d.toLocaleDateString('en-SG',{day:'numeric',month:'short'})+', ')+d.toLocaleTimeString('en-SG',{hour:'numeric',minute:'2-digit'})};
+function dLabel(it){if(!it.original_price||it.original_price<=it.price)return['','No promotion'];const pct=Math.round((1-it.price/it.original_price)*100);
+ return pct>=15?['good',`Good deal · ${pct}% off`]:['',`Not much discount · ${pct}% off`]}
+function dealsSync(){const r=$('#deals');if(!r)return;
+ const show=!!P()&&route()==='budget'&&!(OFFLINE&&!ME);
+ if(!r.firstChild)r.innerHTML=`<button class="dl-fab" data-act="dealsOpen" aria-label="Find deals" aria-expanded="false" aria-controls="dlPanel">${ic.tag}<span>Deals</span></button>
+ <section class="dl-panel" id="dlPanel" role="dialog" aria-labelledby="dlTitle" inert>
+  <header class="dl-h"><div><h2 id="dlTitle" tabindex="-1">Deals</h2><p>Prices and fairs in Singapore, found online</p></div><button class="dl-x" data-act="dealsClose" aria-label="Close deals">${ic.x}</button></header>
+  <div class="dl-body" id="dlBody"></div><footer class="dl-f" id="dlFoot"></footer></section>`;
+ r.hidden=!show;if(!show){if(D.open)dealsOpen(false,true);return}
+ if(D.pending){const q=D.pending;D.pending=null;D.tab='item';dealsOpen(true);dealSearch(q);return}
+ if(D.open&&!$('#dlPanel').contains(document.activeElement))dealsPaint()}
+function dealsOpen(on,quiet){const r=$('#deals'),pn=$('#dlPanel'),fab=$('.dl-fab',r);if(!pn)return;D.open=on;
+ r.classList.toggle('dl-on',on);fab.setAttribute('aria-expanded',on);
+ if(on){pn.inert=false;fab.classList.remove('has-new');D.fresh=false;dealsPaint();if(D.tab==='fair'&&!D.fair&&!D.busy)dealFairs();
+  requestAnimationFrame(()=>{const h=$('#dlTitle');if(h)h.focus({preventScroll:true})})}
+ else{pn.inert=true;if(!quiet&&document.activeElement&&pn.contains(document.activeElement))fab.focus({preventScroll:true})}}
+function dealsPaint(){const b=$('#dlBody'),f=$('#dlFoot');if(!b)return;
+ b.innerHTML=`<div class="dl-seg" role="tablist">${[['item','Latest items'],['fair','Fairs']].map(([t,l])=>`<button role="tab" data-act="dealsTab" data-t="${t}" aria-selected="${D.tab===t}">${l}</button>`).join('')}</div>`+(D.tab==='fair'?dFairHtml():dItemHtml());
+ f.innerHTML=(D.left!=null?`<b>${D.left} search${D.left===1?'':'es'} left today.</b> `:'')+(D.tab==='fair'?'Dates can change. Check the event page before you go.':'Prices change often. Check the shop’s page before you buy.')}
+function dMsg(e){
+ if(!OFFLINE)return`<div class="dl-msg"><b>Deals need a QERVYN account</b>They search the web, so they work in the QERVYN app at adreanlau.github.io/habitiq after you sign in.</div>`;
+ const m={limit:['You’ve used today’s searches','You can search again tomorrow. Searches you already made still show here.'],setup:['Deals aren’t switched on yet','Please try again later.'],
+  offline:['You’re offline','Connect to the internet and try again.'],signin:['Please sign in again','Your sign-in has expired.'],declined:['That search didn’t work','Try describing the item differently.'],
+  query:['Type what you’re looking for','For example “router” or “65 inch TV”.']}[e.code]||['The search didn’t finish','Please try again in a moment.'];
+ return`<div class="dl-msg" role="alert"><b>${m[0]}</b>${m[1]}${['limit','setup','query'].includes(e.code)?'':`<br><button class="btn ghost sm" data-act="dealRetry">${ic.sync} Try again</button>`}</div>`}
+const dSkel=t=>`<p class="dl-hint" role="status">${t}</p><div class="dl-sk"></div><div class="dl-sk"></div><div class="dl-sk"></div>`;
+function dItemHtml(){const r=D.res,busy=D.busy==='item';
+ let h=`<form id="dlForm" class="dl-form" role="search"><input class="dl-q" name="q" type="search" value="${esc(D.q)}" placeholder="e.g. router" aria-label="What are you buying?" maxlength="80" enterkeyhint="search" autocomplete="off">
+  <input class="dl-max" name="max" type="number" value="${esc(D.max)}" placeholder="Max S$" aria-label="Most you want to pay, in S$ (optional)" min="1" step="1" inputmode="numeric"><button class="btn" ${busy?'disabled':''}>Search</button></form>`;
+ if(busy)return h+dSkel(`Searching Singapore shops for “${esc(D.q)}”… this can take up to a minute.`);
+ if(D.err&&D.err.tab==='item')h+=dMsg(D.err);
+ if(!r)return h+`<div class="dl-quick">${DQUICK.map(([q,i])=>`<button type="button" data-act="dealQuick" data-q="${esc(q)}">${ic[i]}${esc(q)}</button>`).join('')}</div>
+  <p class="dl-hint">QERVYN looks up the price now in Singapore shops, shows any discount, and links you to the shop. Tap <b>Add to Budget</b> to keep one.</p>`;
+ if(!r.items.length)return h+`<div class="dl-msg"><b>Nothing found for “${esc(r.q)}”</b>Try a simpler name, like “router” or “fridge”${r.max?', or a higher price':''}.</div>`;
+ h+=`<p class="dl-meta">${r.items.length} pick${r.items.length>1?'s':''} for “${esc(r.q)}” · checked ${dTime(r.checked)}</p>`;
+ const best=r.items.reduce((a,x)=>x.price<a.price?x:a,r.items[0]);
+ const mine=r.category&&r.category!=='Others'?P().budget.items.filter(x=>x.cat===r.category&&num(x.price)>0).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0]:null;
+ if(mine){const u=num(mine.price),dd=Math.round(Math.abs(u-best.price));
+  h+=`<div class="dl-cmp">${ic.wallet}<span>In your budget: <b>${money(u)}</b>${mine.name?' · '+esc(mine.name):''}. Best price found: <b>${money(best.price)}</b> at ${esc(best.shop)}${dd?` — ${money(dd)} ${best.price<u?'less':'more'} than you planned`:', the same as you planned'}.</span></div>`}
+ return h+r.items.map((it,i)=>{const[c,l]=dLabel(it),u=dUrl(it.url),end=it.promo_ends?diff(it.promo_ends,today()):null;
+  return`<article class="dl-card"><div class="dl-top"><div class="dl-n"><b>${esc(it.name)}</b><small>${esc(it.shop)}</small></div><div class="dl-p">${it.original_price?`<s>${money(it.original_price)}</s>`:''}<b>${money(it.price)}</b></div></div>
+  <div class="dl-tags"><span class="dl-lab ${c}">${l}</span>${end!=null&&end>=0?`<span class="dl-lab ${end<=7?'warn':''}">${end===0?'Ends today':end===1?'Ends tomorrow':'Ends '+fmt(it.promo_ends)}</span>`:''}</div>
+  ${it.why?`<p class="dl-why">${esc(it.why)}</p>`:''}
+  <div class="dl-acts">${u?`<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic.globe} Open shop</a>`:''}<button class="btn ghost sm dl-add" data-act="dealAdd" data-i="${i}">${ic.plus} Add to Budget</button></div></article>`}).join('')}
+function dFairHtml(){const r=D.fair;
+ if(D.busy==='fair')return dSkel('Looking for fairs and big sales in Singapore…');
+ if(D.err&&D.err.tab==='fair')return dMsg(D.err);
+ if(!r)return`<div class="dl-msg"><b>Fairs and big sales</b>IT shows, home and renovation fairs, furniture fairs and appliance sales.<br><button class="btn sm" data-act="dealRetry">${ic.search} Find fairs</button></div>`;
+ const T=today(),L=r.fairs.filter(x=>!D.ff||x.type===D.ff);
+ return`<div class="dl-ff">${DFAIRF.map(([k,l])=>`<button class="${D.ff===k?'on':''}" data-act="fairF" data-v="${esc(k)}">${l}</button>`).join('')}</div>
+ <p class="dl-meta">Checked ${dTime(r.checked)}</p>${L.length?L.map(x=>{const i=r.fairs.indexOf(x),u=dUrl(x.url),on=x.start<=T,n=diff(x.start,T);
+  return`<article class="dl-card"><div class="dl-top"><div class="dl-n"><b>${esc(x.name)}</b><small>${esc(fmt(x.start))}${x.end!==x.start?' – '+esc(fmt(x.end)):''}${x.place?' · '+esc(x.place):''}</small></div><span class="dl-lab">${esc(x.type)}</span></div>
+  <div class="dl-tags"><span class="dl-lab ${on?'ok':n<=7?'warn':''}">${on?'On now':n===1?'Starts tomorrow':`Starts in ${n} days`}</span></div>
+  ${x.good_for?`<p class="dl-why">Good for: ${esc(x.good_for)}</p>`:''}
+  <div class="dl-acts">${u?`<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic.globe} Details</a>`:''}<button class="btn ghost sm dl-add" data-act="fairRem" data-i="${i}">${ic.bell} Remind me</button></div></article>`}).join('')
+  :`<div class="dl-msg">${r.fairs.length?'None of this type coming up.':'No fairs found for the next 3 months. Check again in a few days.'}</div>`}`}
+async function dealCall(body){if(!navigator.onLine)throw{code:'offline'};if(!SESS)throw{code:'signin'};await sbFresh().catch(()=>{});
+ const go=()=>fetch(DEAL_FN,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SESS.at,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let r;try{r=await go();if(r.status===401){await sbRefresh();r=await go()}}catch(e){throw{code:e===STALE?'signin':navigator.onLine?'search':'offline'}}
+ const j=await r.json().catch(()=>null);if(!r.ok)throw{code:r.status===404?'setup':(j&&j.error)||'search'};return j}
+async function dealRun(body,tab){const k=dKey(body),hit=dCache.get(k);
+ if(hit){if(tab==='fair')D.fair=hit;else D.res=hit;D.err=null;dealsPaint();return}
+ const id=++D.req;D.busy=tab;D.err=null;dealsPaint();
+ try{const j=await dealCall(body);if(id!==D.req)return;if(j.left!=null)D.left=j.left;
+  if(tab==='fair')D.fair=j;else D.res=j;dCache.put(k,j);
+  if(!D.open||D.tab!==tab){const fab=$('.dl-fab');if(fab)fab.classList.add('has-new');toast(tab==='fair'?'Fairs are ready in Deals':`Deals for “${body.q}” are ready`)}}
+ catch(e){if(id!==D.req)return;D.err={...e,tab};if(e.code==='limit')D.left=0}
+ finally{if(id===D.req){D.busy='';if($('#dlBody'))dealsPaint()}}}
+function dealSearch(q,max){q=String(q||'').replace(/\s+/g,' ').trim();D.q=q;D.max=max||'';D.tab='item';
+ if(q.length<2){D.err={code:'query',tab:'item'};dealsPaint();return}
+ dealRun({kind:'item',q,max:num(max)||undefined},'item')}
+function dealFairs(){D.tab='fair';dealRun({kind:'fair'},'fair')}
+document.addEventListener('submit',e=>{if(e.target.id!=='dlForm')return;e.preventDefault();const fd=new FormData(e.target);
+ if(document.activeElement)document.activeElement.blur();dealSearch(fd.get('q'),fd.get('max'))});
+document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#dlForm'))return;if(t.name==='q')D.q=t.value;if(t.name==='max')D.max=t.value});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.open&&!$('#modal .ov:not(.closing)')&&!$('#modal2 .ov:not(.closing)'))dealsOpen(false)});
+function dealAct(act,a){
+ switch(act){
+  case'dealsOpen':dealsOpen(true);break;
+  case'dealsClose':dealsOpen(false);break;
+  case'dealsTab':D.tab=a.dataset.t;dealsPaint();if(D.tab==='fair'&&!D.fair&&!D.busy)dealFairs();break;
+  case'dealQuick':dealSearch(a.dataset.q,D.max);break;
+  case'dealRetry':if(D.tab==='fair')dealFairs();else dealSearch(D.q,D.max);break;
+  case'fairF':D.ff=a.dataset.v;dealsPaint();break;
+  case'dealsFor':D.pending=a.dataset.q;if(route()==='budget')dealsSync();else location.hash='budget';break;
+  case'dealAdd':{const it=D.res&&D.res.items[+a.dataset.i];if(!it)break;
+   budgetForm(null,{cat:D.res.category||'Others',name:[it.brand&&!it.name.toLowerCase().startsWith(it.brand.toLowerCase())?it.brand:'',it.name].filter(Boolean).join(' '),price:it.price,orig:it.original_price||'',promoEnd:it.promo_ends||'',shop:it.shop,notes:'Found with Deals: '+(dUrl(it.url)||'')});break}
+  case'fairRem':{const x=D.fair&&D.fair.fairs[+a.dataset.i];if(!x)break;const day=addDays(x.start,-1);
+   reminderForm(null,{title:x.name+(x.place?' — '+x.place:''),date:day<today()?today():day,notes:`${fmt(x.start)}${x.end!==x.start?' – '+fmt(x.end):''}${x.place?' · '+x.place:''}${x.good_for?'\nGood for: '+x.good_for:''}\n${dUrl(x.url)}`});break}
+  default:return false}
+ return true}
+const dealBtn=(q,label)=>`<button type="button" class="btn ghost sm" data-act="dealsFor" data-q="${esc(q)}">${ic.tag} ${label}</button>`;
 function bPreview(){const r=$('#bForm');if(!r)return;const v=n=>{const el=r.querySelector(`[name=${n}]`);return el?el.value:''};
  const pay=(r.querySelector('[name=pay]:checked')||{}).value||'cash',cat=v('cat'),cd=bcat(cat);
  r.querySelector('.bac').hidden=cat!=='Aircon';r.querySelector('.bcash').hidden=pay==='inst';r.querySelector('.binst').hidden=pay!=='inst';
