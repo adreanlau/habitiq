@@ -1,6 +1,6 @@
 # QERVYN
 
-**Smarter Homes. Simpler Living.**
+**From keys to move-in. All in one.**
 
 QERVYN helps new homeowners in Singapore (first-time HDB BTO and resale owners first) manage everything from key collection to move-in:
 
@@ -36,4 +36,4 @@ QERVYN helps new homeowners in Singapore (first-time HDB BTO and resale owners f
 Please report anything that's confusing, broken or missing, ideally with a screenshot and the phone or browser you used.
 
 ---
-Version 3.2.1 · built from `HABITIQ.html` with `build-site.py`.
+Version 3.2.2 · built from `HABITIQ.html` with `build-site.py`.

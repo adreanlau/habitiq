@@ -1,7 +1,7 @@
 {
   "name": "QERVYN",
   "short_name": "QERVYN",
-  "description": "Smarter Homes. Simpler Living.",
+  "description": "From keys to move-in. All in one.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

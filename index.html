@@ -673,7 +673,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
   <g class="ioutside"></g>
  </svg>
  <p class="kvw iname" aria-hidden="true"><span class="ko">Q</span><span>E</span><span>R</span><span>V</span><span>Y</span><span>N</span></p>
- <p class="itag">Smarter Homes. Simpler Living.</p>
+ <p class="itag">From keys to move-in. All in one.</p>
  <p class="ic">© <b class="iy">2026</b> QERVYN. All rights reserved.<span class="iv">Version <span class="ivn">3.1</span></span></p>
 </div>
 <script>
@@ -834,7 +834,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
    tag.style.opacity=P(t,T.word+.55,.45);copy.style.opacity=P(t,.9,.45)}
   render.end=T.end;return render}
  window.habitiqSound=sfx;window.qervynDoorSound=doorSound;
- window.HABITIQ_VER='3.2.1'; // the one place the version number lives (opening screen, sign-in, About)
+ window.HABITIQ_VER='3.2.2'; // the one place the version number lives (opening screen, sign-in, About)
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
  el.querySelector('.iy').textContent=new Date().getFullYear();el.querySelector('.ivn').textContent=window.HABITIQ_VER;
@@ -859,7 +859,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 <header class="top">
   <a class="brand" href="#dashboard" aria-label="QERVYN home">
     <span class="logo"><svg class="hq" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M73 36V21" stroke="#c44f31" stroke-width="8.5"/><path d="M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50" stroke="#faecd9" stroke-width="11.5"/><path d="M40 88V70a10 10 0 0 1 20 0v18z" fill="#f6b452"/><circle cx="55.5" cy="80" r="1.7" fill="#2a1b18"/><circle cx="50" cy="38.5" r="4.6" fill="#f6b85a"/><path d="M8 52 50 17.5 92 52" stroke="#dd6a3c" stroke-width="8.5"/></svg></span>
-    <span><b class="kvw"><span class="ko">Q</span>ERVYN</b><small>Smarter Homes. Simpler Living.</small></span>
+    <span><b class="kvw"><span class="ko">Q</span>ERVYN</b><small>From keys to move-in. All in one.</small></span>
   </a>
   <div class="topr">
     <span id="sync" class="sync"><i></i><span>On this device</span></span>
@@ -1551,7 +1551,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
  <section class="card"><h2>Opening screen</h2><p class="hint">The house logo plays by itself each time QERVYN opens. Phones and browsers only allow sound after a tap, so on iPhone tap the screen while the house is drawing to hear it. The ring/silent switch also mutes it. On a Mac in Safari you can let it play every time: Safari › Settings › Websites › Auto-Play › Allow All Auto-Play for this site.</p>
   <label class="chk"><input type="checkbox" data-act="introSound" ${introSoundOn()?'checked':''}> Play a chime with the opening logo on this device</label></section>
- <section class="card"><h2>About QERVYN</h2><p><b>Smarter Homes. Simpler Living.</b> Version ${window.HABITIQ_VER} — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About QERVYN</h2><p><b>From keys to move-in. All in one.</b> Version ${window.HABITIQ_VER} — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
