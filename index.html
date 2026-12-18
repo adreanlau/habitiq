@@ -642,6 +642,17 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .lg-or::before,.lg-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .lg-card .un-prev,.lg-card .lg-note{font-size:13px}
 .lg-copy{margin-top:22px}
+/* ---------- v3.4 notes: grow + expand ---------- */
+.ta-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.ta-h label{font-size:13.5px;color:var(--mut)}
+.ta-exp{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;margin-right:-4px;border:0;border-radius:999px;background:transparent;color:var(--br);font:600 13px/1 inherit;font-family:inherit;cursor:pointer;transition:transform 160ms var(--ease-out),background-color 150ms ease}
+.ta-exp svg{width:14px;height:14px;stroke-width:2.2}
+.ta-exp:active{transform:scale(.95)}
+textarea.grow{resize:none;overflow-y:hidden;line-height:1.5}
+.ta-big{display:block;width:100%;min-height:min(62vh,560px);resize:vertical;font-size:16px;line-height:1.6;padding:14px 16px}
+.ta-note{margin:8px 2px 0}
+@media(min-width:700px){.sheet.wide{max-width:820px}}
+@media(hover:hover) and (pointer:fine){.ta-exp:hover{background:var(--brs)}}
 /* ---------- v3.3 Deals bubble ---------- */
 #deals[hidden]{display:none}
 .dl-fab{position:fixed;z-index:30;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:8px;
@@ -901,7 +912,7 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
    tag.style.opacity=P(t,T.word+.55,.45);copy.style.opacity=P(t,.9,.45)}
   render.end=T.end;return render}
  window.habitiqSound=sfx;window.qervynDoorSound=doorSound;
- window.HABITIQ_VER='3.3'; // the one place the version number lives (opening screen, sign-in, About)
+ window.HABITIQ_VER='3.4'; // the one place the version number lives (opening screen, sign-in, About)
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
  el.querySelector('.iy').textContent=new Date().getFullYear();el.querySelector('.ivn').textContent=window.HABITIQ_VER;
@@ -1000,6 +1011,7 @@ const ic={
  chev:P_('<path d="M9 18l6-6-6-6"/>'),
  x:P_('<path d="M18 6L6 18M6 6l12 12"/>'),
  search:P_('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>'),
+ expand:P_('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'),
  tag:P_('<path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.4"/>'),
  alert:P_('<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>'),
  cal:P_('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
@@ -1279,7 +1291,15 @@ const resPill=r=>pill(r,r==='Pass'?'ok':r==='Fail'?'bad':'warn');
 const telBtn=(ph,name,type,id)=>`<button type="button" class="tel" data-act="contactSheet" data-ph="${esc(ph)}" data-n="${esc(name||'')}" data-type="${type||''}" data-id="${id||''}">${ic.phone}${esc(ph)}</button>`;
 const callBtns=ph=>ph?`<button type="button" class="ib sm" data-act="contactSheet" data-ph="${esc(ph)}" data-n="" aria-label="Contact options for ${esc(ph)}">${ic.phone}</button><button type="button" class="ib sm" data-act="copy" data-v="${esc(ph)}" aria-label="Copy number">${ic.copy}</button>`:'';
 const fld=(label,path,val,o={})=>`<label class="f"><span>${label}</span><input type="${o.type||'text'}" data-bind="${path}" value="${esc(val)}" placeholder="${esc(o.ph||'')}" ${o.rr?'data-rr':''} ${o.attrs||''}></label>`;
-const area=(label,path,val,ph)=>`<label class="f"><span>${label}</span><textarea data-bind="${path}" rows="2" placeholder="${esc(ph||'')}">${esc(val)}</textarea></label>`;
+// Notes boxes grow with what's written, and Expand opens a big editor (v3.4)
+const area=(label,path,val,ph)=>{const id='ta-'+path.replace(/[^\w]/g,'-');return`<div class="f ta-f"><div class="ta-h"><label for="${id}">${label}</label><button type="button" class="ta-exp" data-act="taExpand" data-for="${id}" aria-label="Expand ${esc(label)}">${ic.expand}<span>Expand</span></button></div><textarea id="${id}" class="grow" data-bind="${path}" rows="2" placeholder="${esc(ph||'')}">${esc(val)}</textarea></div>`};
+function grow(t){if(!t.offsetParent)return;t.style.height='auto';const h=t.scrollHeight+2;t.style.height=Math.min(h,Math.round(innerHeight*.6))+'px';t.style.overflowY=h>innerHeight*.6?'auto':'hidden'}
+const growAll=()=>requestAnimationFrame(()=>$$('textarea.grow').forEach(grow));
+{let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(growAll,150)})}
+function taExpand(id){const src=document.getElementById(id);if(!src)return;const path=src.dataset.bind,lab=src.closest('.ta-f').querySelector('label').textContent;
+ modal(lab,`<textarea class="ta-big" data-bind="${esc(path)}" aria-label="${esc(lab)}" placeholder="${esc(src.placeholder)}">${esc(src.value)}</textarea><p class="hint ta-note">Saved as you type.</p>`,
+  {label:'Done',wide:true,noCancel:true,submit:()=>{},onClose:()=>{const y=scrollY;render();scrollTo(0,y)}});
+ const big=$('#modal .ta-big');if(big&&!matchMedia('(min-width:700px)').matches){big.scrollTop=0}}
 const opts=(list,val)=>list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(l)}</option>`}).join('');
 const sel=(label,path,val,list,rr)=>`<label class="f"><span>${label}</span><select data-bind="${path}" ${rr?'data-rr':''}>${opts(list,val)}</select></label>`;
 const phoneF=(label,path,val,nf)=>`<label class="f"><span>${label}</span><span class="ph"><input type="tel" inputmode="tel" autocomplete="tel" data-bind="${path}" value="${esc(val)}" placeholder="e.g. 9123 4567">${nf?bookBtn('bind:'+path.replace(/\.phone$/,'')+'|'+nf):''}${callBtns(val)}</span></label>`;
@@ -1294,8 +1314,8 @@ const linkedTag=id=>id&&S.contractors.find(c=>c.id===id)?`<span class="tag">Link
 
 /* ---------- modal ---------- */
 let modalClose=null;
-function modal(title,body,{submit,label='Save',danger=false,wide=false,onClose,extra=''}={}){
- const root=$('#modal');root.innerHTML=`<div class="ov" data-ov><form class="sheet" novalidate><div class="sheet-h"><h2>${esc(title)}</h2><button type="button" class="ib sm" data-close aria-label="Close">${ic.x}</button></div><div class="sheet-b">${body}</div>${submit?`<div class="sheet-f">${extra}<button type="button" class="btn ghost" data-close>Cancel</button><button class="btn ${danger?'danger':''}">${esc(label)}</button></div>`:''}</form></div>`;
+function modal(title,body,{submit,label='Save',danger=false,wide=false,onClose,extra='',noCancel=false}={}){
+ const root=$('#modal');root.innerHTML=`<div class="ov" data-ov><form class="sheet${wide?' wide':''}" novalidate><div class="sheet-h"><h2>${esc(title)}</h2><button type="button" class="ib sm" data-close aria-label="Close">${ic.x}</button></div><div class="sheet-b">${body}</div>${submit?`<div class="sheet-f">${extra}${noCancel?'':'<button type="button" class="btn ghost" data-close>Cancel</button>'}<button class="btn ${danger?'danger':''}">${esc(label)}</button></div>`:''}</form></div>`;
  const form=$('form',root);const close=()=>{const ov=root.firstElementChild;if(ov){ov.classList.add('closing');setTimeout(()=>{if(root.firstElementChild===ov)root.innerHTML=''},200)}modalClose=null;document.removeEventListener('keydown',esck);onClose&&onClose()};
  const esck=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esck);
  modalClose=close;
@@ -1612,7 +1632,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
   <label class="f"><span>${d?'Change ID':'Select ID from your directory'}</span><span class="idsel"><select data-assign aria-label="Assign ID"><option value="">— No ID assigned —</option>${S.designers.map(x=>`<option value="${x.id}" ${x.id===p.designerId?'selected':''}>${esc(x.name)}${x.company?' — '+esc(x.company):''}</option>`).join('')}</select><button class="btn ghost sm" data-act="newIdAssign">${ic.plus} New ID</button></span></label></section>
  <section class="card"><h2>${ic.home} My homes</h2>${S.projects.map(x=>`<div class="rem"><div class="av">${esc(initials(x.propertyType))}</div><div class="rem-b"><b>${esc(x.address||'Untitled home')}</b><small>${esc(x.propertyType)} · ${doneCount(x)}/${STEPS.length} complete</small></div><div class="rem-a">${x.id===p.id?pill('Current','ok'):`<button class="btn ghost sm" data-act="switchHome" data-id="${x.id}">Open</button>`}<button class="ib sm" data-act="delHome" data-id="${x.id}" aria-label="Delete home">${ic.trash}</button></div></div>`).join('')}
   <button class="btn ghost sm mt" data-act="newHome">${ic.plus} Add another home</button></section>
- <section class="card"><h2>${ic.note} Renovation notes</h2>${area('General notes','notes',p.notes,'Anything important: HDB rules, ID agreements, payment milestones…').replace('rows="2"','rows="5"')}</section>
+ <section class="card"><h2>${ic.note} Renovation notes</h2>${area('General notes','notes',p.notes,'Anything important: HDB rules, ID agreements, payment milestones…').replace('rows="2"','rows="4"')}</section>
  <section class="card"><h2>${ic.cam} Photos & documents</h2><p class="hint">${nFiles} file${nFiles===1?'':'s'} for this home — defects, reports, progress, colour references, designs and receipts.</p><a class="btn ghost sm" href="#photos">Open photos & documents</a></section>
  <section class="card"><h2>${ic.shield} Security</h2>
   <p class="hint">Wi-Fi passwords and ISP account references are encrypted (AES-256) with a key derived from your vault PIN. ${cloud||ME?'Your records are stored privately for your signed-in account and on this device.':'Your records are stored only on this device, in this browser. Nothing is sent to a server, so download a backup now and then.'}</p>
@@ -1660,7 +1680,7 @@ function render(){const v=$('#view');renderNav();dealsSync();
  if(!P()){$('#tabs').style.display='none';document.querySelector('.shell').classList.add('nonav');v.innerHTML=vOnboard();updateBadge();return}
  $('#tabs').style.display='';document.querySelector('.shell').classList.remove('nonav');
  const r=route();v.innerHTML=({dashboard:vDash,checklist:vChecklist,ids:vIds,contractors:vCons,reminders:vRem,'home-settings':vSettings,photos:vPhotos,compare:vCompare,budget:vBudget}[r])();
- updateBadge();if(r==='checklist')fillSecrets()}
+ updateBadge();if(r==='checklist')fillSecrets();growAll()}
 let lastRoute=route();
 window.addEventListener('hashchange',()=>{if(takeInvite()){pendingInvite();return}if(modalClose)modalClose();const r=route();if(r!==lastRoute){lastRoute=r;render();window.scrollTo(0,0)}});
 
@@ -1686,7 +1706,7 @@ function afterSet(path,val){const p=P();if(!p)return;const t=p.tasks;
   if(m[2]==='result'&&val==='Pass'&&r===t.inspection.records[t.inspection.records.length-1]&&!t.inspection.done){t.inspection.done=true;t.inspection.date=r.date||today();toast(`Inspection passed — Step ${STEPS.findIndex(s=>s.k==='inspection')+1} marked complete`)}
   if(m[2]==='result'&&val==='Fail'&&t.inspection.done&&r===t.inspection.records[t.inspection.records.length-1]){t.inspection.done=false}}}
 function bindVal(el){return el.type==='checkbox'?el.checked:el.value}
-document.addEventListener('input',e=>{const el=e.target;if(el.getAttribute&&el.getAttribute('aria-invalid')==='true'&&el.form)fieldErr(el.form,el.name,'');
+document.addEventListener('input',e=>{const el=e.target;if(el.getAttribute&&el.getAttribute('aria-invalid')==='true'&&el.form)fieldErr(el.form,el.name,'');if(el.classList&&el.classList.contains('grow'))grow(el);
  if((el.name==='pw'&&el.form&&el.form.id==='signupForm')||el.name==='npw'){pwPaint(el);return}
  if(el.closest&&el.closest('#bForm')){bPreview();return}
  if(el.name==='name'&&el.closest&&el.closest('#signupForm')){const pv=$('#unPrev');if(pv)pv.textContent='@'+nameSlug(el.value)+'-'+(ui.tag||(ui.tag=newTag()));return}
@@ -1754,6 +1774,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  const rerender=()=>{const y=scrollY;render();scrollTo(0,y)};
  switch(act){
  case'go':location.hash=a.dataset.r;break;
+ case'taExpand':taExpand(a.dataset.for);break;
  case'toggle':ui.open[a.dataset.k]=!ui.open[a.dataset.k];ui.justOpened=ui.open[a.dataset.k]?a.dataset.k:null;rerender();ui.justOpened=null;break;
  case'expand':{const any=Object.values(ui.open).some(Boolean);STEPS.forEach(s=>ui.open[s.k]=!any);rerender();break}
  case'goStep':if(modalClose)modalClose();openStep(a.dataset.k);break;
