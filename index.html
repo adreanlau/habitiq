@@ -646,6 +646,9 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--bad)}
 .next-art{display:none;position:absolute;right:-14px;top:-10px;width:132px;height:132px;color:var(--gold);opacity:.13;pointer-events:none}
 .next-b{position:relative;z-index:1}
 .lg-about{text-align:center;margin:18px 0 0;font-size:14.5px}.lg-about a{color:var(--br);font-weight:600;text-decoration:none}.lg-about+.lg-copy{margin-top:10px}
+.lg-terms{margin:12px 2px 0;font-size:13px;color:var(--mut);text-align:center;line-height:1.5}.lg-terms a,.about-legal a{color:var(--br);text-decoration:none;font-weight:600}
+.lg-legal{display:flex;gap:16px;justify-content:center;margin:8px 0 0;font-size:13px}.lg-legal a{color:var(--mut);text-decoration:none}.lg-legal+.lg-copy{margin-top:8px}.pw-fine a{color:var(--br)}
+.about-legal{font-size:14px;margin:8px 0 0}
 @media(max-width:520px){.next-art{display:block}}
 .empty:not(.group>.empty)::before{content:"";display:block;width:40px;height:40px;margin:0 auto 10px;opacity:.55;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23d9b36c' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M73 36V21' stroke-width='6'/%3E%3Cpath d='M37 86h-6q-7 0-7-7V50M63 86h6q7 0 7-7V50' stroke-width='6'/%3E%3Cpath d='M40 88V70a10 10 0 0 1 20 0v18' stroke-width='5'/%3E%3Cpath d='M8 52 50 17.5 92 52' stroke-width='6'/%3E%3C/svg%3E")}
 @media(max-width:480px){.idrow{flex-wrap:wrap}.idrow .who{flex:1 1 calc(100% - 64px)}.idrow>.btn{margin-left:58px}}
@@ -932,7 +935,7 @@ textarea.grow{resize:none;overflow-y:hidden;line-height:1.5}
    tag.style.opacity=P(t,T.word+.55,.45);copy.style.opacity=P(t,.9,.45)}
   render.end=T.end;return render}
  window.habitiqSound=sfx;window.qervynDoorSound=doorSound;
- window.HABITIQ_VER='3.6'; // the one place the version number lives (opening screen, sign-in, About)
+ window.HABITIQ_VER='3.7'; // the one place the version number lives (opening screen, sign-in, About)
  var el=document.getElementById('intro');if(!el)return;
  if(navigator.webdriver&&!/[?&]intro\b/.test(location.search)){el.remove();return}
  el.querySelector('.iy').textContent=new Date().getFullYear();el.querySelector('.ivn').textContent=window.HABITIQ_VER;
@@ -1670,7 +1673,7 @@ function vSettings(){const p=P(),d=designerOf(p),b='';const nFiles=FILES.filter(
   <div class="row"><button class="btn" data-act="backup">${ic.down} Download backup</button><button class="btn ghost" data-act="restore">${ic.up} Restore from backup</button><button class="btn ghost" data-act="report">${ic.file} Export renovation report</button><button class="btn ghost" data-act="copyBackup">${ic.copy} Copy backup text</button>${cloud?'':`<button class="btn danger" data-act="eraseAll">${ic.trash} Erase everything on this device</button>`}</div></section>
  <section class="card"><h2>Opening screen</h2><p class="hint">The house logo plays by itself each time QERVYN opens. Phones and browsers only allow sound after a tap, so on iPhone tap the screen while the house is drawing to hear it. The ring/silent switch also mutes it. On a Mac in Safari you can let it play every time: Safari › Settings › Websites › Auto-Play › Allow All Auto-Play for this site.</p>
   <label class="chk"><input type="checkbox" data-act="introSound" ${introSoundOn()?'checked':''}> Play a chime with the opening logo on this device</label></section>
- <section class="card"><h2>About QERVYN</h2><p><b>From keys to move-in. All in one.</b> Version ${window.HABITIQ_VER} — built for first-time HDB BTO and resale owners in Singapore.</p><p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
+ <section class="card"><h2>About QERVYN</h2><p><b>From keys to move-in. All in one.</b> Version ${window.HABITIQ_VER} — built for first-time HDB BTO and resale owners in Singapore.</p>${OFFLINE?`<p class="about-legal"><a href="terms.html" target="_blank" rel="noopener">Terms of use</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="refund.html" target="_blank" rel="noopener">Refund policy</a></p>`:''}<p class="hint">Data status: <span id="syncTxt">${$('#sync').title||'Saved on this device'}</span>.</p></section>`}
 
 function vPhotos(){const fs=FILES.filter(f=>f.projectId===S.activeId&&(!ui.pcat||f.category===ui.pcat)).sort((a,b)=>b.createdAt-a.createdAt);
  return`<div class="page-h"><div><h1>Photos & documents</h1><p>Images are resized and kept on this device. Include them in your backups.</p></div>
@@ -2106,7 +2109,7 @@ function payWall(){const p=P(),n=p&&p.budget&&p.budget.items?Object.keys(p.budge
  <p>Unlock Budget for a one-time <b>S$2</b>. No subscription.${n?` Your ${n} item${n>1?'s are':' is'} safe and waiting for you.`:''}</p>
  <ul class="pw-list"><li>Total spend, what's paid and what's left</li><li>Instalment tracking with end-date reminders</li><li>Promotion savings and countdowns</li><li>Receipts kept with every item</li></ul>
  ${payBtn('Unlock Budget for S$2')}
- <p class="pw-fine">Pay with PayNow, card, Apple Pay or Google Pay. Secure checkout by Stripe.<br>Sharing with your partner? One payment unlocks Budget for both of you.</p></section>`}
+ <p class="pw-fine">Pay with PayNow, card, Apple Pay or Google Pay. Secure checkout by Stripe. Changed your mind? Full refund within 14 days (<a href="refund.html" target="_blank" rel="noopener">refund policy</a>).<br>Sharing with your partner? One payment unlocks Budget for both of you.</p></section>`}
 function vBudget(){if(payGate().s==='locked')return payWall();const p=P(),s=bsum(p),f=ui.bf||'';
  const pct=s.total?Math.round(s.paid/s.total*100):0;
  const show=s.L.filter(x=>!f||(f==='norcpt'?!filesFor(x.it.id).length:f==='promo'?!!(x.c.save||x.it.promoEnd):f==='paying'?x.c.state==='paying'||x.c.state==='due':f==='paid'?x.c.state==='paid':x.c.state==='todo')).sort((a,b)=>(a.c.state==='paid')-(b.c.state==='paid'));
@@ -2290,7 +2293,7 @@ const lgHead=t=>`<h1 class="lg-title">${t}</h1>`;
 const lgGo=label=>`<div class="lg-go"><button class="btn lg-main"><span>${label}</span><i class="lg-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></i></button></div>`;
 // a password field with a show/hide button
 const lgPw=html=>`<div class="lg-pw">${html}<button type="button" class="lg-eye" data-act="pwEye" aria-label="Show password" aria-pressed="false">${ic.eye}</button></div>`;
-const lgCopy=()=>`<p class="lg-about"><a href="about.html">What is QERVYN? See what's inside</a></p><p class="lg-copy">© ${new Date().getFullYear()} QERVYN. All rights reserved.<span class="lg-ver">Version ${window.HABITIQ_VER}</span></p>`;
+const lgCopy=()=>`<p class="lg-about"><a href="about.html">What is QERVYN? See what's inside</a></p><p class="lg-legal"><a href="terms.html" target="_blank" rel="noopener">Terms</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="refund.html" target="_blank" rel="noopener">Refunds</a></p><p class="lg-copy">© ${new Date().getFullYear()} QERVYN. All rights reserved.<span class="lg-ver">Version ${window.HABITIQ_VER}</span></p>`;
 function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Welcome back')}<p class="hint lg-sub">Sign in to see your homes on any phone or computer.</p>
  ${oldStores().length?`<div class="infobox lg-old">${ic.sync}<span>QERVYN now saves your homes online, so they're the same on every device. Create an account or sign in, then bring over the homes already on this device.</span></div>`:''}
  <form id="loginForm" novalidate>${mf('u','Email address','',{type:'email',attrs:'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'})}${lgPw(mf('pw','Password','',{type:'password',attrs:'autocomplete="current-password"'}))}${lgGo('Sign in')}</form>
@@ -2299,7 +2302,7 @@ function vLogin(){return`<div class="login"><div class="lg-card">${lgHead('Welco
 function vSignup(){return`<div class="login"><div class="lg-card">${lgHead('Create your account')}<p class="hint lg-sub">Set up your QERVYN account. Your homes are saved to it, so you can use any device.</p>
  <form id="signupForm" novalidate>${mf('name','Your name','',{ph:'e.g. Jamie Tan',attrs:'autocomplete="name"'})}${mf('email','Email address','',{type:'email',ph:'you@example.com',attrs:'autocomplete="email" autocapitalize="none" spellcheck="false"'})}<p class="hint un-prev">Your username will be <b id="unPrev">@${esc(nameSlug('')+'-'+(ui.tag||(ui.tag=newTag())))}</b>. Your partner can use it to invite you to share a home. You can change it later.</p>
  ${lgPw(mf('pw','Password','',{type:'password',ph:'At least 8 characters',attrs:'autocomplete="new-password" maxlength="72"'}))}${pwList()}${mf('pw2','Confirm password','',{type:'password',attrs:'autocomplete="new-password" maxlength="72"'})}
- ${lgGo('Create account')}</form>
+ ${lgGo('Create account')}<p class="lg-terms">By creating an account you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms of use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</p></form>
  <div class="lg-or"><span>Already with QERVYN?</span></div>
  <button type="button" class="btn ghost lg-2nd" data-act="authMode" data-m="login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14M10 16.5 14.5 12 10 7.5M14.5 12H4"/></svg>Sign in instead</button>
  <p class="hint lg-note">This is a test version. Use a password you don't use anywhere else.</p></div>${lgCopy()}</div>`}
